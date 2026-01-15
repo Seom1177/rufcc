@@ -1,5 +1,4 @@
-
-## Using Rust Inside Flutter
+# Using Rust Inside Flutter
 
 This project leverages Flutter for GUI and Rust for the backend logic,
 utilizing the capabilities of the
@@ -23,24 +22,10 @@ You also need to have the CLI tool for Rinf ready.
 cargo install rinf_cli
 ```
 
-Signals sent between Dart and Rust are implemented using signal attributes.
-If you've modified the signal structs, run the following command
-to generate the corresponding Dart classes:
+## Install just
 
-```shell
-rinf gen
-```
-
-To auto regenerate the code run
-
-```shell
-rinf gen --watch
-```
-
-Now you can run and build this app just like any other Flutter projects.
-
-```shell
-flutter run
+```bash
+sudo pacman -S just
 ```
 
 For detailed instructions on writing Rust and Flutter together,

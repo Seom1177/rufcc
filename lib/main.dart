@@ -5,6 +5,7 @@ import 'package:rufcc/providers/theme_provider.dart';
 import 'src/bindings/bindings.dart';
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
+import 'dart:ui';
 
 Future<void> main() async {
   // Control basic windows functions
@@ -14,7 +15,9 @@ Future<void> main() async {
   WindowOptions windowOptions = const WindowOptions(
     minimumSize: Size(700, 600),
     title: 'Ruf Control Center',
-    titleBarStyle: TitleBarStyle.normal,
+    // maximumSize: Size(700, 600),
+    // size: Size(700, 600),
+    // titleBarStyle: TitleBarStyle.hidden,
   );
   windowManager.waitUntilReadyToShow(windowOptions, () async {
     await windowManager.show();
@@ -34,16 +37,25 @@ class MyApp extends ConsumerStatefulWidget {
 }
 
 class _MyAppState extends ConsumerState<MyApp> with WindowListener {
+  late final AppLifecycleListener _listener;
+
   @override
   void initState() {
     super.initState();
     windowManager.addListener(this);
     _init();
+    _listener = AppLifecycleListener(
+      onExitRequested: () async {
+        finalizeRust(); // Shut down the async Rust runtime.
+        return AppExitResponse.exit;
+      },
+    );
   }
 
   @override
   void dispose() {
     windowManager.removeListener(this);
+    _listener.dispose();
     super.dispose();
   }
 

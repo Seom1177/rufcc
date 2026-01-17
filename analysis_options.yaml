@@ -23,6 +23,28 @@ linter:
   rules:
     # avoid_print: false  # Uncomment to disable the `avoid_print` rule
     # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
+    # Const & performance
+    prefer_const_constructors: true
+    prefer_const_literals_to_create_immutables: true
+    prefer_const_declarations: true
+    prefer_const_constructors_in_immutables: true
+
+    # Layout & widgets
+    avoid_unnecessary_containers: true
+    sized_box_for_whitespace: true
+    use_decorated_box: true
+    use_key_in_widget_constructors: true
+
+    # Clean code
+    avoid_print: true
+    avoid_init_to_null: true
+    unnecessary_this: true
+
+    # Flutter safety
+    use_build_context_synchronously: true
+
+    # Formatting
+    require_trailing_commas: true
 
 analyzer:
   plugins:

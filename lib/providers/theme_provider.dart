@@ -18,7 +18,7 @@ class ThemeController extends _$ThemeController {
   }) build() {
     // Save and restore from rust
     return (
-      mode: AppThemeMode.dark,
+      mode: AppThemeMode.system,
       seedColor: Colors.blue,
     );
   }

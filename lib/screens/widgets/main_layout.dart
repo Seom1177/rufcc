@@ -1,9 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:rufcc/config/constants/my_routes.dart';
 import 'package:rufcc/config/constants/my_themes.dart';
-import 'package:window_manager/window_manager.dart';
 
 class MainLayout extends StatelessWidget {
   final Widget child;
@@ -104,11 +105,8 @@ class _NavRail extends StatelessWidget {
               width: 250,
               height: 40,
               child: TextButton(
-                onPressed: () async => await windowManager.close(),
-                child: Wrap(
-                  spacing: 20,
-                  children: exitW,
-                ),
+                onPressed: () => exit(0),
+                child: Wrap(spacing: 20, children: exitW),
               ),
             ),
           ),

@@ -12,7 +12,7 @@ pub enum ThemeMode {
 #[derive(Serialize, RustSignal)]
 pub struct AppThemeSignal {
     pub mode: ThemeMode,
-    pub is_dark: bool,
+    // pub is_dark: bool, // If system does not detect dark mode, create logic to use portals
     pub accent_color: u32,
 }
 

@@ -59,7 +59,7 @@ class _MyAppState extends State<MyApp> {
 
         final seedColor = themeSignal != null
             ? Color(themeSignal.accentColor)
-            : Colors.blue;
+            : Colors.yellow;
 
         return MaterialApp.router(
           routerConfig: router,

@@ -67,7 +67,7 @@ class _MainLayoutState extends State<MainLayout> {
 
 class _NavRail extends StatelessWidget {
   const _NavRail({required this.expanded});
-  final expanded;
+  final bool expanded;
   // TODO: Create my own NavigationRail widget to improve desktop look
 
   @override
@@ -109,10 +109,6 @@ class _NavRail extends StatelessWidget {
             ),
             unselectedLabelTextStyle: TextStyle(
               color: colorScheme.onSurfaceVariant,
-            ),
-            leading: SelectableText(
-              style: TextStyle(color: colorScheme.primary, fontWeight: .bold),
-              expanded ? 'Ruf Control Center' : 'Ruf',
             ),
             destinations: destinations,
             scrollable: true,

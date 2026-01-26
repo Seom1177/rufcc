@@ -11,14 +11,14 @@ class ContainerRufcc extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return ClipRRect(
-          borderRadius: globaBorderRadiuscircular,
-          child: SizedBox(
-            child: Container(
-              padding: const .directional(start: 10, end: 10, bottom: 8, top: 8),
-              color: colorScheme.surfaceContainerLow,
-              child: child,
-            ),
-          ),
-        );
+      borderRadius: globaBorderRadiuscircular,
+      child: SizedBox(
+        child: Container(
+          padding: const .directional(start: 10, end: 10, bottom: 8, top: 8),
+          color: colorScheme.surfaceContainerLow,
+          child: child,
+        ),
+      ),
+    );
   }
 }

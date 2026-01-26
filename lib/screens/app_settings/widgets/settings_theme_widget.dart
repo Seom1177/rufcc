@@ -29,7 +29,7 @@ class SettingsThemeWidget extends StatelessWidget {
           if (value == null) return;
           rust.SetAppTheme(
             mode: value,
-            accentColor: currentSeedColor.value,
+            accentColor: currentSeedColor.toARGB32(),
           ).sendSignalToRust();
         }
 
@@ -51,7 +51,7 @@ class SettingsThemeWidget extends StatelessWidget {
                     inputDecorationTheme: InputDecorationTheme(
                       constraints: const BoxConstraints.tightFor(height: 45),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: globaBorderRadiuscircular,
                       ),
                     ),
                     enableSearch: false,
@@ -90,20 +90,20 @@ class SettingsThemeWidget extends StatelessWidget {
                     inputDecorationTheme: InputDecorationTheme(
                       constraints: const BoxConstraints.tightFor(height: 45),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: globaBorderRadiuscircular,
                       ),
                     ),
                     enableSearch: false,
                     requestFocusOnTap: false,
                     initialSelection: Colors.primaries.firstWhere(
-                      (c) => c.value == currentSeedColor.value,
+                      (c) => c.toARGB32() == currentSeedColor.toARGB32(),
                       orElse: () => Colors.blue,
                     ),
                     onSelected: (color) {
                       if (color != null) {
                         rust.SetAppTheme(
                           mode: currentMode,
-                          accentColor: color.value,
+                          accentColor: color.toARGB32(),
                         ).sendSignalToRust();
                       }
                     },

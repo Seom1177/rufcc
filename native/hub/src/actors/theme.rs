@@ -19,14 +19,14 @@ impl ThemeActor {
 
         // Initial state
         let mode = ThemeMode::System;
-        let accent_color = 0xFF2196F3; // Default blue (Colors.blue in Flutter is 0xFF2196F3)
+        let accent_color = 0xFF3F51B5;
 
         // Send initial state to Dart immediately
         // Note: This might be sent before Dart is ready to listen if not careful,
         // but Rinf usually handles the initial state well via latestRustSignal.
         AppThemeSignal {
             mode,
-            is_dark: false,
+            // is_dark: false,
             accent_color,
         }
         .send_signal_to_dart();
@@ -54,10 +54,10 @@ impl Notifiable<SetAppTheme> for ThemeActor {
 
         AppThemeSignal {
             mode: self.mode,
-            is_dark: match self.mode {
-                ThemeMode::Dark => true,
-                _ => false,
-            },
+            // is_dark: match self.mode {
+            //     ThemeMode::Dark => true,
+            //     _ => false,
+            // },
             accent_color: self.accent_color,
         }
         .send_signal_to_dart();

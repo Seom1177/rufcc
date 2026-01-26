@@ -6,13 +6,6 @@ class AppSettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return  Column(
-      spacing: 10,
-      children: [
-        Text('App Settings',
-        style: Theme.of(context).textTheme.headlineMedium,),
-        const SettingsThemeWidget()
-      ],
-    );
+    return const Column(spacing: 10, children: [SettingsThemeWidget()]);
   }
 }

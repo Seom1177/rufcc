@@ -6,18 +6,42 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:rufcc/config/constants/my_routes.dart';
 import 'package:rufcc/config/constants/my_themes.dart';
 
-class MainLayout extends StatelessWidget {
+class MainLayout extends StatefulWidget {
   final Widget child;
 
   const MainLayout({super.key, required this.child});
 
   @override
+  State<MainLayout> createState() => _MainLayoutState();
+}
+
+class _MainLayoutState extends State<MainLayout> {
+  bool isExpanded = true;
+
+  @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
+      appBar: AppBar(
+        centerTitle: true,
+        titleTextStyle: textTheme.headlineMedium,
+        backgroundColor: colorScheme.surfaceContainer,
+        title: Text(myRoutes[_calculateSelectedIndex(context)].name),
+        leading: IconButton(
+          icon: const Icon(LucideIcons.menu),
+          onPressed: () {
+            setState(() {
+              isExpanded = !isExpanded;
+            });
+          },
+        ),
+      ),
       body: Row(
         crossAxisAlignment: .center,
         children: [
-          const _NavRail(),
+          _NavRail(expanded: isExpanded),
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -28,7 +52,7 @@ class MainLayout extends StatelessWidget {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(10),
-                      child: child,
+                      child: widget.child,
                     ),
                   ),
                 );
@@ -42,22 +66,14 @@ class MainLayout extends StatelessWidget {
 }
 
 class _NavRail extends StatelessWidget {
-  const _NavRail();
+  const _NavRail({required this.expanded});
+  final expanded;
   // TODO: Create my own NavigationRail widget to improve desktop look
-  int _calculateSelectedIndex(BuildContext context) {
-    final String location = GoRouterState.of(context).uri.path;
-    for (int i = 0; i < myRoutes.length; i++) {
-      if (location == myRoutes[i].path) return i;
-    }
-    return 0;
-  }
 
   @override
   Widget build(BuildContext context) {
     final selectedIndex = _calculateSelectedIndex(context);
     final colorScheme = Theme.of(context).colorScheme;
-    final width = MediaQuery.sizeOf(context).width;
-    final expanded = width >= 700;
 
     final exitW = expanded
         ? [const Icon(LucideIcons.logOut), const Text('Exit')]
@@ -67,7 +83,7 @@ class _NavRail extends StatelessWidget {
         .map(
           (route) => NavigationRailDestination(
             icon: route.icon,
-            label: Text(route.name),
+            label: expanded ? Text(route.name) : Container(),
           ),
         )
         .toList();
@@ -114,4 +130,12 @@ class _NavRail extends StatelessWidget {
       ),
     );
   }
+}
+
+int _calculateSelectedIndex(BuildContext context) {
+  final String location = GoRouterState.of(context).uri.path;
+  for (int i = 0; i < myRoutes.length; i++) {
+    if (location == myRoutes[i].path) return i;
+  }
+  return 0;
 }

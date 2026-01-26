@@ -1,8 +1,7 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rinf/rinf.dart';
 import 'package:rufcc/config/router/app_router.dart';
-import 'package:rufcc/providers/theme_provider.dart';
-import 'src/bindings/bindings.dart';
+import 'src/bindings/bindings.dart' hide ThemeMode;
+import 'src/bindings/signals/signals.dart' as rust;
 import 'package:flutter/material.dart';
 import 'dart:ui';
 
@@ -12,17 +11,17 @@ Future<void> main() async {
 
   // Rust rinf
   await initializeRust(assignRustSignal);
-  runApp(const ProviderScope(child: MyApp()));
+  runApp(const MyApp());
 }
 
-class MyApp extends ConsumerStatefulWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
   @override
-  ConsumerState<MyApp> createState() => _MyAppState();
+  State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends ConsumerState<MyApp> {
+class _MyAppState extends State<MyApp> {
   late final AppLifecycleListener _listener;
 
   @override
@@ -44,34 +43,54 @@ class _MyAppState extends ConsumerState<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = ref.watch(themeControllerProvider);
+    return StreamBuilder(
+      stream: rust.AppThemeSignal.rustSignalStream,
+      builder: (context, snapshot) {
+        final themeSignal =
+            snapshot.data?.message ??
+            rust.AppThemeSignal.latestRustSignal?.message;
 
-    final themeMode = switch (theme.mode) {
-      AppThemeMode.system => ThemeMode.system,
-      AppThemeMode.light => ThemeMode.light,
-      AppThemeMode.dark => ThemeMode.dark,
-    };
-    // TODO: provide no seed, true black/white colors optional
-    return MaterialApp.router(
-      routerConfig: router,
-      title: 'Ruf Control Center',
-      themeMode: themeMode,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: theme.seedColor,
-          surface: Colors.white,
-        ),
-        scaffoldBackgroundColor: Colors.white,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: theme.seedColor,
-          brightness: Brightness.dark,
-          surface: Colors.black,
-        ),
-        scaffoldBackgroundColor: Colors.black,
-        // canvasColor: Colors.black,
-      ),
+        final themeMode = switch (themeSignal?.mode) {
+          rust.ThemeMode.system => ThemeMode.system,
+          rust.ThemeMode.light => ThemeMode.light,
+          rust.ThemeMode.dark => ThemeMode.dark,
+          null => ThemeMode.system,
+        };
+
+        final seedColor = themeSignal != null
+            ? Color(themeSignal.accentColor)
+            : Colors.blue;
+
+        return MaterialApp.router(
+          routerConfig: router,
+          title: 'Ruf Control Center',
+          themeMode: themeMode,
+          theme: _getTheme(seedColor),
+          darkTheme: _getDarkTheme(seedColor),
+        );
+      },
     );
   }
+}
+
+ThemeData _getTheme(Color seedColor) {
+  return ThemeData(
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: seedColor,
+      surface: Colors.white,
+    ),
+    scaffoldBackgroundColor: Colors.white,
+  );
+}
+
+ThemeData _getDarkTheme(Color seedColor) {
+  return ThemeData(
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: seedColor,
+      brightness: Brightness.dark,
+      surface: Colors.black,
+    ),
+    scaffoldBackgroundColor: Colors.black,
+    // canvasColor: Colors.black,
+  );
 }

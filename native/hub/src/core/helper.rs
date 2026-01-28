@@ -1,6 +1,7 @@
 use std::{env, fs};
 
-use crate::signals::system::{OEM, OsInfo, Vendor};
+use crate::core::enums::OEM;
+use crate::core::structs::{OsInfo, Vendor};
 
 // Only Laptop info
 pub fn get_board_name() -> Result<String, String> {

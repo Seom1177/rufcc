@@ -72,33 +72,7 @@ List<MyRoutes>? getOEMRoutes([rust.SystemInfoSignal? systemInfo]) {
   }
   // Add Asus specific routes
   if (signal.vendor.oem == OEM.asus) {
-    // TODO: detect features by laptop
-    return [
-      MyRoutes(
-        name: "Arura sync",
-        path: "/arura-sync",
-        screen: const AuraScreen(),
-        icon: const Icon(LucideIcons.keyboard),
-      ),
-      MyRoutes(
-        name: "AniMe matrix",
-        path: "/anime-matrix",
-        screen: const AnimeMatrixScreen(),
-        icon: const Icon(LucideIcons.imagePlay),
-      ),
-      MyRoutes(
-        name: "Armoury",
-        path: "/armoury",
-        screen: const ArmouryScreen(),
-        icon: const Icon(LucideIcons.fan),
-      ),
-      MyRoutes(
-        name: "Fan curves",
-        path: "/fan-curves",
-        screen: const FanScreen(),
-        icon: const Icon(LucideIcons.hexagon),
-      ),
-    ];
+    return getAsusRoutes();
   }
   return null;
 }
@@ -152,4 +126,55 @@ List<MyRoutes> getAllRoutes([rust.SystemInfoSignal? systemInfo]) {
   allRoutes.addAll(_lastRoutes);
 
   return allRoutes;
+}
+
+List<MyRoutes>? getAsusRoutes() {
+  // At this point rust should be loaded on flutter
+  final asusStatusSignal = rust.AsusStatusSignal.latestRustSignal?.message;
+  final asusFeaturesSignal = rust.AsusFeaturesSignal.latestRustSignal?.message;
+  if (asusStatusSignal == null ||
+      !asusStatusSignal.isInstalled ||
+      asusFeaturesSignal == null) {
+    return null;
+  }
+
+  final animeMatrixRoute = MyRoutes(
+    name: "AniMe matrix",
+    path: "/anime-matrix",
+    screen: const AnimeMatrixScreen(),
+    icon: const Icon(LucideIcons.imagePlay),
+  );
+  final armouryRoute = MyRoutes(
+    name: "Armoury",
+    path: "/armoury",
+    screen: const ArmouryScreen(),
+    icon: const Icon(LucideIcons.fan),
+  );
+
+  // standar features
+  List<MyRoutes> features = [
+    MyRoutes(
+      name: "Arura sync",
+      path: "/arura-sync",
+      screen: const AuraScreen(),
+      icon: const Icon(LucideIcons.keyboard),
+    ),
+    MyRoutes(
+      name: "Fan curves",
+      path: "/fan-curves",
+      screen: const FanScreen(),
+      icon: const Icon(LucideIcons.hexagon),
+    ),
+  ];
+
+  // Add features if supported
+  if (asusFeaturesSignal.armoury) {
+    features = [armouryRoute, ...features];
+  }
+
+  if (asusFeaturesSignal.animeMatrix) {
+    features = [animeMatrixRoute, ...features];
+  }
+
+  return features;
 }

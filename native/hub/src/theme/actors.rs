@@ -1,8 +1,9 @@
-use crate::signals::theme::{AppThemeSignal, SetAppTheme, ThemeMode};
 use async_trait::async_trait;
 use messages::prelude::{Actor, Address, Context, Notifiable};
 use rinf::{DartSignal, RustSignal};
 use tokio::task::JoinSet;
+
+use crate::theme::signals::{AppThemeSignal, SetAppTheme, ThemeMode};
 
 pub struct ThemeActor {
     mode: ThemeMode,

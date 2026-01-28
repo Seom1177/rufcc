@@ -15,7 +15,6 @@ class HomeScreen extends StatelessWidget {
       spacing: 10,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 14),
         Text(
           'Hardware Overview',
           style: Theme.of(

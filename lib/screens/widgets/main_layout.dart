@@ -1,10 +1,12 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:rufcc/config/constants/my_routes.dart';
 import 'package:rufcc/config/constants/my_themes.dart';
+import 'package:rufcc/helpers/routes_helper.dart';
+
+// TODO: Refactor this when custom navigation rail are ready
+final myRoutes = getAllRoutes();
 
 class MainLayout extends StatefulWidget {
   final Widget child;

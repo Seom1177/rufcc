@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:rufcc/config/constants/my_routes.dart';
+import 'package:rufcc/helpers/routes_helper.dart';
 import 'package:rufcc/screens/widgets/main_layout.dart';
 
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
+
+final myRoutes = getAllRoutes();
 
 final GoRouter router = GoRouter(
   initialLocation: '/',

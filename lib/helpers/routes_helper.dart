@@ -9,6 +9,8 @@ import 'package:rufcc/screens/gpu/app_settings_screen.dart';
 import 'package:rufcc/screens/home/home_screen.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:rufcc/screens/power/app_settings_screen.dart';
+import 'package:rufcc/src/bindings/bindings.dart' as rust;
+import 'package:rufcc/src/bindings/signals/signals.dart';
 
 class MyRoutes {
   String name;
@@ -24,36 +26,13 @@ class MyRoutes {
   });
 }
 
-final List<MyRoutes> myRoutes = [
+// This are generics routes, all laptops shoud support these.
+List<MyRoutes> routes = [
   MyRoutes(
     name: "Home",
     path: "/",
     screen: const HomeScreen(),
     icon: const Icon(LucideIcons.house),
-  ),
-  MyRoutes(
-    name: "Arura sync",
-    path: "/arura-sync",
-    screen: const AuraScreen(),
-    icon: const Icon(LucideIcons.keyboard),
-  ),
-  MyRoutes(
-    name: "AniMe matrix",
-    path: "/anime-matrix",
-    screen: const AnimeMatrixScreen(),
-    icon: const Icon(LucideIcons.imagePlay),
-  ),
-  MyRoutes(
-    name: "Fan curves",
-    path: "/fan-curves",
-    screen: const FanScreen(),
-    icon: const Icon(LucideIcons.hexagon),
-  ),
-    MyRoutes(
-    name: "Armoury",
-    path: "/armoury",
-    screen: const ArmouryScreen(),
-    icon: const Icon(LucideIcons.fan),
   ),
   MyRoutes(
     name: "Gpu settings",
@@ -80,3 +59,52 @@ final List<MyRoutes> myRoutes = [
     icon: const Icon(LucideIcons.info),
   ),
 ];
+
+List<MyRoutes>? getOEMRoutes() {
+  // Here insert specific routes by model
+  final systemInfo = rust.SystemInfoSignal.latestRustSignal?.message;
+  if (systemInfo == null) {
+    return null; // make dart linter happy
+  }
+  // Add Asus specific routes
+  if (systemInfo.vendor.oem == OEM.asus) {
+    // TODO: detect features by laptop
+    return [
+      MyRoutes(
+        name: "Fan curves",
+        path: "/fan-curves",
+        screen: const FanScreen(),
+        icon: const Icon(LucideIcons.hexagon),
+      ),
+      MyRoutes(
+        name: "Arura sync",
+        path: "/arura-sync",
+        screen: const AuraScreen(),
+        icon: const Icon(LucideIcons.keyboard),
+      ),
+      MyRoutes(
+        name: "AniMe matrix",
+        path: "/anime-matrix",
+        screen: const AnimeMatrixScreen(),
+        icon: const Icon(LucideIcons.imagePlay),
+      ),
+      MyRoutes(
+        name: "Armoury",
+        path: "/armoury",
+        screen: const ArmouryScreen(),
+        icon: const Icon(LucideIcons.fan),
+      ),
+    ];
+  }
+  return null;
+}
+
+List<MyRoutes> getAllRoutes() {
+  // Add Oem specific routes
+  final oemRoutes = getOEMRoutes();
+  if (oemRoutes != null) {
+    routes.addAll(oemRoutes);
+  }
+
+  return routes;
+}

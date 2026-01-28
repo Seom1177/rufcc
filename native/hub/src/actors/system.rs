@@ -15,6 +15,7 @@ impl SystemInfoActor {
         let bios_version = system::get_bios_version().unwrap_or("Unknown".to_string());
         let vendor = system::get_vendor();
         let os_info = system::get_os_info();
+        let session_type = system::get_session_type();
 
         // Send initial state to Dart immediately
         // Note: This might be sent before Dart is ready to listen if not careful,
@@ -25,6 +26,7 @@ impl SystemInfoActor {
             bios_version,
             vendor,
             os_info,
+            session_type,
         }
         .send_signal_to_dart();
 

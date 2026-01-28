@@ -1,4 +1,4 @@
-use std::fs;
+use std::{env, fs};
 
 use crate::signals::system::{OEM, OsInfo, Vendor};
 
@@ -73,4 +73,12 @@ pub fn get_os_info() -> OsInfo {
         name: name.unwrap_or("".to_string()),
         version: version.unwrap_or("".to_string()),
     }
+}
+
+pub fn get_session_type() -> String {
+    env::var("XDG_SESSION_TYPE")
+        .ok()
+        .as_deref()
+        .unwrap_or_default()
+        .to_string()
 }

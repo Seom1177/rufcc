@@ -121,6 +121,16 @@ class HomeScreen extends StatelessWidget {
                   'Os version',
                   info?.osInfo.version ?? 'Unknown',
                 ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12.0),
+                  child: Divider(height: 1),
+                ),
+                _buildInfoRow(
+                  context,
+                  LucideIcons.layoutTemplate,
+                  'Session type',
+                  info?.sessionType ?? 'Unknown',
+                ),
               ],
             ),
           ),

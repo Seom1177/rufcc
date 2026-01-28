@@ -21,33 +21,64 @@ linter:
   # `// ignore_for_file: name_of_lint` syntax on the line or in the file
   # producing the lint.
   rules:
-    # avoid_print: false  # Uncomment to disable the `avoid_print` rule
-    # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
-    # Const & performance
+    # Style & Formatting
+    require_trailing_commas: true
+    prefer_single_quotes: true
+    unnecessary_this: true
+    unnecessary_parenthesis: true
+    annotate_overrides: true
+
+    # Const & Performance optimization
     prefer_const_constructors: true
     prefer_const_literals_to_create_immutables: true
     prefer_const_declarations: true
     prefer_const_constructors_in_immutables: true
+    prefer_final_locals: true
 
-    # Layout & widgets
+    # Layout & Widgets structure
     avoid_unnecessary_containers: true
     sized_box_for_whitespace: true
     use_decorated_box: true
     use_key_in_widget_constructors: true
+    sort_child_properties_last: true
+    sort_constructors_first: true
 
-    # Clean code
+    # Clean Code & Maintainability
     avoid_print: true
     avoid_init_to_null: true
-    unnecessary_this: true
+    parameter_assignments: true
+    unnecessary_await_in_return: true
 
-    # Flutter safety
+    # Flutter Safety & Best Practices
     use_build_context_synchronously: true
 
-    # Formatting
-    require_trailing_commas: true
-
 analyzer:
+  exclude:
+    - lib/src/**
   plugins:
+    - dart_code_linter
+
+dart_code_linter:
+  metrics:
+    cyclomatic-complexity: 10
+    number-of-parameters: 4
+    maximum-nesting-level: 5
+    lines-of-code: 300
+  metrics-exclude:
+    - test/**
+    - lib/src/**
+  rules:
+    - avoid-dynamic
+    - avoid-passing-async-when-sync-expected
+    - avoid-redundant-async
+    - avoid-unnecessary-type-assertions
+    - avoid-unnecessary-type-casts
+    - avoid-unrelated-type-assertions
+    - avoid-unused-parameters
+    - no-boolean-literal-compare
+    - no-empty-block
+    - no-object-declaration
+    - prefer-trailing-comma
 
 
 # Additional information about this file can be found at

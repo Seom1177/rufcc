@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:rufcc/core/services/oem_service.dart';
+import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
+import 'hardware_info_row.dart';
+
+class SystemInfoCard extends StatelessWidget {
+  const SystemInfoCard({super.key, this.info});
+  final rust.SystemInfoSignal? info;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final routeImage = getImageRouteOem(info?.vendor);
+
+    return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+          width: 1,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Header Image Container
+            AspectRatio(
+              aspectRatio: 16 / 9,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(routeImage, fit: BoxFit.fitHeight),
+                  Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          colorScheme.surface.withValues(alpha: 0.8),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    bottom: 10,
+                    left: 20,
+                    child: Text(
+                      info?.productFamily ?? 'UNKNOWN FAMILY',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 2,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Info Details
+            Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Column(
+                children: [
+                  HardwareInfoRow(
+                    icon: Icons.developer_board_rounded,
+                    label: 'Board Name',
+                    value: info?.boardName ?? 'Unknown',
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12.0),
+                    child: Divider(height: 1),
+                  ),
+                  HardwareInfoRow(
+                    icon: LucideIcons.terminal,
+                    label: 'BIOS Version',
+                    value: info?.biosVersion ?? 'Unknown',
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12.0),
+                    child: Divider(height: 1),
+                  ),
+                  HardwareInfoRow(
+                    icon: LucideIcons.monitorCog,
+                    label: 'Os name',
+                    value: info?.osInfo.name ?? 'Unknown',
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12.0),
+                    child: Divider(height: 1),
+                  ),
+                  HardwareInfoRow(
+                    icon: LucideIcons.history,
+                    label: 'Os version',
+                    value: info?.osInfo.version ?? 'Unknown',
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12.0),
+                    child: Divider(height: 1),
+                  ),
+                  HardwareInfoRow(
+                    icon: LucideIcons.layoutTemplate,
+                    label: 'Session type',
+                    value: info?.sessionType ?? 'Unknown',
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

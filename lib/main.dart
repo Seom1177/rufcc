@@ -1,5 +1,5 @@
 import 'package:rinf/rinf.dart';
-import 'package:rufcc/config/router/app_router.dart';
+import 'package:rufcc/core/routing/app_router.dart';
 import 'src/bindings/bindings.dart' hide ThemeMode;
 import 'src/bindings/signals/signals.dart' as rust;
 import 'package:flutter/material.dart';
@@ -59,7 +59,7 @@ class _MyAppState extends State<MyApp> {
 
         final seedColor = themeSignal != null
             ? Color(themeSignal.accentColor)
-            : Colors.yellow;
+            : Colors.indigo;
 
         return MaterialApp.router(
           routerConfig: router,

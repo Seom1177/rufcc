@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:rufcc/config/constants/my_themes.dart';
+import 'package:rufcc/core/config/my_themes.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
-import 'package:rufcc/screens/widgets/container_rufcc.dart';
+import 'package:rufcc/core/widgets/container_rufcc.dart';
 
 class SettingsThemeWidget extends StatelessWidget {
   const SettingsThemeWidget({super.key});

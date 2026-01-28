@@ -5,7 +5,7 @@ import 'package:rufcc/screens/widgets/main_layout.dart';
 
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
 
-final myRoutes = getAllRoutes();
+final myRoutes = getFullPossibleRoutes();
 
 final GoRouter router = GoRouter(
   initialLocation: '/',

@@ -64,14 +64,14 @@ List<MyRoutes> _lastRoutes = [
   ),
 ];
 
-List<MyRoutes>? getOEMRoutes() {
+List<MyRoutes>? getOEMRoutes([rust.SystemInfoSignal? systemInfo]) {
   // Here insert specific routes by model
-  final systemInfo = rust.SystemInfoSignal.latestRustSignal?.message;
-  if (systemInfo == null) {
+  final signal = systemInfo;
+  if (signal == null) {
     return null; // make dart linter happy
   }
   // Add Asus specific routes
-  if (systemInfo.vendor.oem == OEM.asus) {
+  if (signal.vendor.oem == OEM.asus) {
     // TODO: detect features by laptop
     return [
       MyRoutes(
@@ -103,9 +103,46 @@ List<MyRoutes>? getOEMRoutes() {
   return null;
 }
 
-List<MyRoutes> getAllRoutes() {
+List<MyRoutes> getBaseRoutes() {
+  return [..._routes, ..._lastRoutes];
+}
+
+List<MyRoutes> getFullPossibleRoutes() {
+  // Return every possible route that the app might have
+  // This is used for GoRouter initialization
+  return [
+    ..._routes,
+    MyRoutes(
+      name: "Arura sync",
+      path: "/arura-sync",
+      screen: const AuraScreen(),
+      icon: const Icon(LucideIcons.keyboard),
+    ),
+    MyRoutes(
+      name: "AniMe matrix",
+      path: "/anime-matrix",
+      screen: const AnimeMatrixScreen(),
+      icon: const Icon(LucideIcons.imagePlay),
+    ),
+    MyRoutes(
+      name: "Armoury",
+      path: "/armoury",
+      screen: const ArmouryScreen(),
+      icon: const Icon(LucideIcons.fan),
+    ),
+    MyRoutes(
+      name: "Fan curves",
+      path: "/fan-curves",
+      screen: const FanScreen(),
+      icon: const Icon(LucideIcons.hexagon),
+    ),
+    ..._lastRoutes,
+  ];
+}
+
+List<MyRoutes> getAllRoutes([rust.SystemInfoSignal? systemInfo]) {
   // Add Oem specific routes
-  final oemRoutes = getOEMRoutes();
+  final oemRoutes = getOEMRoutes(systemInfo);
   final allRoutes = _routes.toList();
   if (oemRoutes != null) {
     allRoutes.addAll(oemRoutes);

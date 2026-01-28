@@ -27,13 +27,17 @@ class MyRoutes {
 }
 
 // This are generics routes, all laptops shoud support these.
-List<MyRoutes> routes = [
+List<MyRoutes> _routes = [
   MyRoutes(
     name: "Home",
     path: "/",
     screen: const HomeScreen(),
     icon: const Icon(LucideIcons.house),
   ),
+];
+
+// This are last routes, they will be added at the end of the routes list.
+List<MyRoutes> _lastRoutes = [
   MyRoutes(
     name: "Gpu settings",
     path: "/gpu-settings",
@@ -71,12 +75,6 @@ List<MyRoutes>? getOEMRoutes() {
     // TODO: detect features by laptop
     return [
       MyRoutes(
-        name: "Fan curves",
-        path: "/fan-curves",
-        screen: const FanScreen(),
-        icon: const Icon(LucideIcons.hexagon),
-      ),
-      MyRoutes(
         name: "Arura sync",
         path: "/arura-sync",
         screen: const AuraScreen(),
@@ -94,6 +92,12 @@ List<MyRoutes>? getOEMRoutes() {
         screen: const ArmouryScreen(),
         icon: const Icon(LucideIcons.fan),
       ),
+      MyRoutes(
+        name: "Fan curves",
+        path: "/fan-curves",
+        screen: const FanScreen(),
+        icon: const Icon(LucideIcons.hexagon),
+      ),
     ];
   }
   return null;
@@ -102,9 +106,13 @@ List<MyRoutes>? getOEMRoutes() {
 List<MyRoutes> getAllRoutes() {
   // Add Oem specific routes
   final oemRoutes = getOEMRoutes();
+  final allRoutes = _routes.toList();
   if (oemRoutes != null) {
-    routes.addAll(oemRoutes);
+    allRoutes.addAll(oemRoutes);
   }
 
-  return routes;
+  // Add last routes
+  allRoutes.addAll(_lastRoutes);
+
+  return allRoutes;
 }

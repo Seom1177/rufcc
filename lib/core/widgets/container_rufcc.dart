@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:rufcc/core/config/my_themes.dart';
 
 class ContainerRufcc extends StatelessWidget {
   // const MainLayout({super.key, required this.child});
@@ -11,7 +10,7 @@ class ContainerRufcc extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return ClipRRect(
-      borderRadius: globaBorderRadiuscircular,
+      borderRadius: BorderRadius.circular(16),
       child: SizedBox(
         child: Container(
           padding: const .directional(start: 10, end: 10, bottom: 8, top: 8),

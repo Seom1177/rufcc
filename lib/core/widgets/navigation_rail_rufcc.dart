@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:rufcc/core/config/my_themes.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
 import 'package:rufcc/core/services/oem_service.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
@@ -40,7 +39,7 @@ class NavigationRailRufcc extends StatelessWidget {
             final shouldShowText = constraints.maxWidth >= _minWidthForText;
 
             return ClipRRect(
-              borderRadius: globaBorderRadiuscircular,
+              borderRadius: BorderRadius.circular(16),
               child: Container(
                 color: colorScheme.surfaceContainerLow,
                 child: Column(
@@ -138,7 +137,7 @@ class NavigationRailRufcc extends StatelessWidget {
       width: double.infinity,
       margin: const EdgeInsets.all(8),
       child: ClipRRect(
-        borderRadius: globaBorderRadiuscircular,
+        borderRadius: BorderRadius.circular(16),
         child: shouldShowText
             ? Stack(
                 fit: StackFit.expand,
@@ -219,14 +218,14 @@ class NavigationRailRufcc extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: InkWell(
         onTap: () => onDestinationSelected(index),
-        borderRadius: globaBorderRadiuscircular,
+        borderRadius: BorderRadius.circular(16),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           decoration: BoxDecoration(
             color: isSelected
                 ? colorScheme.secondaryContainer
                 : Colors.transparent,
-            borderRadius: globaBorderRadiuscircular,
+            borderRadius: BorderRadius.circular(16),
           ),
           child: shouldShowText
               ? _buildExpandedItem(route, isSelected, colorScheme)
@@ -326,7 +325,7 @@ class NavigationRailRufcc extends StatelessWidget {
           onPressed: onExit,
           style: TextButton.styleFrom(
             shape: RoundedRectangleBorder(
-              borderRadius: globaBorderRadiuscircular,
+              borderRadius: BorderRadius.circular(16),
             ),
           ),
           child: shouldShowText

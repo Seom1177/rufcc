@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:rufcc/core/config/my_themes.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
+import 'package:rufcc/helpers/color_helper.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 import 'package:rufcc/core/widgets/container_rufcc.dart';
 

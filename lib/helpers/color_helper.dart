@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-final globaBorderRadiuscircular = BorderRadius.circular(16);
-
 String getColorName(Color color) {
   const Map<String, Color> colorStringToColor = {
     'Amber': Colors.amber,

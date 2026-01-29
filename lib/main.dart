@@ -1,5 +1,6 @@
 import 'package:rinf/rinf.dart';
 import 'package:rufcc/core/routing/app_router.dart';
+import 'package:rufcc/core/services/theme_service.dart';
 import 'src/bindings/bindings.dart' hide ThemeMode;
 import 'src/bindings/signals/signals.dart' as rust;
 import 'package:flutter/material.dart';
@@ -47,46 +48,16 @@ class _MyAppState extends State<MyApp> {
       stream: rust.AppThemeSignal.rustSignalStream,
       builder: (context, snapshot) {
         final themeSignal = snapshot.data?.message;
-
-        final themeMode = switch (themeSignal?.mode) {
-          rust.ThemeMode.system => ThemeMode.system,
-          rust.ThemeMode.light => ThemeMode.light,
-          rust.ThemeMode.dark => ThemeMode.dark,
-          null => ThemeMode.system,
-        };
-
         final seedColor = Color(themeSignal?.accentColor ?? 0xFF000000);
 
         return MaterialApp.router(
           routerConfig: router,
           title: 'Ruf Control Center',
-          themeMode: themeMode,
-          theme: _getTheme(seedColor),
-          darkTheme: _getDarkTheme(seedColor),
+          themeMode: getThemeMode(themeSignal?.mode),
+          theme: getTheme(seedColor),
+          darkTheme: getDarkTheme(seedColor),
         );
       },
     );
   }
-}
-
-ThemeData _getTheme(Color seedColor) {
-  return ThemeData(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: seedColor,
-      surface: Colors.white,
-    ),
-    scaffoldBackgroundColor: Colors.white,
-  );
-}
-
-ThemeData _getDarkTheme(Color seedColor) {
-  return ThemeData(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: seedColor,
-      brightness: Brightness.dark,
-      surface: Colors.black,
-    ),
-    scaffoldBackgroundColor: Colors.black,
-    // canvasColor: Colors.black,
-  );
 }

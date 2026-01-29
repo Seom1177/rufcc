@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:rufcc/core/config/my_themes.dart';
 
 class StyledDropdownMenu<T> extends StatelessWidget {
   const StyledDropdownMenu({
@@ -26,7 +25,7 @@ class StyledDropdownMenu<T> extends StatelessWidget {
       width: width,
       inputDecorationTheme: InputDecorationTheme(
         constraints: const BoxConstraints.tightFor(height: 45),
-        border: OutlineInputBorder(borderRadius: globaBorderRadiuscircular),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
       ),
       enableSearch: enableSearch,
       requestFocusOnTap: requestFocusOnTap,

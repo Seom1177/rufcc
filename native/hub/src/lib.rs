@@ -7,7 +7,6 @@ mod theme;
 mod vendor;
 
 use rinf::{dart_shutdown, write_interface};
-use tokio::spawn;
 
 use crate::{
     core::{enums::OEM, helper::get_vendor},
@@ -28,15 +27,13 @@ async fn main() {
     // Always use non-blocking async functions like `tokio::fs::File::open`.
     // If you must use blocking code, use `tokio::task::spawn_blocking`
     // or the equivalent provided by your async library.
-    spawn(async move {
-        let oem = get_vendor().oem;
-        if oem == OEM::Asus {
-            create_asus_actors().await;
-        }
+    let oem = get_vendor().oem;
+    if oem == OEM::Asus {
+        create_asus_actors().await;
+    }
 
-        create_theme_actors().await;
-        create_system_actors().await;
-    });
+    create_system_actors().await;
+    create_theme_actors().await;
 
     // Keep the main function running until Dart shutdown.
     dart_shutdown().await;

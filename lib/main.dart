@@ -1,5 +1,6 @@
 import 'package:rinf/rinf.dart';
 import 'package:rufcc/core/routing/app_router.dart';
+import 'package:rufcc/core/widgets/loading_rufcc.dart';
 import 'src/bindings/bindings.dart' hide ThemeMode;
 import 'src/bindings/signals/signals.dart' as rust;
 import 'package:flutter/material.dart';
@@ -46,20 +47,20 @@ class _MyAppState extends State<MyApp> {
     return StreamBuilder(
       stream: rust.AppThemeSignal.rustSignalStream,
       builder: (context, snapshot) {
-        final themeSignal =
-            snapshot.data?.message ??
-            rust.AppThemeSignal.latestRustSignal?.message;
+        final themeSignal = snapshot.data?.message;
 
-        final themeMode = switch (themeSignal?.mode) {
+        if (themeSignal == null) {
+          // themeSignal is the last to be created, so others signals are ready and we can use latestRustSignal freely
+          return const Scaffold(body: LoadingRufcc());
+        }
+
+        final themeMode = switch (themeSignal.mode) {
           rust.ThemeMode.system => ThemeMode.system,
           rust.ThemeMode.light => ThemeMode.light,
           rust.ThemeMode.dark => ThemeMode.dark,
-          null => ThemeMode.system,
         };
 
-        final seedColor = themeSignal != null
-            ? Color(themeSignal.accentColor)
-            : Colors.indigo;
+        final seedColor = Color(themeSignal.accentColor);
 
         return MaterialApp.router(
           routerConfig: router,

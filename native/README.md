@@ -45,29 +45,12 @@ Every feature should ideally expose a `spawn()` function in its `mod.rs`. These 
 
 ```rust
 // Example in native/hub/src/lib.rs
-use rinf::{dart_shutdown, write_interface};
-use tokio::spawn;
-use crate::{
-    core::{enums::OEM, helper::get_vendor},
-    system::create_system_actors,
-    theme::create_theme_actors,
-    vendor::asus::create_asus_actors,
-};
-
-write_interface!();
-
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
-    spawn(async move {
-        create_system_actors().await;
-        create_theme_actors().await;
-
-        // Load OEM-specific actors based on detected hardware
-        let oem = get_vendor().oem;
-        if oem == OEM::Asus {
-            create_asus_actors().await;
-        }
-    });
+    //  Use this if you want it to load in the background. It should not be something essential such as theme, app settings, or system info.
+      spawn(create_actor());
+    //  Use this to ensure that the actor is created before the gui is ready.
+      create_system_actors().await;
 
     dart_shutdown().await;
 }

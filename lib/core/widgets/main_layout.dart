@@ -5,8 +5,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:rufcc/core/config/my_themes.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
 
-import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
-
 // TODO: Refactor this when custom navigation rail are ready
 // Use getFullPossibleRoutes for the router, but we'll use a dynamic list for the UI
 final allPossibleRoutes = getFullPossibleRoutes();
@@ -26,23 +24,15 @@ class _MainLayoutState extends State<MainLayout> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final currentRoutes = getAllRoutes();
+    final index = _calculateSelectedIndex(context, currentRoutes);
 
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
         titleTextStyle: textTheme.headlineMedium,
         backgroundColor: colorScheme.surfaceContainer,
-        title: StreamBuilder(
-          stream: rust.SystemInfoSignal.rustSignalStream,
-          builder: (context, snapshot) {
-            final systemInfo =
-                snapshot.data?.message ??
-                rust.SystemInfoSignal.latestRustSignal?.message;
-            final currentRoutes = getAllRoutes(systemInfo);
-            final index = _calculateSelectedIndex(context, currentRoutes);
-            return Text(currentRoutes[index].name);
-          },
-        ),
+        title: Text(currentRoutes[index].name),
         leading: IconButton(
           icon: const Icon(LucideIcons.menu),
           onPressed: () {
@@ -52,38 +42,24 @@ class _MainLayoutState extends State<MainLayout> {
           },
         ),
       ),
-      body: StreamBuilder(
-        stream: rust.SystemInfoSignal.rustSignalStream,
-        builder: (context, snapshot) {
-          final systemInfo =
-              snapshot.data?.message ??
-              rust.SystemInfoSignal.latestRustSignal?.message;
-          final currentRoutes = getAllRoutes(systemInfo);
-
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              _NavRail(expanded: isExpanded, routes: currentRoutes),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    return SingleChildScrollView(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: widget.child,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          );
-        },
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          _NavRail(expanded: isExpanded, routes: currentRoutes),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: widget.child,
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

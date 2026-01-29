@@ -64,9 +64,9 @@ List<MyRoutes> _lastRoutes = [
   ),
 ];
 
-List<MyRoutes>? getOEMRoutes([rust.SystemInfoSignal? systemInfo]) {
+List<MyRoutes>? getOEMRoutes() {
   // Here insert specific routes by model
-  final signal = systemInfo;
+  final signal = rust.SystemInfoSignal.latestRustSignal?.message;
   if (signal == null) {
     return null; // make dart linter happy
   }
@@ -114,9 +114,9 @@ List<MyRoutes> getFullPossibleRoutes() {
   ];
 }
 
-List<MyRoutes> getAllRoutes([rust.SystemInfoSignal? systemInfo]) {
+List<MyRoutes> getAllRoutes() {
   // Add Oem specific routes
-  final oemRoutes = getOEMRoutes(systemInfo);
+  final oemRoutes = getOEMRoutes();
   final allRoutes = _routes.toList();
   if (oemRoutes != null) {
     allRoutes.addAll(oemRoutes);

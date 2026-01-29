@@ -2,10 +2,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:rufcc/core/config/my_themes.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
+import 'package:rufcc/core/widgets/loading_rufcc.dart';
+import 'package:rufcc/core/widgets/navigation_rail_rufcc.dart';
+import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 
-// TODO: Refactor this when custom navigation rail are ready
 // Use getFullPossibleRoutes for the router, but we'll use a dynamic list for the UI
 final allPossibleRoutes = getFullPossibleRoutes();
 
@@ -22,115 +23,67 @@ class _MainLayoutState extends State<MainLayout> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final currentRoutes = getAllRoutes();
+    return StreamBuilder(
+      stream: rust.SystemInfoSignal.rustSignalStream,
+      builder: (context, asyncSnapshot) {
+        final systemInfoSignal = asyncSnapshot.data?.message;
 
-    // Validate routes list is not empty
-    if (currentRoutes.isEmpty) {
-      return const Scaffold(body: Center(child: Text('No routes available')));
-    }
+        if (systemInfoSignal == null) {
+          // systemInfoSignal is the last to be created, so others signals are ready and we can use latestRustSignal freely
+          return const Scaffold(body: LoadingRufcc());
+        }
 
-    final index = _calculateSelectedIndex(context, currentRoutes);
+        final colorScheme = Theme.of(context).colorScheme;
+        final textTheme = Theme.of(context).textTheme;
+        final currentRoutes = getAllRoutes();
+        final index = _calculateSelectedIndex(context, currentRoutes);
 
-    return Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        titleTextStyle: textTheme.headlineMedium,
-        backgroundColor: colorScheme.surfaceContainer,
-        title: Text(currentRoutes[index].name),
-        leading: IconButton(
-          icon: const Icon(LucideIcons.menu),
-          onPressed: () {
-            setState(() {
-              isExpanded = !isExpanded;
-            });
-          },
-        ),
-      ),
-      body: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          _NavRail(expanded: isExpanded, routes: currentRoutes),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: widget.child,
-                  ),
-                );
+        return Scaffold(
+          appBar: AppBar(
+            centerTitle: true,
+            titleTextStyle: textTheme.headlineMedium,
+            backgroundColor: colorScheme.surfaceContainer,
+            title: Text(currentRoutes[index].name),
+            leading: IconButton(
+              icon: const Icon(LucideIcons.menu),
+              onPressed: () {
+                setState(() {
+                  isExpanded = !isExpanded;
+                });
               },
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _NavRail extends StatelessWidget {
-  const _NavRail({required this.expanded, required this.routes});
-  final bool expanded;
-  final List<MyRoutes> routes;
-  // TODO: Create my own NavigationRail widget to improve desktop look
-
-  @override
-  Widget build(BuildContext context) {
-    final selectedIndex = _calculateSelectedIndex(context, routes);
-    final colorScheme = Theme.of(context).colorScheme;
-
-    final exitW = expanded
-        ? [const Icon(LucideIcons.logOut), const Text('Exit')]
-        : [const Icon(LucideIcons.logOut)];
-
-    final destinations = routes
-        .map(
-          (route) => NavigationRailDestination(
-            icon: route.icon,
-            label: expanded ? Text(route.name) : Container(),
-          ),
-        )
-        .toList();
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10, top: 10, left: 10),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 600),
-        curve: Curves.easeOutCirc,
-        width: expanded ? 200 : 75,
-        child: ClipRRect(
-          borderRadius: globaBorderRadiuscircular,
-          child: NavigationRail(
-            backgroundColor: colorScheme.surfaceContainerLow,
-            extended: expanded,
-            selectedIndex: selectedIndex,
-            onDestinationSelected: (int index) {
-              context.go(routes[index].path);
-            },
-            selectedLabelTextStyle: TextStyle(
-              color: colorScheme.primary,
-              fontWeight: FontWeight.bold, // Fixed: was .bold
-            ),
-            unselectedLabelTextStyle: TextStyle(
-              color: colorScheme.onSurfaceVariant,
-            ),
-            destinations: destinations,
-            scrollable: true,
-            trailingAtBottom: true,
-            trailing: SizedBox(
-              width: 250,
-              height: 40,
-              child: TextButton(
-                onPressed: () => exit(0),
-                child: Wrap(spacing: 20, children: exitW),
+          body: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              NavigationRailRufcc(
+                expanded: isExpanded,
+                routes: currentRoutes,
+                selectedIndex: index,
+                onDestinationSelected: (int selectedIndex) {
+                  context.go(currentRoutes[selectedIndex].path);
+                },
+                onExit: () => exit(0),
               ),
-            ),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: widget.child,
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

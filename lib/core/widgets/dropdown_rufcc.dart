@@ -2,14 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:rufcc/core/config/my_themes.dart';
 
 class StyledDropdownMenu<T> extends StatelessWidget {
-  final double width;
-  final T initialSelection;
-  final ValueChanged<T?>? onSelected;
-  final List<DropdownMenuEntry<T>> dropdownMenuEntries;
-  final Widget? leadingIcon;
-  final bool enableSearch;
-  final bool requestFocusOnTap;
-
   const StyledDropdownMenu({
     super.key,
     this.width = 200,
@@ -20,6 +12,13 @@ class StyledDropdownMenu<T> extends StatelessWidget {
     this.enableSearch = false,
     this.requestFocusOnTap = false,
   });
+  final double width;
+  final T initialSelection;
+  final ValueChanged<T?>? onSelected;
+  final List<DropdownMenuEntry<T>> dropdownMenuEntries;
+  final Widget? leadingIcon;
+  final bool enableSearch;
+  final bool requestFocusOnTap;
 
   @override
   Widget build(BuildContext context) {

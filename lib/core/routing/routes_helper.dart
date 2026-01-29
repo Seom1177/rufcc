@@ -26,7 +26,7 @@ class MyRoutes {
   Icon icon;
 }
 
-// This are generics routes, all laptops shoud support these.
+// General routes
 List<MyRoutes> _routes = [
   MyRoutes(
     name: 'Home',
@@ -34,22 +34,16 @@ List<MyRoutes> _routes = [
     screen: const HomeScreen(),
     icon: const Icon(LucideIcons.house),
   ),
-];
-
-// This are last routes, they will be added at the end of the routes list.
-List<MyRoutes> _lastRoutes = [
   MyRoutes(
     name: 'Gpu settings',
     path: '/gpu-settings',
     screen: const GpuScreen(),
     icon: const Icon(LucideIcons.gpu),
   ),
-  MyRoutes(
-    name: 'Power',
-    path: '/power',
-    screen: const PowerSettingsScreen(),
-    icon: const Icon(LucideIcons.batteryCharging),
-  ),
+];
+
+// App related routes
+List<MyRoutes> _lastRoutes = [
   MyRoutes(
     name: 'App settings',
     path: '/app-settings',
@@ -77,39 +71,25 @@ List<MyRoutes>? getOEMRoutes() {
   return null;
 }
 
-List<MyRoutes> getBaseRoutes() {
-  return [..._routes, ..._lastRoutes];
+List<MyRoutes> getInitialRoutes() {
+  return _routes;
+}
+
+List<MyRoutes> getFinalRoutes() {
+  return _lastRoutes;
 }
 
 List<MyRoutes> getFullPossibleRoutes() {
   // Return every possible route that the app might have
   // This is used for GoRouter initialization
   return [
+    // General routes
     ..._routes,
-    MyRoutes(
-      name: 'Arura sync',
-      path: '/arura-sync',
-      screen: const AuraScreen(),
-      icon: const Icon(LucideIcons.keyboard),
-    ),
-    MyRoutes(
-      name: 'AniMe matrix',
-      path: '/anime-matrix',
-      screen: const AnimeMatrixScreen(),
-      icon: const Icon(LucideIcons.imagePlay),
-    ),
-    MyRoutes(
-      name: 'Armoury',
-      path: '/armoury',
-      screen: const ArmouryScreen(),
-      icon: const Icon(LucideIcons.fan),
-    ),
-    MyRoutes(
-      name: 'Fan curves',
-      path: '/fan-curves',
-      screen: const FanScreen(),
-      icon: const Icon(LucideIcons.hexagon),
-    ),
+    // Asus features
+    ..._asusFeatures,
+    _animeMatrixRoute,
+    _armouryRoute,
+    // App related routes
     ..._lastRoutes,
   ];
 }
@@ -128,6 +108,42 @@ List<MyRoutes> getAllRoutes() {
   return allRoutes;
 }
 
+////////////////// Asus related routes ////////////////////
+// Standar features
+List<MyRoutes> _asusFeatures = [
+  MyRoutes(
+    name: 'Arura sync',
+    path: '/asus-arura-sync',
+    screen: const AuraScreen(),
+    icon: const Icon(LucideIcons.keyboard),
+  ),
+  MyRoutes(
+    name: 'Fan curves',
+    path: '/asus-fan-curves',
+    screen: const FanScreen(),
+    icon: const Icon(LucideIcons.hexagon),
+  ),
+  MyRoutes(
+    name: 'Power',
+    path: '/asus-power',
+    screen: const PowerSettingsScreen(),
+    icon: const Icon(LucideIcons.batteryCharging),
+  ),
+];
+// Require verification
+final _animeMatrixRoute = MyRoutes(
+  name: 'AniMe matrix',
+  path: '/asus-anime-matrix',
+  screen: const AnimeMatrixScreen(),
+  icon: const Icon(LucideIcons.imagePlay),
+);
+final _armouryRoute = MyRoutes(
+  name: 'Armoury',
+  path: '/asus-armoury',
+  screen: const ArmouryScreen(),
+  icon: const Icon(LucideIcons.fan),
+);
+
 List<MyRoutes>? getAsusRoutes() {
   // At this point rust should be loaded on flutter
   final asusStatusSignal = rust.AsusStatusSignal.latestRustSignal?.message;
@@ -138,43 +154,15 @@ List<MyRoutes>? getAsusRoutes() {
     return null;
   }
 
-  final animeMatrixRoute = MyRoutes(
-    name: 'AniMe matrix',
-    path: '/anime-matrix',
-    screen: const AnimeMatrixScreen(),
-    icon: const Icon(LucideIcons.imagePlay),
-  );
-  final armouryRoute = MyRoutes(
-    name: 'Armoury',
-    path: '/armoury',
-    screen: const ArmouryScreen(),
-    icon: const Icon(LucideIcons.fan),
-  );
-
-  // standar features
-  List<MyRoutes> features = [
-    MyRoutes(
-      name: 'Arura sync',
-      path: '/arura-sync',
-      screen: const AuraScreen(),
-      icon: const Icon(LucideIcons.keyboard),
-    ),
-    MyRoutes(
-      name: 'Fan curves',
-      path: '/fan-curves',
-      screen: const FanScreen(),
-      icon: const Icon(LucideIcons.hexagon),
-    ),
-  ];
-
+  List<MyRoutes> asusFeaturesSupported = _asusFeatures.toList();
   // Add features if supported
   if (asusFeaturesSignal.armoury) {
-    features = [armouryRoute, ...features];
+    asusFeaturesSupported = [_armouryRoute, ...asusFeaturesSupported];
   }
 
   if (asusFeaturesSignal.animeMatrix) {
-    features = [animeMatrixRoute, ...features];
+    asusFeaturesSupported = [_animeMatrixRoute, ...asusFeaturesSupported];
   }
 
-  return features;
+  return asusFeaturesSupported;
 }

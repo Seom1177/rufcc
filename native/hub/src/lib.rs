@@ -27,13 +27,18 @@ async fn main() {
     // Always use non-blocking async functions like `tokio::fs::File::open`.
     // If you must use blocking code, use `tokio::task::spawn_blocking`
     // or the equivalent provided by your async library.
+
+    // create theme actors first
+    create_theme_actors().await;
+
+    // Load Actors for the current OEM
     let oem = get_vendor().oem;
     if oem == OEM::Asus {
         create_asus_actors().await;
     }
 
+    // This actor will indicate when all the actors are ready
     create_system_actors().await;
-    create_theme_actors().await;
 
     // Keep the main function running until Dart shutdown.
     dart_shutdown().await;

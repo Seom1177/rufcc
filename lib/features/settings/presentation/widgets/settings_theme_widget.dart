@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:rufcc/core/config/my_themes.dart';
+import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 import 'package:rufcc/core/widgets/container_rufcc.dart';
 
@@ -46,16 +47,7 @@ class SettingsThemeWidget extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const Spacer(),
-                  DropdownMenu<rust.ThemeMode>(
-                    width: 200,
-                    inputDecorationTheme: InputDecorationTheme(
-                      constraints: const BoxConstraints.tightFor(height: 45),
-                      border: OutlineInputBorder(
-                        borderRadius: globaBorderRadiuscircular,
-                      ),
-                    ),
-                    enableSearch: false,
-                    requestFocusOnTap: false,
+                  StyledDropdownMenu<rust.ThemeMode>(
                     initialSelection: currentMode,
                     onSelected: onChangeDropdownMenu,
                     dropdownMenuEntries: <DropdownMenuEntry<rust.ThemeMode>>[
@@ -85,16 +77,7 @@ class SettingsThemeWidget extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const Spacer(),
-                  DropdownMenu<Color>(
-                    width: 200,
-                    inputDecorationTheme: InputDecorationTheme(
-                      constraints: const BoxConstraints.tightFor(height: 45),
-                      border: OutlineInputBorder(
-                        borderRadius: globaBorderRadiuscircular,
-                      ),
-                    ),
-                    enableSearch: false,
-                    requestFocusOnTap: false,
+                  StyledDropdownMenu<Color>(
                     initialSelection: Colors.primaries.firstWhere(
                       (c) => c.toARGB32() == currentSeedColor.toARGB32(),
                       orElse: () => Colors.blue,

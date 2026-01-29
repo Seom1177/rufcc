@@ -25,6 +25,12 @@ class _MainLayoutState extends State<MainLayout> {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final currentRoutes = getAllRoutes();
+
+    // Validate routes list is not empty
+    if (currentRoutes.isEmpty) {
+      return const Scaffold(body: Center(child: Text('No routes available')));
+    }
+
     final index = _calculateSelectedIndex(context, currentRoutes);
 
     return Scaffold(
@@ -106,7 +112,7 @@ class _NavRail extends StatelessWidget {
             },
             selectedLabelTextStyle: TextStyle(
               color: colorScheme.primary,
-              fontWeight: .bold,
+              fontWeight: FontWeight.bold, // Fixed: was .bold
             ),
             unselectedLabelTextStyle: TextStyle(
               color: colorScheme.onSurfaceVariant,
@@ -130,6 +136,8 @@ class _NavRail extends StatelessWidget {
 }
 
 int _calculateSelectedIndex(BuildContext context, List<MyRoutes> routes) {
+  if (routes.isEmpty) return 0;
+
   final String location = GoRouterState.of(context).uri.path;
   for (int i = 0; i < routes.length; i++) {
     if (location == routes[i].path) return i;

@@ -9,7 +9,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get languaje => 'Español';
+  String get language_name => 'Español';
 
   @override
   String get app_title => 'Rufcc';
@@ -55,6 +55,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get app_setting_select_accent_color_label => 'Color de acento';
+
+  @override
+  String get app_setting_select_language_label => 'Idioma';
 
   @override
   String get hardware_overview => 'Resumen de hardware';

@@ -1,11 +1,190 @@
 import 'package:flutter/material.dart';
-import 'package:rufcc/features/settings/presentation/widgets/settings_theme_widget.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
+import 'package:rufcc/core/widgets/loading_rufcc.dart';
+import 'package:rufcc/helpers/color_helper.dart';
+import 'package:rufcc/l10n/app_localizations.dart';
+import 'package:rufcc/l10n/l10n.dart';
+import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
+import 'package:rufcc/core/widgets/container_rufcc.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const Column(spacing: 10, children: [SettingsThemeWidget()]);
+    final appSettingsSignal = rust.AppSettingsSignal.latestRustSignal?.message;
+
+    if (appSettingsSignal == null) {
+      return const Center(child: LoadingRufcc());
+    }
+    final isDarkSystem =
+        SchedulerBinding.instance.platformDispatcher.platformBrightness ==
+        Brightness.dark;
+    final currentMode = appSettingsSignal.mode;
+    final currentSeedColor = Color(appSettingsSignal.accentColor);
+
+    final String textSelectTheme = AppLocalizations.of(
+      context,
+    )!.app_setting_select_theme_label;
+    final String textSelectAccentColor = AppLocalizations.of(
+      context,
+    )!.app_setting_select_accent_color_label;
+    final String lightText = AppLocalizations.of(context)!.light;
+    final String darkText = AppLocalizations.of(context)!.dark;
+    final String systemText = AppLocalizations.of(context)!.system;
+
+    void onChangeDropdownMenu(rust.ThemeMode? value) {
+      if (value == null) return;
+      rust.SetAppSettings(
+        mode: value,
+        accentColor: currentSeedColor.toARGB32(),
+        isSystemLanguage: appSettingsSignal.isSystemLanguage,
+        language: appSettingsSignal.language,
+      ).sendSignalToRust();
+    }
+
+    return Column(
+      spacing: 10,
+      children: [
+        ContainerRufcc(
+          child: Column(
+            crossAxisAlignment: .start,
+            spacing: 10,
+            children: [
+              // Theme
+              Row(
+                mainAxisAlignment: .start,
+                children: [
+                  SelectableText(
+                    textSelectTheme,
+                    style: const TextStyle(fontWeight: .bold),
+                  ),
+                  const Spacer(),
+                  StyledDropdownMenu<rust.ThemeMode>(
+                    initialSelection: currentMode,
+                    onSelected: onChangeDropdownMenu,
+                    dropdownMenuEntries: <DropdownMenuEntry<rust.ThemeMode>>[
+                      DropdownMenuEntry(
+                        value: rust.ThemeMode.system,
+                        label:
+                            '$systemText (${isDarkSystem ? darkText : lightText})',
+                      ),
+                      DropdownMenuEntry(
+                        value: rust.ThemeMode.light,
+                        label: lightText,
+                      ),
+                      DropdownMenuEntry(
+                        value: rust.ThemeMode.dark,
+                        label: darkText,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+
+              const Divider(),
+
+              // Accent color
+              Row(
+                mainAxisAlignment: .start,
+                children: [
+                  SelectableText(
+                    textSelectAccentColor,
+                    style: const TextStyle(fontWeight: .bold),
+                  ),
+                  const Spacer(),
+                  StyledDropdownMenu<Color>(
+                    initialSelection: Colors.primaries.firstWhere(
+                      (c) => c.toARGB32() == currentSeedColor.toARGB32(),
+                      orElse: () => Colors.blue,
+                    ),
+                    onSelected: (color) {
+                      if (color != null) {
+                        rust.SetAppSettings(
+                          mode: currentMode,
+                          accentColor: color.toARGB32(),
+                          isSystemLanguage: appSettingsSignal.isSystemLanguage,
+                          language: appSettingsSignal.language,
+                        ).sendSignalToRust();
+                      }
+                    },
+                    leadingIcon: Padding(
+                      padding: const .all(8.0),
+                      child: CircleAvatar(
+                        radius: 12,
+                        backgroundColor: currentSeedColor,
+                      ),
+                    ),
+                    dropdownMenuEntries: Colors.primaries
+                        .map(
+                          (color) => DropdownMenuEntry<Color>(
+                            value: color,
+                            label: getColorName(color),
+                            leadingIcon: CircleAvatar(
+                              radius: 12,
+                              backgroundColor: color,
+                            ),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ],
+              ),
+
+              const Divider(),
+              // Language Settings
+              Row(
+                mainAxisAlignment: .start,
+                children: [
+                  SelectableText(
+                    AppLocalizations.of(
+                      context,
+                    )!.app_setting_select_language_label,
+                    style: const TextStyle(fontWeight: .bold),
+                  ),
+                  const Spacer(),
+                  StyledDropdownMenu<String>(
+                    initialSelection: appSettingsSignal.isSystemLanguage
+                        ? 'System'
+                        : appSettingsSignal.language,
+                    onSelected: (language) {
+                      if (language == 'System') {
+                        rust.SetAppSettings(
+                          mode: appSettingsSignal.mode,
+                          accentColor: appSettingsSignal.accentColor,
+                          isSystemLanguage: true,
+                          language: appSettingsSignal.language,
+                        ).sendSignalToRust();
+
+                        return;
+                      }
+                      rust.SetAppSettings(
+                        mode: appSettingsSignal.mode,
+                        accentColor: appSettingsSignal.accentColor,
+                        isSystemLanguage: false,
+                        language: language!,
+                      ).sendSignalToRust();
+                    },
+                    dropdownMenuEntries: [
+                      DropdownMenuEntry<String>(
+                        value: 'System',
+                        label: systemText,
+                      ),
+                      ...L10n.all.map(
+                        (language) => DropdownMenuEntry<String>(
+                          value: language.languageCode,
+                          label: getLanguageName(language.languageCode),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }

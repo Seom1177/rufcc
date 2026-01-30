@@ -102,7 +102,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'English'**
-  String get languaje;
+  String get language_name;
 
   /// The title of the app
   ///
@@ -193,6 +193,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Accent color'**
   String get app_setting_select_accent_color_label;
+
+  /// The label of the language selector
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get app_setting_select_language_label;
 
   /// The title of the hardware overview section
   ///

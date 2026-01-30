@@ -1,6 +1,6 @@
 {
-    "languaje": "English",
-    "@languaje": {
+    "language_name": "English",
+    "@language_name": {
         "description": "The language of the app"
     },
     "app_title": "Rufcc",
@@ -62,6 +62,10 @@
     "app_setting_select_accent_color_label": "Accent color",
     "@app_setting_select_accent_color_label": {
         "description": "The label of the accent color selector"
+    },
+    "app_setting_select_language_label": "Language",
+    "@app_setting_select_language_label": {
+        "description": "The label of the language selector"
     },
     "hardware_overview": "Hardware overview",
     "@hardware_overview": {

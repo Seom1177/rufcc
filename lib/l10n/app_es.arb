@@ -1,5 +1,5 @@
 {
-    "languaje": "Español",
+    "language_name": "Español",
     "screen_home": "Inicio",
     "screen_power": "Energía",
     "screen_about": "Acerca de",
@@ -11,6 +11,7 @@
     "light": "Claro",
     "dark": "Oscuro",
     "app_setting_select_accent_color_label": "Color de acento",
+    "app_setting_select_language_label": "Idioma",
     "hardware_overview": "Resumen de hardware",
     "board_name": "Nombre de la placa",
     "bios_version": "Versión del BIOS",

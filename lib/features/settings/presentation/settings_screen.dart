@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/core/widgets/loading_rufcc.dart';
 import 'package:rufcc/helpers/color_helper.dart';
@@ -8,9 +9,14 @@ import 'package:rufcc/l10n/l10n.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 import 'package:rufcc/core/widgets/container_rufcc.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final appSettingsSignal = rust.AppSettingsSignal.latestRustSignal?.message;
@@ -22,7 +28,9 @@ class SettingsScreen extends StatelessWidget {
         SchedulerBinding.instance.platformDispatcher.platformBrightness ==
         Brightness.dark;
     final currentMode = appSettingsSignal.mode;
-    final currentSeedColor = Color(appSettingsSignal.accentColor);
+    final currentSeedColor = Color(
+      rust.AppSettingsSignal.latestRustSignal!.message.accentColor,
+    );
 
     final String textSelectTheme = AppLocalizations.of(
       context,
@@ -36,12 +44,16 @@ class SettingsScreen extends StatelessWidget {
 
     void onChangeDropdownMenu(rust.ThemeMode? value) {
       if (value == null) return;
-      rust.SetAppSettings(
-        mode: value,
-        accentColor: currentSeedColor.toARGB32(),
-        isSystemLanguage: appSettingsSignal.isSystemLanguage,
-        language: appSettingsSignal.language,
-      ).sendSignalToRust();
+      setState(() {
+        rust.SetAppSettings(
+          mode: value,
+          accentColor:
+              rust.AppSettingsSignal.latestRustSignal!.message.accentColor,
+          isSystemLanguage:
+              rust.AppSettingsSignal.latestRustSignal!.message.isSystemLanguage,
+          language: rust.AppSettingsSignal.latestRustSignal!.message.language,
+        ).sendSignalToRust();
+      });
     }
 
     return Column(
@@ -64,25 +76,35 @@ class SettingsScreen extends StatelessWidget {
                   StyledDropdownMenu<rust.ThemeMode>(
                     initialSelection: currentMode,
                     onSelected: onChangeDropdownMenu,
+                    leadingIcon: Icon(
+                      currentMode == rust.ThemeMode.system
+                          ? (isDarkSystem ? LucideIcons.moon : LucideIcons.sun)
+                          : (currentMode == rust.ThemeMode.light
+                                ? LucideIcons.sun
+                                : LucideIcons.moon),
+                    ),
                     dropdownMenuEntries: <DropdownMenuEntry<rust.ThemeMode>>[
                       DropdownMenuEntry(
                         value: rust.ThemeMode.system,
-                        label:
-                            '$systemText (${isDarkSystem ? darkText : lightText})',
+                        label: systemText,
+                        leadingIcon: Icon(
+                          isDarkSystem ? LucideIcons.moon : LucideIcons.sun,
+                        ),
                       ),
                       DropdownMenuEntry(
                         value: rust.ThemeMode.light,
                         label: lightText,
+                        leadingIcon: const Icon(LucideIcons.sun),
                       ),
                       DropdownMenuEntry(
                         value: rust.ThemeMode.dark,
                         label: darkText,
+                        leadingIcon: const Icon(LucideIcons.moon),
                       ),
                     ],
                   ),
                 ],
               ),
-
               const Divider(),
 
               // Accent color
@@ -100,14 +122,28 @@ class SettingsScreen extends StatelessWidget {
                       orElse: () => Colors.blue,
                     ),
                     onSelected: (color) {
-                      if (color != null) {
-                        rust.SetAppSettings(
-                          mode: currentMode,
-                          accentColor: color.toARGB32(),
-                          isSystemLanguage: appSettingsSignal.isSystemLanguage,
-                          language: appSettingsSignal.language,
-                        ).sendSignalToRust();
-                      }
+                      setState(() {
+                        if (color != null) {
+                          rust.SetAppSettings(
+                            mode: rust
+                                .AppSettingsSignal
+                                .latestRustSignal!
+                                .message
+                                .mode,
+                            accentColor: color.toARGB32(),
+                            isSystemLanguage: rust
+                                .AppSettingsSignal
+                                .latestRustSignal!
+                                .message
+                                .isSystemLanguage,
+                            language: rust
+                                .AppSettingsSignal
+                                .latestRustSignal!
+                                .message
+                                .language,
+                          ).sendSignalToRust();
+                        }
+                      });
                     },
                     leadingIcon: Padding(
                       padding: const .all(8.0),
@@ -131,8 +167,8 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ],
               ),
-
               const Divider(),
+
               // Language Settings
               Row(
                 mainAxisAlignment: .start,
@@ -151,17 +187,36 @@ class SettingsScreen extends StatelessWidget {
                     onSelected: (language) {
                       if (language == 'System') {
                         rust.SetAppSettings(
-                          mode: appSettingsSignal.mode,
-                          accentColor: appSettingsSignal.accentColor,
+                          mode: rust
+                              .AppSettingsSignal
+                              .latestRustSignal!
+                              .message
+                              .mode,
+                          accentColor: rust
+                              .AppSettingsSignal
+                              .latestRustSignal!
+                              .message
+                              .accentColor,
                           isSystemLanguage: true,
-                          language: appSettingsSignal.language,
+                          language: rust
+                              .AppSettingsSignal
+                              .latestRustSignal!
+                              .message
+                              .language,
                         ).sendSignalToRust();
-
                         return;
                       }
                       rust.SetAppSettings(
-                        mode: appSettingsSignal.mode,
-                        accentColor: appSettingsSignal.accentColor,
+                        mode: rust
+                            .AppSettingsSignal
+                            .latestRustSignal!
+                            .message
+                            .mode,
+                        accentColor: rust
+                            .AppSettingsSignal
+                            .latestRustSignal!
+                            .message
+                            .accentColor,
                         isSystemLanguage: false,
                         language: language!,
                       ).sendSignalToRust();

@@ -229,11 +229,11 @@ class NavigationRailRufcc extends StatelessWidget {
             color: isSelected
                 ? colorScheme.secondaryContainer
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(8),
           ),
           child: shouldShowText
               ? _buildExpandedItem(route, isSelected, colorScheme, context)
-              : _buildCollapsedItem(route, isSelected, colorScheme, context),
+              : _buildCollapsedItem(route, isSelected, colorScheme),
         ),
       ),
     );
@@ -265,7 +265,7 @@ class NavigationRailRufcc extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   getIntlNameRoute(route, context),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: isSelected
@@ -288,35 +288,17 @@ class NavigationRailRufcc extends StatelessWidget {
     MyRoutes route,
     bool isSelected,
     ColorScheme colorScheme,
-    BuildContext context,
   ) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconTheme(
-            data: IconThemeData(
-              color: isSelected
-                  ? colorScheme.onSecondaryContainer
-                  : colorScheme.onSurfaceVariant,
-              size: 24,
-            ),
-            child: route.icon,
-          ),
-          if (isSelected) ...[
-            const SizedBox(height: 4),
-            Text(
-              getIntlNameRoute(route, context),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 10,
-                color: colorScheme.onSecondaryContainer,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ],
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+      child: IconTheme(
+        data: IconThemeData(
+          color: isSelected
+              ? colorScheme.onSecondaryContainer
+              : colorScheme.onSurfaceVariant,
+          size: 24,
+        ),
+        child: route.icon,
       ),
     );
   }

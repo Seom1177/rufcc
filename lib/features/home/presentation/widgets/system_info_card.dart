@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:rufcc/core/services/oem_service.dart';
+import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 import 'hardware_info_row.dart';
 
@@ -68,7 +69,7 @@ class SystemInfoCard extends StatelessWidget {
                 children: [
                   HardwareInfoRow(
                     icon: Icons.developer_board_rounded,
-                    label: 'Board Name',
+                    label: AppLocalizations.of(context)!.board_name,
                     value: info?.boardName ?? 'Unknown',
                   ),
                   const Padding(
@@ -77,7 +78,7 @@ class SystemInfoCard extends StatelessWidget {
                   ),
                   HardwareInfoRow(
                     icon: LucideIcons.terminal,
-                    label: 'BIOS Version',
+                    label: AppLocalizations.of(context)!.bios_version,
                     value: info?.biosVersion ?? 'Unknown',
                   ),
                   const Padding(
@@ -86,7 +87,7 @@ class SystemInfoCard extends StatelessWidget {
                   ),
                   HardwareInfoRow(
                     icon: LucideIcons.monitorCog,
-                    label: 'Os name',
+                    label: AppLocalizations.of(context)!.os_name,
                     value: info?.osInfo.name ?? 'Unknown',
                   ),
                   const Padding(
@@ -95,7 +96,7 @@ class SystemInfoCard extends StatelessWidget {
                   ),
                   HardwareInfoRow(
                     icon: LucideIcons.history,
-                    label: 'Os version',
+                    label: AppLocalizations.of(context)!.os_version,
                     value: info?.osInfo.version ?? 'Unknown',
                   ),
                   const Padding(
@@ -104,7 +105,7 @@ class SystemInfoCard extends StatelessWidget {
                   ),
                   HardwareInfoRow(
                     icon: LucideIcons.layoutTemplate,
-                    label: 'Session type',
+                    label: AppLocalizations.of(context)!.session_type,
                     value: info?.sessionType ?? 'Unknown',
                   ),
                 ],

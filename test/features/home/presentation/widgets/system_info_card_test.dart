@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rufcc/features/home/presentation/widgets/system_info_card.dart';
-import 'package:rufcc/src/bindings/bindings.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
+import 'package:rufcc/src/bindings/signals/signals.dart';
 
 void main() {
   group('SystemInfoCard Widget Tests', () {

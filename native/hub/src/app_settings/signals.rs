@@ -10,15 +10,19 @@ pub enum ThemeMode {
 
 /// To send data from Rust to Dart, use `RustSignal`.
 #[derive(Serialize, RustSignal)]
-pub struct AppThemeSignal {
+pub struct AppSettingsSignal {
     pub mode: ThemeMode,
     // pub is_dark: bool, // If system does not detect dark mode, create logic to use portals
     pub accent_color: u32,
+    pub is_system_language: bool,
+    pub language: String,
 }
 
 /// To send data from Dart to Rust, use `DartSignal`.
 #[derive(Deserialize, DartSignal)]
-pub struct SetAppTheme {
+pub struct SetAppSettings {
     pub mode: ThemeMode,
     pub accent_color: u32,
+    pub is_system_language: bool,
+    pub language: String,
 }

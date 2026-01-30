@@ -43,7 +43,7 @@ class _MainLayoutState extends State<MainLayout> {
             centerTitle: true,
             titleTextStyle: textTheme.headlineMedium,
             backgroundColor: colorScheme.surfaceContainer,
-            title: Text(currentRoutes[index].name),
+            title: Text(getIntlNameRoute(currentRoutes[index], context)),
             leading: IconButton(
               icon: const Icon(LucideIcons.menu),
               onPressed: () {

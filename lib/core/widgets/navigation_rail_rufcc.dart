@@ -67,6 +67,7 @@ class NavigationRailRufcc extends StatelessWidget {
                                 isSelected: routeIndex == selectedIndex,
                                 colorScheme: colorScheme,
                                 shouldShowText: shouldShowText,
+                                context: context,
                               );
                             }),
 
@@ -87,6 +88,7 @@ class NavigationRailRufcc extends StatelessWidget {
                                   isSelected: routeIndex == selectedIndex,
                                   colorScheme: colorScheme,
                                   shouldShowText: shouldShowText,
+                                  context: context,
                                 );
                               }),
                             ],
@@ -107,6 +109,7 @@ class NavigationRailRufcc extends StatelessWidget {
                                 isSelected: routeIndex == selectedIndex,
                                 colorScheme: colorScheme,
                                 shouldShowText: shouldShowText,
+                                context: context,
                               );
                             }),
                           ],
@@ -213,6 +216,7 @@ class NavigationRailRufcc extends StatelessWidget {
     required bool isSelected,
     required ColorScheme colorScheme,
     required bool shouldShowText,
+    required BuildContext context,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -228,8 +232,8 @@ class NavigationRailRufcc extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
           ),
           child: shouldShowText
-              ? _buildExpandedItem(route, isSelected, colorScheme)
-              : _buildCollapsedItem(route, isSelected, colorScheme),
+              ? _buildExpandedItem(route, isSelected, colorScheme, context)
+              : _buildCollapsedItem(route, isSelected, colorScheme, context),
         ),
       ),
     );
@@ -239,6 +243,7 @@ class NavigationRailRufcc extends StatelessWidget {
     MyRoutes route,
     bool isSelected,
     ColorScheme colorScheme,
+    BuildContext context,
   ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -259,7 +264,7 @@ class NavigationRailRufcc extends StatelessWidget {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  route.name,
+                  getIntlNameRoute(route, context),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -283,6 +288,7 @@ class NavigationRailRufcc extends StatelessWidget {
     MyRoutes route,
     bool isSelected,
     ColorScheme colorScheme,
+    BuildContext context,
   ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -301,7 +307,7 @@ class NavigationRailRufcc extends StatelessWidget {
           if (isSelected) ...[
             const SizedBox(height: 4),
             Text(
-              route.name,
+              getIntlNameRoute(route, context),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 10,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rufcc/features/about/presentation/about_screen.dart';
+import 'package:rufcc/l10n/app_localizations.dart';
+import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 import 'package:rufcc/vendor/asus/features/anime_matrix/presentation/anime_matrix_screen.dart';
 import 'package:rufcc/features/settings/presentation/settings_screen.dart';
 import 'package:rufcc/vendor/asus/features/armoury/presentation/armoury_screen.dart';
@@ -9,7 +11,6 @@ import 'package:rufcc/features/gpu/presentation/gpu_screen.dart';
 import 'package:rufcc/features/home/presentation/home_screen.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:rufcc/features/power/presentation/power_screen.dart';
-import 'package:rufcc/src/bindings/bindings.dart' as rust;
 import 'package:rufcc/src/bindings/signals/signals.dart';
 
 class MyRoutes {
@@ -106,6 +107,22 @@ List<MyRoutes> getAllRoutes() {
   allRoutes.addAll(_lastRoutes);
 
   return allRoutes;
+}
+
+String getIntlNameRoute(MyRoutes route, BuildContext context) {
+  final localizations = AppLocalizations.of(context)!;
+  final Map<String, String> pathToString = {
+    '/': localizations.screen_home,
+    '/gpu-settings': localizations.screen_gpu_settings,
+    '/app-settings': localizations.screen_app_settings,
+    '/about': localizations.screen_about,
+    '/asus-arura-sync': localizations.screen_arura_sync,
+    '/asus-fan-curves': localizations.screen_fan_curves,
+    '/asus-power': localizations.screen_power,
+    '/asus-anime-matrix': localizations.screen_anime_matrix,
+    '/asus-armoury': localizations.screen_armoury,
+  };
+  return pathToString[route.path] ?? route.name;
 }
 
 ////////////////// Asus related routes ////////////////////

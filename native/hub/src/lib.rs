@@ -1,17 +1,17 @@
 //! This `hub` crate is the
 //! entry point of the Rust logic.
 
+mod app_settings;
 pub mod core;
 mod system;
-mod theme;
 mod vendor;
 
 use rinf::{dart_shutdown, write_interface};
 
 use crate::{
+    app_settings::create_app_settings_actors,
     core::{enums::OEM, helper::get_vendor},
     system::create_system_actors,
-    theme::create_theme_actors,
     vendor::asus::create_asus_actors,
 };
 
@@ -28,8 +28,8 @@ async fn main() {
     // If you must use blocking code, use `tokio::task::spawn_blocking`
     // or the equivalent provided by your async library.
 
-    // create theme actors first
-    create_theme_actors().await;
+    // create app settings actors first
+    create_app_settings_actors().await;
 
     // Load Actors for the current OEM
     let oem = get_vendor().oem;

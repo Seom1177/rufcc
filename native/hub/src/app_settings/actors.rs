@@ -3,17 +3,19 @@ use messages::prelude::{Actor, Address, Context, Notifiable};
 use rinf::{DartSignal, RustSignal};
 use tokio::task::JoinSet;
 
-use crate::theme::signals::{AppThemeSignal, SetAppTheme, ThemeMode};
+use crate::app_settings::signals::{AppSettingsSignal, SetAppSettings, ThemeMode};
 
-pub struct ThemeActor {
+pub struct AppSettingsActor {
     mode: ThemeMode,
     accent_color: u32,
+    is_system_language: bool,
+    language: String,
     _owned_tasks: JoinSet<()>,
 }
 
-impl Actor for ThemeActor {}
+impl Actor for AppSettingsActor {}
 
-impl ThemeActor {
+impl AppSettingsActor {
     pub fn new(self_addr: Address<Self>) -> Self {
         let mut _owned_tasks = JoinSet::new();
         _owned_tasks.spawn(Self::listen_to_dart(self_addr));
@@ -21,26 +23,32 @@ impl ThemeActor {
         // Initial state
         let mode = ThemeMode::System;
         let accent_color = 0xFF3F51B5;
+        let is_system_language = true;
+        let language = "en".to_string();
 
         // Send initial state to Dart immediately
         // Note: This might be sent before Dart is ready to listen if not careful,
         // but Rinf usually handles the initial state well via latestRustSignal.
-        AppThemeSignal {
+        AppSettingsSignal {
             mode,
             // is_dark: false,
             accent_color,
+            language: language.clone(),
+            is_system_language,
         }
         .send_signal_to_dart();
 
-        ThemeActor {
+        AppSettingsActor {
             mode,
             accent_color,
+            is_system_language,
+            language: language.clone(),
             _owned_tasks,
         }
     }
 
     async fn listen_to_dart(mut self_addr: Address<Self>) {
-        let receiver = SetAppTheme::get_dart_signal_receiver();
+        let receiver = SetAppSettings::get_dart_signal_receiver();
         while let Some(signal_pack) = receiver.recv().await {
             let _ = self_addr.notify(signal_pack.message).await;
         }
@@ -48,18 +56,18 @@ impl ThemeActor {
 }
 
 #[async_trait]
-impl Notifiable<SetAppTheme> for ThemeActor {
-    async fn notify(&mut self, msg: SetAppTheme, _: &Context<Self>) {
+impl Notifiable<SetAppSettings> for AppSettingsActor {
+    async fn notify(&mut self, msg: SetAppSettings, _: &Context<Self>) {
         self.mode = msg.mode;
         self.accent_color = msg.accent_color;
+        self.is_system_language = msg.is_system_language;
+        self.language = msg.language;
 
-        AppThemeSignal {
+        AppSettingsSignal {
             mode: self.mode,
-            // is_dark: match self.mode {
-            //     ThemeMode::Dark => true,
-            //     _ => false,
-            // },
             accent_color: self.accent_color,
+            is_system_language: self.is_system_language,
+            language: self.language.clone(),
         }
         .send_signal_to_dart();
     }

@@ -1,7 +1,10 @@
 import 'package:rinf/rinf.dart';
 import 'package:rufcc/core/routing/app_router.dart';
 import 'package:rufcc/core/services/theme_service.dart';
-import 'src/bindings/bindings.dart' hide ThemeMode;
+import 'package:rufcc/l10n/app_localizations.dart';
+import 'package:rufcc/l10n/l10n.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:rufcc/src/bindings/signals/signals.dart';
 import 'src/bindings/signals/signals.dart' as rust;
 import 'package:flutter/material.dart';
 import 'dart:ui';
@@ -45,17 +48,32 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder(
-      stream: rust.AppThemeSignal.rustSignalStream,
+      stream: rust.AppSettingsSignal.rustSignalStream,
       builder: (context, snapshot) {
-        final themeSignal = snapshot.data?.message;
-        final seedColor = Color(themeSignal?.accentColor ?? 0xFF000000);
+        final appSettingsSignal = snapshot.data?.message;
+        // TODO: save and read from local storage
+        final seedColor = Color(appSettingsSignal?.accentColor ?? 0xFF000000);
+        final locale = WidgetsBinding.instance.platformDispatcher.locale;
+        final systemLanguage = locale.languageCode;
+        String language = appSettingsSignal?.language ?? 'en';
+        if (appSettingsSignal?.isSystemLanguage ?? true) {
+          language = systemLanguage;
+        }
 
         return MaterialApp.router(
           routerConfig: router,
           title: 'Ruf Control Center',
-          themeMode: getThemeMode(themeSignal?.mode),
+          themeMode: getThemeMode(appSettingsSignal?.mode),
           theme: getTheme(seedColor),
           darkTheme: getDarkTheme(seedColor),
+          supportedLocales: L10n.all,
+          locale: Locale(language),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
         );
       },
     );

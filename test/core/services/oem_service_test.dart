@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rufcc/core/services/oem_service.dart';
-import 'package:rufcc/src/bindings/bindings.dart';
+import 'package:rufcc/src/bindings/signals/signals.dart';
 
 void main() {
   group('OEMService Unit Tests', () {

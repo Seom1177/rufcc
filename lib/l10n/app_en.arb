@@ -1,0 +1,90 @@
+{
+    "languaje": "English",
+    "@languaje": {
+        "description": "The language of the app"
+    },
+    "app_title": "Rufcc",
+    "@app_title": {
+        "description": "The title of the app"
+    },
+    "screen_home": "Home",
+    "@screen_home": {
+        "description": "The title of the home screen"
+    },
+    "screen_gpu_settings": "Gpu settings",
+    "@screen_gpu_settings": {
+        "description": "The title of the gpu settings screen"
+    },
+    "screen_app_settings": "App settings",
+    "@screen_app_settings": {
+        "description": "The title of the app settings screen"
+    },
+    "screen_about": "About",
+    "@screen_about": {
+        "description": "The title of the about screen"
+    },
+    "screen_arura_sync": "Arura sync",
+    "@screen_arura_sync": {
+        "description": "The title of the arura sync screen"
+    },
+    "screen_fan_curves": "Fan curves",
+    "@screen_fan_curves": {
+        "description": "The title of the fan curves screen"
+    },
+    "screen_power": "Power",
+    "@screen_power": {
+        "description": "The title of the power screen"
+    },
+    "screen_anime_matrix": "Anime Matrix",
+    "@screen_anime_matrix": {
+        "description": "The title of the anime matrix screen"
+    },
+    "screen_armoury": "Armoury",
+    "@screen_armoury": {
+        "description": "The title of the armoury screen"
+    },
+    "app_setting_select_theme_label": "Theme",
+    "@app_setting_select_theme_label": {
+        "description": "The label of the theme selector"
+    },
+    "system": "System",
+    "@system": {
+        "description": "System option of the theme selector"
+    },
+    "light": "Light",
+    "@light": {
+        "description": "Light option of the theme selector"
+    },
+    "dark": "Dark",
+    "@dark": {
+        "description": "Dark option of the theme selector"
+    },
+    "app_setting_select_accent_color_label": "Accent color",
+    "@app_setting_select_accent_color_label": {
+        "description": "The label of the accent color selector"
+    },
+    "hardware_overview": "Hardware overview",
+    "@hardware_overview": {
+        "description": "The title of the hardware overview section"
+    },
+    "board_name": "Board name",
+    "@board_name": {
+        "description": "The label of the board name"
+    },
+    "bios_version": "Bios version",
+    "@bios_version": {
+        "description": "The label of the bios version"
+    },
+    "os_name": "Os name",
+    "@os_name": {
+        "description": "The label of the os name"
+    },
+    "os_version": "Os version",
+    "@os_version": {
+        "description": "The label of the os version"
+    },
+    "session_type": "Session type",
+    "@session_type": {
+        "description": "The label of the session type"
+    }
+}

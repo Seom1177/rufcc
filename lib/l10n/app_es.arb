@@ -1,0 +1,20 @@
+{
+    "languaje": "Español",
+    "screen_home": "Inicio",
+    "screen_power": "Energía",
+    "screen_about": "Acerca de",
+    "screen_gpu_settings": "Configuración de GPU",
+    "screen_app_settings": "Configuración de App",
+    "screen_fan_curves": "Curvas de ventilador",
+    "app_setting_select_theme_label": "Tema",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "app_setting_select_accent_color_label": "Color de acento",
+    "hardware_overview": "Resumen de hardware",
+    "board_name": "Nombre de la placa",
+    "bios_version": "Versión del BIOS",
+    "os_name": "Nombre del sistema operativo",
+    "os_version": "Versión del sistema operativo",
+    "session_type": "Tipo de sesión"
+}

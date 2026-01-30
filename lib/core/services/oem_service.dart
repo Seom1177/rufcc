@@ -1,4 +1,4 @@
-import 'package:rufcc/src/bindings/bindings.dart';
+import 'package:rufcc/src/bindings/signals/signals.dart';
 
 String getImageRouteOem(Vendor? vendor) {
   if (vendor == null) return 'assets/images/Laptop_generic.png';

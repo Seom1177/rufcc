@@ -43,6 +43,10 @@
     "@screen_armoury": {
         "description": "The title of the armoury screen"
     },
+    "app_setting_app_appearance": "App appearance",
+    "@app_setting_app_appearance": {
+        "description": "The title of the app appearance section"
+    },
     "app_setting_select_theme_label": "Theme",
     "@app_setting_select_theme_label": {
         "description": "The label of the theme selector"

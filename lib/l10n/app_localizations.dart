@@ -235,6 +235,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Session type'**
   String get session_type;
+
+  /// The label of the general section
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get general;
+
+  /// The label of the asus features section
+  ///
+  /// In en, this message translates to:
+  /// **'ASUS Features'**
+  String get asus_features;
+
+  /// The label of the app related section
+  ///
+  /// In en, this message translates to:
+  /// **'App related'**
+  String get app_related;
 }
 
 class _AppLocalizationsDelegate

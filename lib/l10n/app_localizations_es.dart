@@ -76,4 +76,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get session_type => 'Tipo de sesión';
+
+  @override
+  String get general => 'General';
+
+  @override
+  String get asus_features => 'Características de ASUS';
+
+  @override
+  String get app_related => 'Relacionado con la App';
 }

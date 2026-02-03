@@ -90,5 +90,17 @@
     "session_type": "Session type",
     "@session_type": {
         "description": "The label of the session type"
+    },
+    "general": "General",
+    "@general": {
+        "description": "The label of the general section"
+    },
+    "asus_features": "ASUS Features",
+    "@asus_features": {
+        "description": "The label of the asus features section"
+    },
+    "app_related": "App related",
+    "@app_related": {
+        "description": "The label of the app related section"
     }
 }

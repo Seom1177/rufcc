@@ -12,7 +12,7 @@ class SystemInfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final routeImage = getImageRouteOem(info?.vendor);
+    final routeImage = getLaptopModelImageRoute(info?.vendor);
 
     return Card(
       elevation: 0,

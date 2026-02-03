@@ -76,4 +76,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get session_type => 'Session type';
+
+  @override
+  String get general => 'General';
+
+  @override
+  String get asus_features => 'ASUS Features';
+
+  @override
+  String get app_related => 'App related';
 }

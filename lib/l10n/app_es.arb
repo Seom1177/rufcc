@@ -17,5 +17,8 @@
     "bios_version": "Versión del BIOS",
     "os_name": "Nombre del sistema operativo",
     "os_version": "Versión del sistema operativo",
-    "session_type": "Tipo de sesión"
+    "session_type": "Tipo de sesión",
+    "general": "General",
+    "asus_features": "Características de ASUS",
+    "app_related": "Relacionado con la App"
 }

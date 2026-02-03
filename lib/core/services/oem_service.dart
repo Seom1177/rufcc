@@ -1,7 +1,16 @@
 import 'package:rufcc/src/bindings/signals/signals.dart';
 
-String getImageRouteOem(Vendor? vendor) {
-  if (vendor == null) return 'assets/images/Laptop_generic.png';
+String getVendorImageRoute(Vendor? vendor) {
+  if (vendor == null) return 'assets/images/app_logo.png';
+
+  if (vendor.oem == OEM.asus) {
+    return 'assets/images/asus/rog_logo.png';
+  }
+  return 'assets/images/app_logo.png';
+}
+
+String getLaptopModelImageRoute(Vendor? vendor) {
+  if (vendor == null) return 'assets/images/app_logo.png';
 
   if (vendor.oem == OEM.asus) {
     if (vendor.serie == 'TUF') {
@@ -10,5 +19,5 @@ String getImageRouteOem(Vendor? vendor) {
       return 'assets/images/asus/Rog.png';
     }
   }
-  return 'assets/images/Laptop_generic.png';
+  return 'assets/images/app_logo.png';
 }

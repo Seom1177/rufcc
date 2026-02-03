@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
 import 'package:rufcc/core/services/oem_service.dart';
+import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 
 class NavigationRailRufcc extends StatelessWidget {
@@ -45,7 +46,7 @@ class NavigationRailRufcc extends StatelessWidget {
                 child: Column(
                   children: [
                     // Banner section
-                    _buildBanner(colorScheme, shouldShowText),
+                    _buildBanner(shouldShowText),
 
                     // Scrollable content
                     Expanded(
@@ -54,7 +55,7 @@ class NavigationRailRufcc extends StatelessWidget {
                           children: [
                             // General section
                             _buildSectionHeader(
-                              'General',
+                              AppLocalizations.of(context)!.general,
                               colorScheme,
                               shouldShowText,
                             ),
@@ -75,7 +76,7 @@ class NavigationRailRufcc extends StatelessWidget {
                             if (hasOemRoutes) ...[
                               _buildDivider(colorScheme),
                               _buildSectionHeader(
-                                'ASUS Features',
+                                AppLocalizations.of(context)!.asus_features,
                                 colorScheme,
                                 shouldShowText,
                               ),
@@ -96,7 +97,7 @@ class NavigationRailRufcc extends StatelessWidget {
                             // App section
                             _buildDivider(colorScheme),
                             _buildSectionHeader(
-                              'App related',
+                              AppLocalizations.of(context)!.app_related,
                               colorScheme,
                               shouldShowText,
                             ),
@@ -129,8 +130,8 @@ class NavigationRailRufcc extends StatelessWidget {
     );
   }
 
-  Widget _buildBanner(ColorScheme colorScheme, bool shouldShowText) {
-    final banner = getImageRouteOem(
+  Widget _buildBanner(bool shouldShowText) {
+    final banner = getVendorImageRoute(
       rust.SystemInfoSignal.latestRustSignal?.message.vendor,
     );
     return AnimatedContainer(
@@ -141,39 +142,7 @@ class NavigationRailRufcc extends StatelessWidget {
       margin: const EdgeInsets.all(8),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
-        child: shouldShowText
-            ? Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(banner, fit: BoxFit.cover),
-                  Positioned(
-                    bottom: 16,
-                    left: 0,
-                    right: 0,
-                    child: Text(
-                      'RUFCC',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: colorScheme.primary,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        shadows: [
-                          Shadow(
-                            color: Colors.black.withValues(alpha: 0.7),
-                            offset: const Offset(0, 2),
-                            blurRadius: 4,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              )
-            : Container(
-                color: colorScheme.primaryContainer,
-                // TODO: Add app logo
-                child: const Center(child: FlutterLogo(size: 40)),
-              ),
+        child: Image.asset(banner, fit: BoxFit.contain),
       ),
     );
   }

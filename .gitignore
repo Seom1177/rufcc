@@ -34,6 +34,9 @@ migrate_working_dir/
 /coverage/
 *.g.dart
 
+# L10n
+lib/l10n/app_localization*.dart
+
 # Symbolication related
 app.*.symbols
 

@@ -5,6 +5,7 @@ import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/l10n/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
+import 'package:rufcc/features/settings/service/settings_service.dart';
 import 'src/bindings/signals/signals.dart' as rust;
 import 'package:flutter/material.dart';
 import 'dart:ui';
@@ -37,6 +38,11 @@ class _MyAppState extends State<MyApp> {
         return AppExitResponse.exit;
       },
     );
+
+    // Sync native header bar with initial and subsequent settings
+    rust.AppSettingsSignal.rustSignalStream.listen((signal) {
+      updateNativeHeaderBar(signal.message.mode);
+    });
   }
 
   @override

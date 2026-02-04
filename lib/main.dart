@@ -10,7 +10,39 @@ import 'package:rufcc/src/bindings/signals/signals.dart';
 import 'package:rufcc/features/settings/service/settings_service.dart';
 import 'src/bindings/signals/signals.dart' as rust;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'dart:io';
 import 'dart:ui';
+
+/// MethodChannel for window control (show/hide/close)
+const _windowChannel = MethodChannel('com.seom88.rufcc/window');
+
+/// Show the main window
+Future<void> showWindow() async {
+  try {
+    await _windowChannel.invokeMethod('showWindow');
+  } on PlatformException catch (e) {
+    debugPrint('Failed to show window: ${e.message}');
+  }
+}
+
+/// Hide the main window (minimize to tray)
+Future<void> hideWindow() async {
+  try {
+    await _windowChannel.invokeMethod('hideWindow');
+  } on PlatformException catch (e) {
+    debugPrint('Failed to hide window: ${e.message}');
+  }
+}
+
+/// Set whether systray is active (controls window close behavior)
+Future<void> setSystrayActive(bool active) async {
+  try {
+    await _windowChannel.invokeMethod('setSystrayActive', active);
+  } on PlatformException catch (e) {
+    debugPrint('Failed to set systray active: ${e.message}');
+  }
+}
 
 Future<void> main() async {
   // Control basic windows functions
@@ -44,6 +76,27 @@ class _MyAppState extends State<MyApp> {
     // Sync native header bar with initial and subsequent settings
     rust.AppSettingsSignal.rustSignalStream.listen((signal) {
       updateNativeHeaderBar(signal.message.mode);
+    });
+
+    // Listen for systray state changes
+    rust.SystrayStateSignal.rustSignalStream.listen((signal) {
+      final state = signal.message;
+      // Update native side about systray state
+      setSystrayActive(state.isSupported && state.isEnabled);
+    });
+
+    // Listen for systray menu actions
+    rust.SystrayMenuActionSignal.rustSignalStream.listen((signal) {
+      final action = signal.message.action;
+      switch (action) {
+        case rust.SystrayAction.showWindow:
+          showWindow();
+          break;
+        case rust.SystrayAction.quit:
+          // Finalize Rust and exit
+          finalizeRust();
+          exit(0);
+      }
     });
   }
 

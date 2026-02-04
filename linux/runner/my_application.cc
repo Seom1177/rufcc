@@ -10,13 +10,27 @@
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
+  GtkWindow* main_window;
+  gboolean systray_active;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
+
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
   gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
+}
+
+// Handle window delete event (X button clicked)
+static gboolean on_window_delete_event(GtkWidget* widget, GdkEvent* event, gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  if (self->systray_active) {
+    // Hide window instead of closing when systray is active
+    gtk_widget_hide(widget);
+    return TRUE; // Prevent default close behavior
+  }
+  return FALSE; // Allow normal close
 }
 
 static void theme_method_call_cb(FlMethodChannel* channel, FlMethodCall* method_call, gpointer user_data) {
@@ -36,6 +50,35 @@ static void theme_method_call_cb(FlMethodChannel* channel, FlMethodCall* method_
   }
 }
 
+// Window control MethodChannel handler
+static void window_method_call_cb(FlMethodChannel* channel, FlMethodCall* method_call, gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  const gchar* method = fl_method_call_get_name(method_call);
+  FlValue* args = fl_method_call_get_args(method_call);
+
+  if (g_strcmp0(method, "showWindow") == 0) {
+    if (self->main_window != nullptr) {
+      gtk_widget_show(GTK_WIDGET(self->main_window));
+      gtk_window_present(self->main_window);
+    }
+    fl_method_call_respond_success(method_call, nullptr, nullptr);
+  } else if (g_strcmp0(method, "hideWindow") == 0) {
+    if (self->main_window != nullptr) {
+      gtk_widget_hide(GTK_WIDGET(self->main_window));
+    }
+    fl_method_call_respond_success(method_call, nullptr, nullptr);
+  } else if (g_strcmp0(method, "setSystrayActive") == 0) {
+    if (fl_value_get_type(args) == FL_VALUE_TYPE_BOOL) {
+      self->systray_active = fl_value_get_bool(args);
+      fl_method_call_respond_success(method_call, nullptr, nullptr);
+    } else {
+      fl_method_call_respond_error(method_call, "Bad Arguments", "Expected boolean", nullptr, nullptr);
+    }
+  } else {
+    fl_method_call_respond_not_implemented(method_call, nullptr);
+  }
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
@@ -45,6 +88,12 @@ static void my_application_activate(GApplication* application) {
 
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
+  
+  // Store window reference for later use
+  self->main_window = window;
+
+  // Connect delete-event handler to intercept window close
+  g_signal_connect(window, "delete-event", G_CALLBACK(on_window_delete_event), self);
 
   // Use a header bar when running in GNOME as this is the common style used
   // by applications and is the setup most users will be using (e.g. Ubuntu
@@ -74,8 +123,8 @@ static void my_application_activate(GApplication* application) {
   }
 
   gtk_window_set_default_size(window, 800, 600);
-  //min window size
-  gtk_widget_set_size_request(GTK_WIDGET(window), 800, 600); 
+  // Set minimum window size
+  gtk_widget_set_size_request(GTK_WIDGET(window), 800, 600);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
@@ -100,8 +149,14 @@ static void my_application_activate(GApplication* application) {
 
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   FlBinaryMessenger* messenger = fl_engine_get_binary_messenger(fl_view_get_engine(view));
-  g_autoptr(FlMethodChannel) channel = fl_method_channel_new(messenger, "com.seom88.rufcc/theme", FL_METHOD_CODEC(codec));
-  fl_method_channel_set_method_call_handler(channel, theme_method_call_cb, nullptr, nullptr);
+  
+  // Theme channel
+  g_autoptr(FlMethodChannel) theme_channel = fl_method_channel_new(messenger, "com.seom88.rufcc/theme", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(theme_channel, theme_method_call_cb, nullptr, nullptr);
+
+  // Window control channel
+  g_autoptr(FlMethodChannel) window_channel = fl_method_channel_new(messenger, "com.seom88.rufcc/window", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(window_channel, window_method_call_cb, self, nullptr);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
@@ -129,18 +184,13 @@ static gboolean my_application_local_command_line(GApplication* application,
 
 // Implements GApplication::startup.
 static void my_application_startup(GApplication* application) {
-  // MyApplication* self = MY_APPLICATION(object);
-
-  // Perform any actions required at application startup.
-
   G_APPLICATION_CLASS(my_application_parent_class)->startup(application);
 }
 
 // Implements GApplication::shutdown.
 static void my_application_shutdown(GApplication* application) {
-  // MyApplication* self = MY_APPLICATION(object);
-
-  // Perform any actions required at application shutdown.
+  MyApplication* self = MY_APPLICATION(application);
+  self->main_window = nullptr;
 
   G_APPLICATION_CLASS(my_application_parent_class)->shutdown(application);
 }
@@ -174,3 +224,4 @@ MyApplication* my_application_new() {
                                      "application-id", APPLICATION_ID, "flags",
                                      G_APPLICATION_NON_UNIQUE, nullptr));
 }
+

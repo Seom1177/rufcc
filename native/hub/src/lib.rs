@@ -4,6 +4,7 @@
 mod app_settings;
 pub mod core;
 mod system;
+mod systray;
 mod vendor;
 
 use rinf::{dart_shutdown, write_interface};
@@ -12,6 +13,7 @@ use crate::{
     app_settings::create_app_settings_actors,
     core::{enums::OEM, helper::get_vendor},
     system::create_system_actors,
+    systray::create_systray_actors,
     vendor::asus::create_asus_actors,
 };
 
@@ -36,6 +38,9 @@ async fn main() {
     if oem == OEM::Asus {
         create_asus_actors().await;
     }
+
+    // Create systray actor
+    create_systray_actors().await;
 
     // This actor will indicate when all the actors are ready
     create_app_settings_actors().await;

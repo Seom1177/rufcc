@@ -28,17 +28,17 @@ async fn main() {
     // If you must use blocking code, use `tokio::task::spawn_blocking`
     // or the equivalent provided by your async library.
 
-    // create app settings actors first
-    create_app_settings_actors().await;
+    // create system actors first
+    create_system_actors().await;
 
-    // Load Actors for the current OEM
+    // Load Actors for the current Vendor
     let oem = get_vendor().oem;
     if oem == OEM::Asus {
         create_asus_actors().await;
     }
 
     // This actor will indicate when all the actors are ready
-    create_system_actors().await;
+    create_app_settings_actors().await;
 
     // Keep the main function running until Dart shutdown.
     dart_shutdown().await;

@@ -1,6 +1,8 @@
 import 'package:rinf/rinf.dart';
 import 'package:rufcc/core/routing/app_router.dart';
+import 'package:rufcc/core/services/app_preferences.dart';
 import 'package:rufcc/core/services/theme_service.dart';
+import 'package:rufcc/core/widgets/loading_rufcc.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/l10n/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -53,23 +55,32 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    bool initPrefs = false; // Flag to initialize preferences only once
     return StreamBuilder(
       stream: rust.AppSettingsSignal.rustSignalStream,
       builder: (context, snapshot) {
         final appSettingsSignal = snapshot.data?.message;
-        // TODO: save and read from local storage
-        final seedColor = Color(appSettingsSignal?.accentColor ?? 0xFF000000);
+
+        if (appSettingsSignal == null) {
+          return const MaterialApp(home: LoadingRufcc());
+        }
+
+        if (!initPrefs) {
+          initPreferences();
+          initPrefs = true;
+        }
+        final seedColor = Color(appSettingsSignal.accentColor);
         final locale = WidgetsBinding.instance.platformDispatcher.locale;
         final systemLanguage = locale.languageCode;
-        String language = appSettingsSignal?.language ?? 'en';
-        if (appSettingsSignal?.isSystemLanguage ?? true) {
+        String language = appSettingsSignal.language;
+        if (appSettingsSignal.isSystemLanguage) {
           language = systemLanguage;
         }
 
         return MaterialApp.router(
           routerConfig: router,
           title: 'Ruf Control Center',
-          themeMode: getThemeMode(appSettingsSignal?.mode),
+          themeMode: getThemeMode(appSettingsSignal.mode),
           theme: getTheme(seedColor),
           darkTheme: getDarkTheme(seedColor),
           supportedLocales: L10n.all,

@@ -2,9 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
-import 'package:rufcc/core/widgets/loading_rufcc.dart';
 import 'package:rufcc/core/widgets/navigation_rail_rufcc.dart';
-import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 
 // Use getFullPossibleRoutes for the router, but we'll use a dynamic list for the UI
 final allPossibleRoutes = getFullPossibleRoutes();
@@ -15,60 +13,46 @@ class MainLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder(
-      stream: rust.SystemInfoSignal.rustSignalStream,
-      builder: (context, asyncSnapshot) {
-        final systemInfoSignal = asyncSnapshot.data?.message;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final currentRoutes = getAllRoutes();
+    final index = _calculateSelectedIndex(context, currentRoutes);
+    final sizeApp = MediaQuery.of(context).size;
 
-        if (systemInfoSignal == null) {
-          // systemInfoSignal is the last to be created, so others signals are ready and we can use latestRustSignal freely
-          return const Scaffold(body: LoadingRufcc());
-        }
-
-        final colorScheme = Theme.of(context).colorScheme;
-        final textTheme = Theme.of(context).textTheme;
-        final currentRoutes = getAllRoutes();
-        final index = _calculateSelectedIndex(context, currentRoutes);
-        final sizeApp = MediaQuery.of(context).size;
-
-        return Scaffold(
-          appBar: AppBar(
-            centerTitle: true,
-            titleTextStyle: textTheme.headlineMedium,
-            backgroundColor: colorScheme.surfaceContainer,
-            title: Text(getIntlNameRoute(currentRoutes[index], context)),
+    return Scaffold(
+      appBar: AppBar(
+        centerTitle: true,
+        titleTextStyle: textTheme.headlineMedium,
+        backgroundColor: colorScheme.surfaceContainer,
+        title: Text(getIntlNameRoute(currentRoutes[index], context)),
+      ),
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          NavigationRailRufcc(
+            expanded: sizeApp.width > 900,
+            routes: currentRoutes,
+            selectedIndex: index,
+            onDestinationSelected: (int selectedIndex) {
+              context.go(currentRoutes[selectedIndex].path);
+            },
+            onExit: () => exit(0),
           ),
-          body: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              NavigationRailRufcc(
-                expanded: sizeApp.width > 900,
-                routes: currentRoutes,
-                selectedIndex: index,
-                onDestinationSelected: (int selectedIndex) {
-                  context.go(currentRoutes[selectedIndex].path);
-                },
-                onExit: () => exit(0),
-              ),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    return ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: child,
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: child,
+                  ),
+                );
+              },
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }

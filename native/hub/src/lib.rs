@@ -8,6 +8,7 @@ mod systray;
 mod vendor;
 
 use rinf::{dart_shutdown, write_interface};
+use tokio::spawn;
 
 use crate::{
     app_settings::create_app_settings_actors,
@@ -40,7 +41,7 @@ async fn main() {
     }
 
     // Create systray actor
-    create_systray_actors().await;
+    spawn(async { create_systray_actors().await });
 
     // This actor will indicate when all the actors are ready
     create_app_settings_actors().await;

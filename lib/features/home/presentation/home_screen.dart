@@ -11,18 +11,20 @@ class HomeScreen extends StatelessWidget {
     // Access the static system info from Rust
     final systemInfo = rust.SystemInfoSignal.latestRustSignal?.message;
 
-    return Column(
-      spacing: 10,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          AppLocalizations.of(context)!.hardware_overview,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        SizedBox(width: 300, child: SystemInfoCard(info: systemInfo)),
-      ],
+    return SingleChildScrollView(
+      child: Column(
+        spacing: 10,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            AppLocalizations.of(context)!.hardware_overview,
+            style: Theme.of(
+              context,
+            ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          SizedBox(width: 300, child: SystemInfoCard(info: systemInfo)),
+        ],
+      ),
     );
   }
 }

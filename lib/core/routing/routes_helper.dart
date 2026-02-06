@@ -87,7 +87,9 @@ List<MyRoutes> getFullPossibleRoutes() {
     // General routes
     ..._routes,
     // Asus features
-    ..._asusFeatures,
+    _auraSyncRoute,
+    _fanCurvesRoute,
+    _powerRoute,
     _animeMatrixRoute,
     _armouryRoute,
     // App related routes
@@ -126,28 +128,28 @@ String getIntlNameRoute(MyRoutes route, BuildContext context) {
 }
 
 ////////////////// Asus related routes ////////////////////
-// Standar features
-List<MyRoutes> _asusFeatures = [
-  MyRoutes(
-    name: 'Arura sync',
-    path: '/asus-arura-sync',
-    screen: const AuraScreen(),
-    icon: const Icon(LucideIcons.keyboard),
-  ),
-  MyRoutes(
-    name: 'Fan curves',
-    path: '/asus-fan-curves',
-    screen: const FanScreen(),
-    icon: const Icon(LucideIcons.hexagon),
-  ),
-  MyRoutes(
-    name: 'Power',
-    path: '/asus-power',
-    screen: const PowerSettingsScreen(),
-    icon: const Icon(LucideIcons.batteryCharging),
-  ),
-];
-// Require verification
+
+final _auraSyncRoute = MyRoutes(
+  name: 'Arura sync',
+  path: '/asus-arura-sync',
+  screen: const AuraScreen(),
+  icon: const Icon(LucideIcons.keyboard),
+);
+
+final _fanCurvesRoute = MyRoutes(
+  name: 'Fan curves',
+  path: '/asus-fan-curves',
+  screen: const FanScreen(),
+  icon: const Icon(LucideIcons.hexagon),
+);
+
+final _powerRoute = MyRoutes(
+  name: 'Power',
+  path: '/asus-power',
+  screen: const PowerSettingsScreen(),
+  icon: const Icon(LucideIcons.batteryCharging),
+);
+
 final _animeMatrixRoute = MyRoutes(
   name: 'AniMe matrix',
   path: '/asus-anime-matrix',
@@ -161,24 +163,33 @@ final _armouryRoute = MyRoutes(
   icon: const Icon(LucideIcons.fan),
 );
 
-List<MyRoutes>? getAsusRoutes() {
+List<MyRoutes> getAsusRoutes() {
+  final List<MyRoutes> asusFeaturesSupported = [];
   // At this point rust should be loaded on flutter
   final asusStatusSignal = rust.AsusStatusSignal.latestRustSignal?.message;
-  final asusFeaturesSignal = rust.AsusFeaturesSignal.latestRustSignal?.message;
-  if (asusStatusSignal == null ||
-      !asusStatusSignal.isInstalled ||
-      asusFeaturesSignal == null) {
-    return null;
+  if (asusStatusSignal == null || !asusStatusSignal.isAsusdEnabled) {
+    return asusFeaturesSupported;
   }
 
-  List<MyRoutes> asusFeaturesSupported = _asusFeatures.toList();
   // Add features if supported
-  if (asusFeaturesSignal.armoury) {
-    asusFeaturesSupported = [_armouryRoute, ...asusFeaturesSupported];
+  if (asusStatusSignal.interfaces.contains(AsusdInterfacesNames.aura)) {
+    asusFeaturesSupported.add(_auraSyncRoute);
   }
 
-  if (asusFeaturesSignal.animeMatrix) {
-    asusFeaturesSupported = [_animeMatrixRoute, ...asusFeaturesSupported];
+  if (asusStatusSignal.interfaces.contains(AsusdInterfacesNames.fanCurves)) {
+    asusFeaturesSupported.add(_fanCurvesRoute);
+  }
+
+  if (asusStatusSignal.interfaces.contains(AsusdInterfacesNames.platform)) {
+    asusFeaturesSupported.add(_powerRoute);
+  }
+
+  if (asusStatusSignal.interfaces.contains(AsusdInterfacesNames.asusArmoury)) {
+    asusFeaturesSupported.add(_armouryRoute);
+  }
+
+  if (asusStatusSignal.interfaces.contains(AsusdInterfacesNames.animeMatrix)) {
+    asusFeaturesSupported.add(_animeMatrixRoute);
   }
 
   return asusFeaturesSupported;

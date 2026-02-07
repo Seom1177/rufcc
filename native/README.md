@@ -19,12 +19,12 @@ src/
 │   ├── mod.rs              <-- Module entry point and actor initialization
 │   ├── actors.rs           <-- Actor implementations (state & message handling)
 │   ├── signals.rs          <-- Rinf signals (Communication between Rust and Dart)
-│   └── helper.rs           <-- Low-level logic (OS calls, CLI wrappers, providers)
+│   └── utils.rs            <-- Low-level logic (OS calls, CLI wrappers, providers)
 │
 ├── vendor/                 <-- Hardware-specific functionalities
 │   ├── generic/            <-- Cross-manufacturer modules (e.g., power modes, graphics)
 │   └── <oem_name>/         <-- OEM-specific features (e.g., asus, dell, hp)
-│       └── <sub_feature>/  <-- Sub-features follow the same {mod, actors, signals, helper} pattern
+│       └── <sub_feature>/  <-- Sub-features follow the same {mod, actors, signals, utils} pattern
 │
 ├── core/                   <-- Shared utilities, global constants, and common types
 └── lib.rs                  <-- Crate root: Bootstraps and spawns all feature actors
@@ -37,7 +37,7 @@ src/
 | **`mod.rs`** | Defines sub-modules and provides a `create_<feature>_actors()` function to spawn the feature's actors. |
 | **`actors.rs`** | Implements the logic for `messages` based actors. Manages lifecycle and internal state. |
 | **`signals.rs`** | Definitions of Rust structs that will be serialized and sent to Dart via Rinf. |
-| **`helper.rs`** | Pure logic and system interaction. Contains functions that interact with the OS (e.g., reading `/sys/class/...` or wrapping `asusctl`). |
+| **`utils.rs`** | Pure logic and system interaction. Contains functions that interact with the OS (e.g., reading `/sys/class/...` or wrapping `asusctl`). |
 
 ### Initialization Pattern
 

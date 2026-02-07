@@ -12,7 +12,7 @@ use tokio::spawn;
 
 use crate::{
     app_settings::create_app_settings_actors,
-    core::{enums::OEM, helper::get_vendor},
+    core::{enums::OEM, utils::get_vendor},
     system::create_system_actors,
     systray::create_systray_actors,
     vendor::asus::create_asus_actors,

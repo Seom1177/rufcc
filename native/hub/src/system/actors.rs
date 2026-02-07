@@ -1,7 +1,7 @@
 use messages::prelude::{Actor, Address};
 use rinf::RustSignal;
 
-use crate::core::helper;
+use crate::core::utils;
 
 use super::signals::SystemInfoSignal;
 
@@ -12,12 +12,12 @@ impl Actor for SystemInfoActor {}
 impl SystemInfoActor {
     pub fn new(_self_addr: Address<Self>) -> Self {
         // Initial state
-        let board_name = helper::get_board_name().unwrap_or("Unknown".to_string());
-        let product_family = helper::get_product_family().unwrap_or("Unknown".to_string());
-        let bios_version = helper::get_bios_version().unwrap_or("Unknown".to_string());
-        let vendor = helper::get_vendor();
-        let os_info = helper::get_os_info();
-        let session_type = helper::get_session_type();
+        let board_name = utils::get_board_name().unwrap_or("Unknown".to_string());
+        let product_family = utils::get_product_family().unwrap_or("Unknown".to_string());
+        let bios_version = utils::get_bios_version().unwrap_or("Unknown".to_string());
+        let vendor = utils::get_vendor();
+        let os_info = utils::get_os_info();
+        let session_type = utils::get_session_type();
 
         // Send initial state to Dart immediately
         // Note: This might be sent before Dart is ready to listen if not careful,

@@ -1290,6 +1290,7 @@ dependencies = [
  "messages",
  "rinf",
  "rog_dbus",
+ "rog_platform",
  "serde",
  "serde_json",
  "tokio",

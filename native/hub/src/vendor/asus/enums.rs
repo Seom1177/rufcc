@@ -1,7 +1,7 @@
 use rinf::SignalPiece;
 use serde::{Deserialize, Serialize};
 
-#[derive(Serialize, Deserialize, SignalPiece)]
+#[derive(Serialize, Deserialize, SignalPiece, PartialEq)]
 pub enum AsusdInterfacesNames {
     AsusArmoury,
     AnimeMatrix,

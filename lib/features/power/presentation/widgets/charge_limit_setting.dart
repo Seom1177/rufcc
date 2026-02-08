@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:rufcc/features/power/services/charge_limit_service.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 
@@ -11,15 +14,23 @@ class ChargeLimitSetting extends StatefulWidget {
 
 class _ChargeLimitSettingState extends State<ChargeLimitSetting> {
   late final int divisions;
+  double? _draggingValue;
+  Timer? _refreshTimer;
 
   @override
   void initState() {
     super.initState();
     divisions = (100 - 20) ~/ 5;
+
+    // Refresh charge limit value every 5 seconds
+    _refreshTimer = Timer.periodic(const Duration(seconds: 5), (timer) {
+      getAsusPlatformChargeLimit();
+    });
   }
 
   @override
   void dispose() {
+    _refreshTimer?.cancel();
     super.dispose();
   }
 
@@ -42,20 +53,30 @@ class _ChargeLimitSettingState extends State<ChargeLimitSetting> {
               style: const TextStyle(fontWeight: .bold),
             ),
             // TODO: add button to one_charge... 80% 100%
-            Text(signal.currentChargeLimit!.round().toString()),
+            Text(
+              (_draggingValue ?? signal.currentChargeLimit!.toDouble())
+                  .round()
+                  .toString(),
+            ),
             Flexible(
               child: Slider(
-                padding: .fromLTRB(24, 4, 0, 4),
-                // onChangeEnd: (value) => setState(() {}),
-                // onChangeStart: (value) => setState(() {}),
-                value: signal.currentChargeLimit!.toDouble(),
+                padding: const .fromLTRB(24, 4, 0, 4),
+                value: _draggingValue ?? signal.currentChargeLimit!.toDouble(),
                 max: 100,
                 min: 20,
-                label: signal.currentChargeLimit!.round().toString(),
+                label: (_draggingValue ?? signal.currentChargeLimit!.toDouble())
+                    .round()
+                    .toString(),
                 divisions: divisions,
                 onChanged: (double value) {
                   setState(() {
-                    // TODO: implement set charge limit
+                    _draggingValue = value;
+                  });
+                },
+                onChangeEnd: (double value) {
+                  setAsusPlatformChargeLimit(chargeLimit: value.round());
+                  setState(() {
+                    _draggingValue = null;
                   });
                 },
               ),

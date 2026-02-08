@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 class StyledDropdownMenu<T> extends StatelessWidget {
   const StyledDropdownMenu({
     super.key,
-    this.width = 200,
+    this.width = 225,
     required this.initialSelection,
     required this.onSelected,
     required this.dropdownMenuEntries,
     this.leadingIcon,
     this.enableSearch = false,
     this.requestFocusOnTap = false,
+    this.enabled = true,
   });
   final double width;
   final T initialSelection;
@@ -18,6 +19,7 @@ class StyledDropdownMenu<T> extends StatelessWidget {
   final Widget? leadingIcon;
   final bool enableSearch;
   final bool requestFocusOnTap;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +35,7 @@ class StyledDropdownMenu<T> extends StatelessWidget {
       onSelected: onSelected,
       leadingIcon: leadingIcon,
       dropdownMenuEntries: dropdownMenuEntries,
+      enabled: enabled,
     );
   }
 }

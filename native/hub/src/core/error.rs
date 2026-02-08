@@ -31,6 +31,7 @@ pub enum RufError {
     DbusConnection(zbus::Error),
     ProxyCreation(zbus::Error),
     PropertyAccess(zbus::Error),
+    DbusError(zbus::Error),
     Internal(String),
 }
 
@@ -40,6 +41,7 @@ impl std::fmt::Display for RufError {
             RufError::DbusConnection(e) => write!(f, "D-Bus connection error: {}", e),
             RufError::ProxyCreation(e) => write!(f, "Failed to create proxy: {}", e),
             RufError::PropertyAccess(e) => write!(f, "Failed to access property: {}", e),
+            RufError::DbusError(e) => write!(f, "D-Bus error {}", e),
             RufError::Internal(s) => write!(f, "Internal error: {}", s),
         }
     }

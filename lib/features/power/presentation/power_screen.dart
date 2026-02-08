@@ -5,6 +5,7 @@ import 'package:rufcc/features/power/presentation/widgets/epp_policy_settings.da
 import 'package:rufcc/features/power/presentation/widgets/platform_profile_setting.dart';
 import 'package:rufcc/features/power/presentation/widgets/throttle_policy_settings.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
+import 'package:rufcc/src/bindings/bindings.dart';
 
 class PowerSettingsScreen extends StatelessWidget {
   const PowerSettingsScreen({super.key});
@@ -12,48 +13,63 @@ class PowerSettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
+    // too lazy to create a signal just to get the supported properties, see native/hub/src/vendor/asus/platform/mod.rs
+    final signalChargeLimit = AsusPlatformChargeLimitSignal.latestRustSignal;
+    final signalPlatformProfile =
+        AsusPlatformChargeLimitSignal.latestRustSignal;
+    if (signalChargeLimit == null && signalPlatformProfile == null) {
+      return const Center(child: Text('Report to developer, this is a bug'));
+    }
+
     return SingleChildScrollView(
       child: Column(
         spacing: 8,
         crossAxisAlignment: .start,
         children: [
-          // TODO: Detect features platform
           SelectableText(
             l10n.power_settings_label,
             style: Theme.of(
               context,
             ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
-          const ContainerRufcc(
+
+          ContainerRufcc(
             child: Column(
               crossAxisAlignment: .start,
               children: [
-                // change limit battery
-                ChargeLimitSetting(),
-                Divider(),
+                if (signalChargeLimit != null)
+                  // change limit battery
+                  const ChargeLimitSetting(),
+                if (signalChargeLimit != null) const Divider(),
                 // Platform profile
-                PlatformProfileSetting(),
+                if (signalPlatformProfile != null)
+                  const PlatformProfileSetting(),
               ],
             ),
           ),
 
           // Throttle policy
-          SelectableText(
-            l10n.power_settings_title_throttle_policy,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const ContainerRufcc(child: ThrottlePolicySettings()),
+          if (signalPlatformProfile != null)
+            SelectableText(
+              l10n.power_settings_title_throttle_policy,
+              style: Theme.of(
+                context,
+              ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+            ),
+          if (signalPlatformProfile != null)
+            const ContainerRufcc(child: ThrottlePolicySettings()),
 
           // EPP policy
-          SelectableText(
-            l10n.power_settings_title_epp_policy,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const ContainerRufcc(child: EppPolicySettings()),
+          if (signalPlatformProfile != null)
+            SelectableText(
+              l10n.power_settings_title_epp_policy,
+              style: Theme.of(
+                context,
+              ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+            ),
+          if (signalPlatformProfile != null)
+            const ContainerRufcc(child: EppPolicySettings()),
         ],
       ),
     );

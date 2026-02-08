@@ -1,5 +1,6 @@
 use crate::core::error::RufError;
 use rog_dbus::zbus_platform::PlatformProxy;
+use rog_platform::platform::Properties;
 use zbus::Connection;
 
 pub async fn get_platform_proxy() -> Result<PlatformProxy<'static>, RufError> {
@@ -13,3 +14,10 @@ pub async fn get_platform_proxy() -> Result<PlatformProxy<'static>, RufError> {
 }
 
 // TODO: get supported properties fn supported_properties(&self) -> zbus::Result<Vec<Properties>>;
+pub async fn get_supported_properties() -> Result<Vec<Properties>, RufError> {
+    let proxy = get_platform_proxy().await?;
+    proxy
+        .supported_properties()
+        .await
+        .map_err(RufError::DbusError)
+}

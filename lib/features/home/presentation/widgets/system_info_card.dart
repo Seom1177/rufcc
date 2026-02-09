@@ -34,7 +34,21 @@ class SystemInfoCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(routeImage, fit: BoxFit.fitHeight),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final double logicalHeight =
+                          constraints.maxWidth * (9 / 16);
+                      final double dpr = MediaQuery.of(
+                        context,
+                      ).devicePixelRatio;
+                      return Image.asset(
+                        routeImage,
+                        fit: BoxFit.fitHeight,
+                        cacheHeight: (logicalHeight * dpr).round(),
+                        filterQuality: FilterQuality.high,
+                      );
+                    },
+                  ),
                   Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(

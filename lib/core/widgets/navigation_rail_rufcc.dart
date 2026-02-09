@@ -46,7 +46,7 @@ class NavigationRailRufcc extends StatelessWidget {
                 child: Column(
                   children: [
                     // Banner section
-                    _buildBanner(shouldShowText),
+                    _buildBanner(shouldShowText, context),
 
                     // Scrollable content
                     Expanded(
@@ -130,19 +130,26 @@ class NavigationRailRufcc extends StatelessWidget {
     );
   }
 
-  Widget _buildBanner(bool shouldShowText) {
+  Widget _buildBanner(bool shouldShowText, BuildContext context) {
     final banner = getVendorImageRoute(
       rust.SystemInfoSignal.latestRustSignal?.message.vendor,
     );
+    final double dpr = MediaQuery.of(context).devicePixelRatio;
+    final double logicalHeight = shouldShowText ? 120 : 75;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 600),
       curve: Curves.easeOutCirc,
-      height: shouldShowText ? 120 : 75,
+      height: logicalHeight,
       width: double.infinity,
       margin: const EdgeInsets.all(8),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
-        child: Image.asset(banner, fit: BoxFit.contain),
+        child: Image.asset(
+          banner,
+          fit: BoxFit.contain,
+          cacheHeight: (logicalHeight * dpr).round(),
+          filterQuality: FilterQuality.high,
+        ),
       ),
     );
   }

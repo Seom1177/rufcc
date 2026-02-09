@@ -7,19 +7,22 @@
         {
             "name": "rufcc",
             "request": "launch",
-            "type": "dart"
+            "type": "dart",
+            "preLaunchTask": "rinf gen"
         },
         {
             "name": "rufcc (profile mode)",
             "request": "launch",
             "type": "dart",
-            "flutterMode": "profile"
+            "flutterMode": "profile",
+            "preLaunchTask": "rinf gen"
         },
         {
             "name": "rufcc (release mode)",
             "request": "launch",
             "type": "dart",
-            "flutterMode": "release"
+            "flutterMode": "release",
+            "preLaunchTask": "rinf gen"
         }
     ]
 }

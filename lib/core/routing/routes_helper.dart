@@ -140,7 +140,7 @@ final _fanCurvesRoute = MyRoutes(
   name: 'Fan curves',
   path: '/asus-fan-curves',
   screen: const FanScreen(),
-  icon: const Icon(LucideIcons.hexagon),
+  icon: const Icon(LucideIcons.fan),
 );
 
 final _powerRoute = MyRoutes(
@@ -160,7 +160,7 @@ final _armouryRoute = MyRoutes(
   name: 'Armoury',
   path: '/asus-armoury',
   screen: const ArmouryScreen(),
-  icon: const Icon(LucideIcons.fan),
+  icon: const Icon(LucideIcons.hexagon),
 );
 
 List<MyRoutes> getAsusRoutes() {

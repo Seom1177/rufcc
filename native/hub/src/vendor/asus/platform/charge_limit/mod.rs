@@ -89,6 +89,11 @@ impl Notifiable<GetAsusPlatformChargeLimit> for AsusPlatformChargeLimitActor {
             .await
             .report_with_context("Failed to get charge limit");
 
+        // if charge limit is the same as the current charge limit, do not send signal
+        if current_charge_limit == self.current_charge_limit {
+            return;
+        }
+
         self.current_charge_limit = current_charge_limit;
 
         AsusPlatformChargeLimitSignal {

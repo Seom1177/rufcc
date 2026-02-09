@@ -13,7 +13,7 @@ class ContainerRufcc extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: SizedBox(
         child: Container(
-          padding: const .directional(start: 16, end: 16, bottom: 16, top: 16),
+          padding: const .directional(start: 12, end: 12, bottom: 12, top: 12),
           color: colorScheme.surfaceContainerLow,
           child: child,
         ),

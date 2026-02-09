@@ -60,7 +60,7 @@ class _ChargeLimitSettingState extends State<ChargeLimitSetting> {
             ),
             Flexible(
               child: Slider(
-                padding: const .fromLTRB(24, 4, 0, 4),
+                padding: const .fromLTRB(24, 12, 0, 12),
                 value: _draggingValue ?? signal.currentChargeLimit!.toDouble(),
                 max: 100,
                 min: 20,

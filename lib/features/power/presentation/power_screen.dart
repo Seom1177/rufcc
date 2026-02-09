@@ -24,7 +24,7 @@ class PowerSettingsScreen extends StatelessWidget {
 
     return SingleChildScrollView(
       child: Column(
-        spacing: 8,
+        spacing: 4,
         crossAxisAlignment: .start,
         children: [
           SelectableText(
@@ -50,6 +50,7 @@ class PowerSettingsScreen extends StatelessWidget {
           ),
 
           // Throttle policy
+          if (signalPlatformProfile != null) const SizedBox(height: 8),
           if (signalPlatformProfile != null)
             SelectableText(
               l10n.power_settings_title_throttle_policy,
@@ -61,6 +62,7 @@ class PowerSettingsScreen extends StatelessWidget {
             const ContainerRufcc(child: ThrottlePolicySettings()),
 
           // EPP policy
+          if (signalPlatformProfile != null) const SizedBox(height: 8),
           if (signalPlatformProfile != null)
             SelectableText(
               l10n.power_settings_title_epp_policy,

@@ -52,11 +52,11 @@ class _ThemeSettingState extends State<ThemeSetting> {
     }
 
     return Row(
-      mainAxisAlignment: .start,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
         SelectableText(
           textSelectTheme,
-          style: const TextStyle(fontWeight: .bold),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         const Spacer(),
         StyledDropdownMenu<rust.ThemeMode>(

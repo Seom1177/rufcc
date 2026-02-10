@@ -25,7 +25,7 @@ class PowerSettingsScreen extends StatelessWidget {
     return SingleChildScrollView(
       child: Column(
         spacing: 4,
-        crossAxisAlignment: .start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SelectableText(
             l10n.power_settings_label,
@@ -36,7 +36,7 @@ class PowerSettingsScreen extends StatelessWidget {
 
           ContainerRufcc(
             child: Column(
-              crossAxisAlignment: .start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (signalChargeLimit != null)
                   // change limit battery

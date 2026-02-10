@@ -34,12 +34,12 @@ class _PlatformProfileSettingState extends State<PlatformProfileSetting> {
           return Container();
         }
         return Row(
-          mainAxisAlignment: .start,
+          mainAxisAlignment: MainAxisAlignment.start,
           spacing: 16,
           children: [
             SelectableText(
               l10n.power_settings_label_platform_profile,
-              style: const TextStyle(fontWeight: .bold),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const Spacer(),
             StyledDropdownMenu(

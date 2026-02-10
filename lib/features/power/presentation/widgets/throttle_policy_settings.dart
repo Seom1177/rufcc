@@ -25,7 +25,7 @@ class _ThrottlePolicySettingsState extends State<ThrottlePolicySettings> {
         final l10n = AppLocalizations.of(context)!;
         final signal = snapshot.data!.message;
         return Column(
-          crossAxisAlignment: .start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
           children: [
             // Throttle policy on AC
@@ -41,7 +41,7 @@ class _ThrottlePolicySettingsState extends State<ThrottlePolicySettings> {
                 ),
                 SelectableText(
                   'Throttle policy on AC',
-                  style: const TextStyle(fontWeight: .bold),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
                 StyledDropdownMenu(
@@ -94,7 +94,7 @@ class _ThrottlePolicySettingsState extends State<ThrottlePolicySettings> {
                 ),
                 SelectableText(
                   'Throttle policy on battery',
-                  style: const TextStyle(fontWeight: .bold),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
                 StyledDropdownMenu(

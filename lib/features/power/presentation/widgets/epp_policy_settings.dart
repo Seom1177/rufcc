@@ -33,7 +33,7 @@ class _EppPolicySettingsState extends State<EppPolicySettings> {
           return Container();
         }
         return Column(
-          crossAxisAlignment: .start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
           children: [
             // Enable or disable EPP policy
@@ -41,7 +41,7 @@ class _EppPolicySettingsState extends State<EppPolicySettings> {
               children: [
                 SelectableText(
                   l10n!.power_settings_label_epp_policy,
-                  style: const TextStyle(fontWeight: .bold),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
                 Switch(
@@ -94,7 +94,7 @@ class _EppModesState extends State<_EppModes> {
           children: [
             SelectableText(
               l10n.power_settings_label_epp_policy_performance,
-              style: const TextStyle(fontWeight: .bold),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const Spacer(),
             StyledDropdownMenu(
@@ -117,7 +117,7 @@ class _EppModesState extends State<_EppModes> {
           children: [
             SelectableText(
               l10n.power_settings_label_epp_policy_balanced,
-              style: const TextStyle(fontWeight: .bold),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const Spacer(),
             StyledDropdownMenu(
@@ -140,7 +140,7 @@ class _EppModesState extends State<_EppModes> {
           children: [
             SelectableText(
               l10n.power_settings_label_epp_policy_low_power,
-              style: const TextStyle(fontWeight: .bold),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const Spacer(),
             StyledDropdownMenu(

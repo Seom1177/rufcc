@@ -37,11 +37,11 @@ class _AccentColorSettingState extends State<AccentColorSetting> {
       context,
     )!.app_setting_select_accent_color_label;
     return Row(
-      mainAxisAlignment: .start,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
         SelectableText(
           textSelectAccentColor,
-          style: const TextStyle(fontWeight: .bold),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         const Spacer(),
         StyledDropdownMenu<Color>(
@@ -57,7 +57,7 @@ class _AccentColorSettingState extends State<AccentColorSetting> {
             });
           },
           leadingIcon: Padding(
-            padding: const .all(8.0),
+            padding: const EdgeInsets.all(8.0),
             child: CircleAvatar(radius: 12, backgroundColor: currentSeedColor),
           ),
           dropdownMenuEntries: Colors.primaries

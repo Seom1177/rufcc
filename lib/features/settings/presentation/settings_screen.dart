@@ -14,7 +14,7 @@ class SettingsScreen extends StatelessWidget {
 
     return Column(
       spacing: 10,
-      crossAxisAlignment: .start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SelectableText(
           l10n.app_setting_app_appearance,
@@ -24,7 +24,7 @@ class SettingsScreen extends StatelessWidget {
         ),
         const ContainerRufcc(
           child: Column(
-            crossAxisAlignment: .start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 10,
             children: [
               // Theme

@@ -46,11 +46,11 @@ class _ChargeLimitSettingState extends State<ChargeLimitSetting> {
           return Container();
         }
         return Row(
-          mainAxisAlignment: .start,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             SelectableText(
               '${l10n.power_settings_label_battery_charge_limit}: ',
-              style: const TextStyle(fontWeight: .bold),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             // TODO: add button to one_charge... 80% 100%
             Text(
@@ -60,7 +60,7 @@ class _ChargeLimitSettingState extends State<ChargeLimitSetting> {
             ),
             Flexible(
               child: Slider(
-                padding: const .fromLTRB(24, 12, 0, 12),
+                padding: const EdgeInsetsDirectional.fromSTEB(24, 12, 0, 12),
                 value: _draggingValue ?? signal.currentChargeLimit!.toDouble(),
                 max: 100,
                 min: 20,

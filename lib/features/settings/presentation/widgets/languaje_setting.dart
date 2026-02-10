@@ -17,11 +17,11 @@ class LanguageSetting extends StatelessWidget {
 
     final String systemText = AppLocalizations.of(context)!.system;
     return Row(
-      mainAxisAlignment: .start,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
         SelectableText(
           AppLocalizations.of(context)!.app_setting_select_language_label,
-          style: const TextStyle(fontWeight: .bold),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         const Spacer(),
         StyledDropdownMenu<String>(

@@ -122,7 +122,7 @@ static void my_application_activate(GApplication* application) {
     gtk_window_set_title(window, "Ruf Control Center");
   }
 
-  gtk_window_set_default_size(window, 800, 600);
+  gtk_window_set_default_size(window, 1280, 720);
   // Set minimum window size
   gtk_widget_set_size_request(GTK_WIDGET(window), 800, 600);
 

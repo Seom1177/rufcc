@@ -29,10 +29,7 @@ rog_dbus = { git = "https://gitlab.com/asus-linux/asusctl.git", package = "rog_d
 rog_platform = { git = "https://gitlab.com/asus-linux/asusctl.git", package = "rog_platform" }
 
 # System tray support
-tray-icon = "0.21"
-zbus = { version = "5", default-features = false, features = ["tokio"] }
-image = "0.25"
-gtk = "0.18"
+zbus = { version = "5.13.2", default-features = false, features = ["tokio"] }
 
 # Uncomment below to target the web.
 # tokio_with_wasm = { version = "0.8.5", features = ["rt", "macros", "time"] }

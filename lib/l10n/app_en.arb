@@ -71,6 +71,10 @@
     "@app_setting_select_language_label": {
         "description": "The label of the language selector"
     },
+    "app_setting_systray_label": "Systray",
+    "@app_setting_systray_label": {
+        "description": "The label of the systray selector"
+    },
     "hardware_overview": "Hardware overview",
     "@hardware_overview": {
         "description": "The title of the hardware overview section"
@@ -154,5 +158,13 @@
     "power_settings_title_throttle_policy": "Throttle policy for power state",
     "@power_settings_title_throttle_policy": {
         "description": "The label of the throttle policy for power state"
+    },
+    "tray_show": "Show",
+    "@tray_show": {
+        "description": "Label for the 'Show' menu item in the system tray"
+    },
+    "tray_exit": "Exit",
+    "@tray_exit": {
+        "description": "Label for the 'Exit' menu item in the system tray"
     }
 }

@@ -1,1 +1,0 @@
-If you are reading or want to touch something here, I warn you that this is done by AI, because my knowledge of GTK and Rust is limited, so you will see many comments from the AI. Feel free to modify and optimize if you see that the code is wrong or can be improved (which should be the case, since it is done with AI).

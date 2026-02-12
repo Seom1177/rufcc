@@ -3,6 +3,7 @@ import 'package:rufcc/features/settings/presentation/widgets/accent_color_settin
 import 'package:rufcc/features/settings/presentation/widgets/languaje_setting.dart';
 import 'package:rufcc/features/settings/presentation/widgets/theme_setting.dart';
 import 'package:rufcc/core/widgets/container_rufcc.dart';
+import 'package:rufcc/features/settings/presentation/widgets/tray_system.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -37,6 +38,10 @@ class SettingsScreen extends StatelessWidget {
 
               // Language Settings
               LanguageSetting(),
+              Divider(),
+
+              // System Tray
+              TraySystemSettings(),
             ],
           ),
         ),

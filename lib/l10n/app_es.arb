@@ -12,6 +12,7 @@
     "dark": "Oscuro",
     "app_setting_select_accent_color_label": "Color de acento",
     "app_setting_select_language_label": "Idioma",
+    "app_setting_systray_label": "Systray",
     "hardware_overview": "Resumen de hardware",
     "board_name": "Nombre de la placa",
     "bios_version": "Versión del BIOS",
@@ -21,5 +22,7 @@
     "general": "General",
     "asus_features": "Características de ASUS",
     "app_related": "Relacionado con la App",
-    "app_setting_app_appearance": "Apariencia de la App"
+    "app_setting_app_appearance": "Apariencia de la App",
+    "tray_show": "Mostrar",
+    "tray_exit": "Salir"
 }

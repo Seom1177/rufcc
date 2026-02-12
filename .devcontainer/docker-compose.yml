@@ -1,0 +1,25 @@
+services:
+  devcontainer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: tail -f /dev/null
+    tty: true
+    init: true
+    privileged: true
+    network_mode: host
+    volumes:
+      - ..:/workspaces/rufcc:cached
+      - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket
+      - /run/user/1000:/run/user/1000
+      - /sys:/sys
+      - /dev:/dev
+      - fvm:/home/vscode/fvm
+    environment:
+      - DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+      - XDG_RUNTIME_DIR=/run/user/1000
+      - WAYLAND_DISPLAY=wayland-0
+      - IS_DEV_CONTAINER=true
+
+volumes:
+  fvm:

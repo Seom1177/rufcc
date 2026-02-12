@@ -3,6 +3,9 @@ use crate::vendor::asus::enums::AsusdInterfacesNames::*;
 use std::process::Command;
 
 pub fn is_asusd_enabled() -> bool {
+    if std::env::var("IS_DEV").is_ok() {
+        return true;
+    }
     // easy way to check asusctl and asusd installed
     Command::new("systemctl")
         .args(["is-active", "asusd"])

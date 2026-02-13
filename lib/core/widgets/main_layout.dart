@@ -21,7 +21,6 @@ class MainLayout extends StatefulWidget {
 }
 
 class _MainLayoutState extends State<MainLayout> with TrayListener {
-  bool _isTrayInitialized = false;
   StreamSubscription? _appSettingsSub;
   StreamSubscription? _systrayStateSub;
 
@@ -32,13 +31,13 @@ class _MainLayoutState extends State<MainLayout> with TrayListener {
 
     // Sync localized menu items
     _appSettingsSub = AppSettingsSignal.rustSignalStream.listen((signal) {
-      if (_isTrayInitialized) {
+      if (isTrayInitialized) {
         // Delay to ensure L10n is updated
         Future.delayed(const Duration(milliseconds: 500), () {
           if (mounted) {
             final l10n = AppLocalizations.of(context);
             if (l10n != null) {
-              _updateTrayMenu(l10n);
+              updateTrayMenu(l10n);
             }
           }
         });
@@ -49,7 +48,12 @@ class _MainLayoutState extends State<MainLayout> with TrayListener {
     _systrayStateSub = SystrayStateSignal.rustSignalStream.listen((signal) {
       final state = signal.message;
       setSystrayActive(state.isSupported && state.isEnabled);
-      _handleTrayStateChange(state.isSupported && state.isEnabled);
+      if (mounted) {
+        handleTrayStateChange(
+          state.isSupported && state.isEnabled,
+          l10n: AppLocalizations.of(context),
+        );
+      }
     });
 
     // Initial state request based on user preference
@@ -64,45 +68,6 @@ class _MainLayoutState extends State<MainLayout> with TrayListener {
     _appSettingsSub?.cancel();
     _systrayStateSub?.cancel();
     super.dispose();
-  }
-
-  Future<void> _handleTrayStateChange(bool shouldShow) async {
-    if (shouldShow && !_isTrayInitialized) {
-      await _createTray();
-    } else if (!shouldShow && _isTrayInitialized) {
-      await trayManager.destroy();
-      _isTrayInitialized = false;
-    }
-  }
-
-  Future<void> _createTray() async {
-    if (_isTrayInitialized) return;
-
-    try {
-      const String iconPath = 'assets/images/tray_icon.png';
-      await trayManager.setIcon(iconPath);
-      _isTrayInitialized = true;
-
-      if (mounted) {
-        final l10n = AppLocalizations.of(context);
-        if (l10n != null) {
-          _updateTrayMenu(l10n);
-        }
-      }
-    } catch (e) {
-      debugPrint('Error creating tray: $e');
-    }
-  }
-
-  Future<void> _updateTrayMenu(AppLocalizations l10n) async {
-    if (!_isTrayInitialized) return;
-
-    final List<MenuItem> items = [
-      MenuItem(key: 'show_window', label: l10n.tray_show),
-      MenuItem.separator(),
-      MenuItem(key: 'exit_app', label: l10n.tray_exit),
-    ];
-    await trayManager.setContextMenu(Menu(items: items));
   }
 
   @override

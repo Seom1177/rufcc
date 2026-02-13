@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tray_manager/tray_manager.dart';
+import 'package:rufcc/l10n/app_localizations.dart';
+
+bool _isTrayInitialized = false;
+bool get isTrayInitialized => _isTrayInitialized;
 
 void setSystrayEnabled(bool enabled) async {
   final prefs = SharedPreferencesAsync();
@@ -24,7 +29,7 @@ Future<bool> getSystrayEnabled() async {
 }
 
 /// Set whether systray is active (controls window close behavior)
-/// /// MethodChannel for window control (show/hide/close)
+/// MethodChannel for window control (show/hide/close)
 const _windowChannel = MethodChannel('com.seom88.rufcc/window');
 Future<void> setSystrayActive(bool active) async {
   try {
@@ -50,4 +55,43 @@ Future<void> hideWindow() async {
   } on PlatformException catch (e) {
     debugPrint('Failed to hide window: ${e.message}');
   }
+}
+
+Future<void> handleTrayStateChange(
+  bool shouldShow, {
+  AppLocalizations? l10n,
+}) async {
+  if (shouldShow && !_isTrayInitialized) {
+    await createTray(l10n: l10n);
+  } else if (!shouldShow && _isTrayInitialized) {
+    await trayManager.destroy();
+    _isTrayInitialized = false;
+  }
+}
+
+Future<void> createTray({AppLocalizations? l10n}) async {
+  if (_isTrayInitialized) return;
+
+  try {
+    const String iconPath = 'assets/images/tray_icon.png';
+    await trayManager.setIcon(iconPath);
+    _isTrayInitialized = true;
+
+    if (l10n != null) {
+      await updateTrayMenu(l10n);
+    }
+  } catch (e) {
+    debugPrint('Error creating tray: $e');
+  }
+}
+
+Future<void> updateTrayMenu(AppLocalizations l10n) async {
+  if (!_isTrayInitialized) return;
+
+  final List<MenuItem> items = [
+    MenuItem(key: 'show_window', label: l10n.tray_show),
+    MenuItem.separator(),
+    MenuItem(key: 'exit_app', label: l10n.tray_exit),
+  ];
+  await trayManager.setContextMenu(Menu(items: items));
 }

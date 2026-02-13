@@ -1,18 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:rufcc/features/power/services/charge_limit_service.dart';
+import 'package:rufcc/vendor/asus/features/power/services/charge_limit_service.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 
-class ChargeLimitSetting extends StatefulWidget {
-  const ChargeLimitSetting({super.key});
+class AsusChargeLimitSetting extends StatefulWidget {
+  const AsusChargeLimitSetting({super.key});
 
   @override
-  State<ChargeLimitSetting> createState() => _ChargeLimitSettingState();
+  State<AsusChargeLimitSetting> createState() => _AsusChargeLimitSettingState();
 }
 
-class _ChargeLimitSettingState extends State<ChargeLimitSetting> {
+class _AsusChargeLimitSettingState extends State<AsusChargeLimitSetting> {
   late final int divisions;
   double? _draggingValue;
   Timer? _refreshTimer;

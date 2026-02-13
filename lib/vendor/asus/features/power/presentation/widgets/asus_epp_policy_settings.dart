@@ -3,14 +3,14 @@ import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
 
-class EppPolicySettings extends StatefulWidget {
-  const EppPolicySettings({super.key});
+class AsusEppPolicySettings extends StatefulWidget {
+  const AsusEppPolicySettings({super.key});
 
   @override
-  State<EppPolicySettings> createState() => _EppPolicySettingsState();
+  State<AsusEppPolicySettings> createState() => _AsusEppPolicySettingsState();
 }
 
-class _EppPolicySettingsState extends State<EppPolicySettings> {
+class _AsusEppPolicySettingsState extends State<AsusEppPolicySettings> {
   @override
   void initState() {
     super.initState();

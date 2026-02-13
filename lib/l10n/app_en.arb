@@ -159,6 +159,14 @@
     "@power_settings_title_throttle_policy": {
         "description": "The label of the throttle policy for power state"
     },
+    "power_settings_label_throttle_policy_on_ac": "Throttle policy on AC",
+    "@power_settings_label_throttle_policy_on_ac": {
+        "description": "The label of the throttle policy on AC"
+    },
+    "power_settings_label_throttle_policy_on_battery": "Throttle policy on battery",
+    "@power_settings_label_throttle_policy_on_battery": {
+        "description": "The label of the throttle policy on battery"
+    },
     "tray_show": "Show",
     "@tray_show": {
         "description": "Label for the 'Show' menu item in the system tray"

@@ -4,14 +4,16 @@ import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
 
-class PlatformProfileSetting extends StatefulWidget {
-  const PlatformProfileSetting({super.key});
+class AsusPlatformProfileSetting extends StatefulWidget {
+  const AsusPlatformProfileSetting({super.key});
 
   @override
-  State<PlatformProfileSetting> createState() => _PlatformProfileSettingState();
+  State<AsusPlatformProfileSetting> createState() =>
+      _AsusPlatformProfileSettingState();
 }
 
-class _PlatformProfileSettingState extends State<PlatformProfileSetting> {
+class _AsusPlatformProfileSettingState
+    extends State<AsusPlatformProfileSetting> {
   @override
   void initState() {
     super.initState();

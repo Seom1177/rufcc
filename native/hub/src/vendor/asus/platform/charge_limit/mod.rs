@@ -35,15 +35,17 @@ impl AsusPlatformChargeLimitActor {
             .await
             .report_with_context("Failed to get charge limit");
 
-        AsusPlatformChargeLimitSignal {
-            current_charge_limit,
-        }
-        .send_signal_to_dart();
-
         Self {
             current_charge_limit,
             _owned_tasks,
         }
+    }
+
+    fn send_signal(&self) {
+        AsusPlatformChargeLimitSignal {
+            current_charge_limit: self.current_charge_limit,
+        }
+        .send_signal_to_dart();
     }
 
     async fn listen_to_dart(mut self_addr: Address<Self>) {
@@ -76,10 +78,7 @@ impl Notifiable<SetAsusPlatformChargeLimit> for AsusPlatformChargeLimitActor {
             .report_with_context("Failed to get charge limit");
         self.current_charge_limit = current_charge_limit;
         // send signal to dart
-        AsusPlatformChargeLimitSignal {
-            current_charge_limit,
-        }
-        .send_signal_to_dart();
+        self.send_signal();
     }
 }
 #[async_trait]
@@ -95,16 +94,14 @@ impl Notifiable<GetAsusPlatformChargeLimit> for AsusPlatformChargeLimitActor {
         }
 
         self.current_charge_limit = current_charge_limit;
-
-        AsusPlatformChargeLimitSignal {
-            current_charge_limit,
-        }
-        .send_signal_to_dart();
+        self.send_signal();
     }
 }
 
 pub async fn create_asus_platform_charge_limit_actor() {
-    let platform_context = Context::<AsusPlatformChargeLimitActor>::new();
+    let platform_context = Context::new();
     let platform_addr = platform_context.address();
-    spawn(platform_context.run(AsusPlatformChargeLimitActor::new(platform_addr).await));
+    let actor = AsusPlatformChargeLimitActor::new(platform_addr).await;
+    actor.send_signal();
+    spawn(platform_context.run(actor));
 }

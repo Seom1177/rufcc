@@ -4,14 +4,16 @@ import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
 
-class ThrottlePolicySettings extends StatefulWidget {
-  const ThrottlePolicySettings({super.key});
+class AsusThrottlePolicySettings extends StatefulWidget {
+  const AsusThrottlePolicySettings({super.key});
 
   @override
-  State<ThrottlePolicySettings> createState() => _ThrottlePolicySettingsState();
+  State<AsusThrottlePolicySettings> createState() =>
+      _AsusThrottlePolicySettingsState();
 }
 
-class _ThrottlePolicySettingsState extends State<ThrottlePolicySettings> {
+class _AsusThrottlePolicySettingsState
+    extends State<AsusThrottlePolicySettings> {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder(
@@ -40,7 +42,7 @@ class _ThrottlePolicySettingsState extends State<ThrottlePolicySettings> {
                   },
                 ),
                 SelectableText(
-                  'Throttle policy on AC',
+                  l10n.power_settings_label_throttle_policy_on_ac,
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
@@ -93,7 +95,7 @@ class _ThrottlePolicySettingsState extends State<ThrottlePolicySettings> {
                   },
                 ),
                 SelectableText(
-                  'Throttle policy on battery',
+                  l10n.power_settings_label_throttle_policy_on_battery,
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),

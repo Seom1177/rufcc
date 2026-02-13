@@ -33,7 +33,7 @@ impl AsusPlatformChargeLimitActor {
 
         let current_charge_limit = get_charge_limit()
             .await
-            .report_with_context("Failed to get charge limit");
+            .report_with_context("[AsusPlatformChargeLimit] Failed to get charge limit");
 
         Self {
             current_charge_limit,
@@ -71,11 +71,11 @@ impl Notifiable<SetAsusPlatformChargeLimit> for AsusPlatformChargeLimitActor {
         // set charge limit
         let _ = set_charge_limit(msg.charge_limit)
             .await
-            .report_with_context("Failed to set charge limit");
+            .report_with_context("[AsusPlatformChargeLimit] Failed to set charge limit");
         // get charge limit
         let current_charge_limit = get_charge_limit()
             .await
-            .report_with_context("Failed to get charge limit");
+            .report_with_context("[AsusPlatformChargeLimit] Failed to get charge limit");
         self.current_charge_limit = current_charge_limit;
         // send signal to dart
         self.send_signal();
@@ -86,7 +86,7 @@ impl Notifiable<GetAsusPlatformChargeLimit> for AsusPlatformChargeLimitActor {
     async fn notify(&mut self, _: GetAsusPlatformChargeLimit, _: &Context<Self>) {
         let current_charge_limit = get_charge_limit()
             .await
-            .report_with_context("Failed to get charge limit");
+            .report_with_context("[AsusPlatformChargeLimit] Failed to get charge limit");
 
         // if charge limit is the same as the current charge limit, do not send signal
         if current_charge_limit == self.current_charge_limit {

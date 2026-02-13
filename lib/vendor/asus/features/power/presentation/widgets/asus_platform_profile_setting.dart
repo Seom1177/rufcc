@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
+import 'package:rufcc/vendor/asus/features/power/services/asus_platform_profile.dart';
 
 class AsusPlatformProfileSetting extends StatefulWidget {
   const AsusPlatformProfileSetting({super.key});
@@ -14,13 +17,21 @@ class AsusPlatformProfileSetting extends StatefulWidget {
 
 class _AsusPlatformProfileSettingState
     extends State<AsusPlatformProfileSetting> {
+  late Timer _refreshTimer;
+
   @override
   void initState() {
     super.initState();
+
+    // Regresh charge limit every 5 seconds
+    _refreshTimer = Timer.periodic(const Duration(seconds: 5), (timer) {
+      getAsusPlatformProfile();
+    });
   }
 
   @override
   void dispose() {
+    _refreshTimer.cancel();
     super.dispose();
   }
 
@@ -55,7 +66,7 @@ class _AsusPlatformProfileSettingState
               initialSelection: signal.platformProfile,
               onSelected: (value) {
                 setState(() {
-                  // TODO: implement set platform profile
+                  setAsusPlatformProfile(platformProfile: value!);
                 });
               },
               dropdownMenuEntries: [

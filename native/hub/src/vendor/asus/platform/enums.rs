@@ -21,3 +21,14 @@ impl From<PlatformProfile> for RufPlatformProfile {
         }
     }
 }
+
+impl From<RufPlatformProfile> for PlatformProfile {
+    fn from(other: RufPlatformProfile) -> Self {
+        match other {
+            RufPlatformProfile::Balanced => Self::Balanced,
+            RufPlatformProfile::Performance => Self::Performance,
+            RufPlatformProfile::LowPower => Self::LowPower,
+            RufPlatformProfile::Custom => Self::Custom,
+        }
+    }
+}

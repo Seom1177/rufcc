@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:rufcc/core/services/app_preferences.dart';
+import 'package:rufcc/features/settings/service/app_preferences.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 import 'dart:developer' as developer;
 

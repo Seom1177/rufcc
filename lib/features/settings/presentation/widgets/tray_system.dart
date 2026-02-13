@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:rufcc/core/services/systray_service.dart';
+import 'package:rufcc/features/settings/service/systray_service.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
 

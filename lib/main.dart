@@ -1,7 +1,7 @@
 import 'package:rinf/rinf.dart';
 import 'package:rufcc/core/routing/app_router.dart';
-import 'package:rufcc/core/services/app_preferences.dart';
-import 'package:rufcc/core/services/theme_service.dart';
+import 'package:rufcc/features/settings/service/app_preferences.dart';
+import 'package:rufcc/features/settings/service/theme_service.dart';
 import 'package:rufcc/core/widgets/loading_rufcc.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/l10n/l10n.dart';

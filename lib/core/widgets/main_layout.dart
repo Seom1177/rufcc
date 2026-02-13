@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
 import 'package:rufcc/core/widgets/navigation_rail_rufcc.dart';
-import 'package:rufcc/core/services/systray_service.dart';
+import 'package:rufcc/features/settings/service/systray_service.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
 import 'package:rufcc/l10n/app_localizations.dart';

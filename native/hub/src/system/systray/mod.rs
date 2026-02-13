@@ -41,11 +41,8 @@ impl SystrayActor {
         let set_enabled_receiver = SetSystrayEnabled::get_dart_signal_receiver();
 
         loop {
-            rinf::debug_print!("[systray] listen_to_dart");
-
             tokio::select! {
                 Some(signal_pack) = set_enabled_receiver.recv() => {
-                    rinf::debug_print!("[systray] listen_to_dart: {}", signal_pack.message.enabled);
                     let _ = self_addr.notify(signal_pack.message).await;
                 }
                 else => break,

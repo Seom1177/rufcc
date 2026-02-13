@@ -1,8 +1,6 @@
 import 'package:rinf/rinf.dart';
 import 'package:rufcc/core/routing/app_router.dart';
-import 'package:rufcc/features/settings/service/app_preferences.dart';
 import 'package:rufcc/features/settings/service/theme_service.dart';
-import 'package:rufcc/core/widgets/loading_rufcc.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/l10n/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -67,19 +65,16 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    bool initPrefs = false; // Flag to initialize preferences only once
     return StreamBuilder(
       stream: rust.AppSettingsSignal.rustSignalStream,
       builder: (context, snapshot) {
         final appSettingsSignal = snapshot.data?.message;
 
         if (appSettingsSignal == null) {
-          return const MaterialApp(home: LoadingRufcc());
-        }
-
-        if (!initPrefs) {
           initPreferences();
-          initPrefs = true;
+          return const MaterialApp(
+            home: Center(child: CircularProgressIndicator()),
+          );
         }
 
         final seedColor = Color(appSettingsSignal.accentColor);

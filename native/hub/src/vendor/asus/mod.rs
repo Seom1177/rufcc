@@ -1,4 +1,3 @@
-mod actors;
 mod enums;
 mod signals;
 mod utils;
@@ -6,15 +5,37 @@ mod utils;
 // Asus features
 mod platform;
 
-use actors::AsusActor;
 use messages::prelude::Context;
 use tokio::spawn;
 
 use crate::vendor::asus::{
     enums::AsusdInterfacesNames,
     platform::create_asus_platform_actors,
+    signals::AsusStatusSignal,
     utils::{get_asus_features, is_asusd_enabled},
 };
+
+use messages::prelude::*;
+use rinf::RustSignal;
+pub struct AsusActor {}
+
+impl Actor for AsusActor {}
+
+impl AsusActor {
+    pub async fn new(_addr: Address<Self>) -> Self {
+        let is_asusd_enabled = utils::is_asusd_enabled();
+        let interfaces = utils::get_asus_features().await;
+
+        // Send initial state immediately, because this values won't change
+        AsusStatusSignal {
+            is_asusd_enabled,
+            interfaces,
+        }
+        .send_signal_to_dart();
+
+        AsusActor {}
+    }
+}
 
 pub async fn create_asus_actors() {
     // Actor system info

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:rufcc/core/config/contans.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
@@ -24,7 +25,9 @@ class _AsusPlatformProfileSettingState
     super.initState();
 
     // Regresh charge limit every 5 seconds
-    _refreshTimer = Timer.periodic(const Duration(seconds: 5), (timer) {
+    _refreshTimer = Timer.periodic(const Duration(seconds: timerInterval), (
+      timer,
+    ) {
       getAsusPlatformProfile();
     });
   }

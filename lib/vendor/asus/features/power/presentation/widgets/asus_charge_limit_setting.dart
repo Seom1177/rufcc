@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:rufcc/core/config/contans.dart';
 import 'package:rufcc/vendor/asus/features/power/services/asus_charge_limit_service.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
@@ -23,7 +24,9 @@ class _AsusChargeLimitSettingState extends State<AsusChargeLimitSetting> {
     divisions = (100 - 20) ~/ 5;
 
     // Refresh charge limit value every 5 seconds
-    _refreshTimer = Timer.periodic(const Duration(seconds: 5), (timer) {
+    _refreshTimer = Timer.periodic(const Duration(seconds: timerInterval), (
+      timer,
+    ) {
       getAsusPlatformChargeLimit();
     });
   }

@@ -10,7 +10,6 @@ import 'package:rufcc/src/bindings/signals/signals.dart';
 import 'package:rufcc/features/settings/service/settings_service.dart';
 import 'src/bindings/signals/signals.dart' as rust;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'dart:ui';
 
 Future<void> main() async {
@@ -29,12 +28,13 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late final AppLifecycleListener _listener;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _listener = AppLifecycleListener(
       onExitRequested: () async {
         finalizeRust(); // Shut down the async Rust runtime.
@@ -50,8 +50,19 @@ class _MyAppState extends State<MyApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _listener.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    super.didChangePlatformBrightness();
+    final latestSignal = rust.AppSettingsSignal.latestRustSignal;
+    if (latestSignal != null &&
+        latestSignal.message.mode == rust.ThemeMode.system) {
+      updateNativeHeaderBar(rust.ThemeMode.system);
+    }
   }
 
   @override

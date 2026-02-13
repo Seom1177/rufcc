@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:rufcc/core/config/contans.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
+import 'package:rufcc/vendor/asus/features/power/services/asus_epp_policy_service.dart';
 
 class AsusEppPolicySettings extends StatefulWidget {
   const AsusEppPolicySettings({super.key});
@@ -11,13 +16,18 @@ class AsusEppPolicySettings extends StatefulWidget {
 }
 
 class _AsusEppPolicySettingsState extends State<AsusEppPolicySettings> {
+  late Timer _timer;
   @override
   void initState() {
     super.initState();
+    _timer = Timer.periodic(const Duration(seconds: timerInterval), (timer) {
+      getAsusEppPolicy();
+    });
   }
 
   @override
   void dispose() {
+    _timer.cancel();
     super.dispose();
   }
 
@@ -33,7 +43,7 @@ class _AsusEppPolicySettingsState extends State<AsusEppPolicySettings> {
           return Container();
         }
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           spacing: 8,
           children: [
             // Enable or disable EPP policy
@@ -48,14 +58,14 @@ class _AsusEppPolicySettingsState extends State<AsusEppPolicySettings> {
                   value: signal.isEnabled!,
                   onChanged: (value) {
                     setState(() {
-                      // TODO: implement set EPP policy
+                      enableEppPolicy(isEnabled: value);
                     });
                   },
                 ),
               ],
             ),
-
-            signal.isEnabled! ? _EppModes(signal: signal) : Container(),
+            if (signal.isEnabled!) const Divider(),
+            if (signal.isEnabled!) _EppModes(signal: signal),
           ],
         );
       },
@@ -86,12 +96,14 @@ class _EppModesState extends State<_EppModes> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
       spacing: 8,
       children: [
         // Performance
-        const Divider(),
         Row(
           children: [
+            const Icon(LucideIcons.gauge),
+            const SizedBox(width: 8),
             SelectableText(
               l10n.power_settings_label_epp_policy_performance,
               style: const TextStyle(fontWeight: FontWeight.bold),
@@ -101,7 +113,7 @@ class _EppModesState extends State<_EppModes> {
               initialSelection: widget.signal?.performance,
               onSelected: (value) {
                 setState(() {
-                  // TODO: implement set EPP policy
+                  setEppPolicyPerformanceMode(mode: value!);
                 });
               },
               dropdownMenuEntries: RufCPUEPP.values
@@ -115,6 +127,8 @@ class _EppModesState extends State<_EppModes> {
         const Divider(),
         Row(
           children: [
+            const Icon(LucideIcons.scale),
+            const SizedBox(width: 8),
             SelectableText(
               l10n.power_settings_label_epp_policy_balanced,
               style: const TextStyle(fontWeight: FontWeight.bold),
@@ -124,7 +138,7 @@ class _EppModesState extends State<_EppModes> {
               initialSelection: widget.signal?.balanced,
               onSelected: (value) {
                 setState(() {
-                  // TODO: implement set EPP policy
+                  setEppPolicyBalancedMode(mode: value!);
                 });
               },
               dropdownMenuEntries: RufCPUEPP.values
@@ -138,6 +152,8 @@ class _EppModesState extends State<_EppModes> {
         const Divider(),
         Row(
           children: [
+            const Icon(LucideIcons.leaf),
+            const SizedBox(width: 8),
             SelectableText(
               l10n.power_settings_label_epp_policy_low_power,
               style: const TextStyle(fontWeight: FontWeight.bold),
@@ -147,7 +163,7 @@ class _EppModesState extends State<_EppModes> {
               initialSelection: widget.signal?.lowPower,
               onSelected: (value) {
                 setState(() {
-                  // TODO: implement set EPP policy
+                  setEppPolicyLowPowerMode(mode: value!);
                 });
               },
               dropdownMenuEntries: RufCPUEPP.values

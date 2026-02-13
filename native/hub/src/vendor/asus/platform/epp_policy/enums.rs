@@ -23,3 +23,15 @@ impl From<CPUEPP> for RufCPUEPP {
         }
     }
 }
+
+impl From<RufCPUEPP> for CPUEPP {
+    fn from(other: RufCPUEPP) -> Self {
+        match other {
+            RufCPUEPP::DefaultCpu => Self::Default,
+            RufCPUEPP::Performance => Self::Performance,
+            RufCPUEPP::BalancePerformance => Self::BalancePerformance,
+            RufCPUEPP::BalancePower => Self::BalancePower,
+            RufCPUEPP::Power => Self::Power,
+        }
+    }
+}

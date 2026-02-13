@@ -11,9 +11,9 @@ use crate::{
     vendor::asus::platform::epp_policy::{
         enums::RufCPUEPP,
         signal::{
-            AsusPlatformEppPolicySignal, GetAsusPlatformEppPolicySignal,
-            SetBalancedAsusPlatformEppPolicySignal, SetEnableAsusPlatformEppPolicySignal,
-            SetLowPowerAsusPlatformEppPolicySignal, SetPerformanceAsusPlatformEppPolicySignal,
+            AsusPlatformEppPolicySignal, GetAsusPlatformEppPolicy,
+            SetBalancedAsusPlatformEppPolicy, SetEnableAsusPlatformEppPolicy,
+            SetLowPowerAsusPlatformEppPolicy, SetPerformanceAsusPlatformEppPolicy,
         },
         utils::*,
     },
@@ -57,14 +57,12 @@ impl AsusPlatformEppPolicyActor {
     }
 
     async fn listen_to_dart(mut self_addr: Address<Self>) {
-        let get_resiver = GetAsusPlatformEppPolicySignal::get_dart_signal_receiver();
-        let set_enable_resiver = SetEnableAsusPlatformEppPolicySignal::get_dart_signal_receiver();
+        let get_resiver = GetAsusPlatformEppPolicy::get_dart_signal_receiver();
+        let set_enable_resiver = SetEnableAsusPlatformEppPolicy::get_dart_signal_receiver();
         let set_performance_resiver =
-            SetPerformanceAsusPlatformEppPolicySignal::get_dart_signal_receiver();
-        let set_balanced_resiver =
-            SetBalancedAsusPlatformEppPolicySignal::get_dart_signal_receiver();
-        let set_low_power_resiver =
-            SetLowPowerAsusPlatformEppPolicySignal::get_dart_signal_receiver();
+            SetPerformanceAsusPlatformEppPolicy::get_dart_signal_receiver();
+        let set_balanced_resiver = SetBalancedAsusPlatformEppPolicy::get_dart_signal_receiver();
+        let set_low_power_resiver = SetLowPowerAsusPlatformEppPolicy::get_dart_signal_receiver();
 
         loop {
             tokio::select! {
@@ -98,8 +96,8 @@ impl AsusPlatformEppPolicyActor {
     }
 }
 #[async_trait]
-impl Notifiable<SetEnableAsusPlatformEppPolicySignal> for AsusPlatformEppPolicyActor {
-    async fn notify(&mut self, msg: SetEnableAsusPlatformEppPolicySignal, _: &Context<Self>) {
+impl Notifiable<SetEnableAsusPlatformEppPolicy> for AsusPlatformEppPolicyActor {
+    async fn notify(&mut self, msg: SetEnableAsusPlatformEppPolicy, _: &Context<Self>) {
         let _ = set_epp_policy_enabled(msg.is_enabled)
             .await
             .report_with_context("[AsusPlatformEppPolicyActor] Failed to set epp policy enabled");
@@ -114,8 +112,8 @@ impl Notifiable<SetEnableAsusPlatformEppPolicySignal> for AsusPlatformEppPolicyA
     }
 }
 #[async_trait]
-impl Notifiable<GetAsusPlatformEppPolicySignal> for AsusPlatformEppPolicyActor {
-    async fn notify(&mut self, _: GetAsusPlatformEppPolicySignal, _: &Context<Self>) {
+impl Notifiable<GetAsusPlatformEppPolicy> for AsusPlatformEppPolicyActor {
+    async fn notify(&mut self, _: GetAsusPlatformEppPolicy, _: &Context<Self>) {
         let is_enabled = is_epp_policy_enabled()
             .await
             .report_with_context("[AsusPlatformEppPolicyActor] Failed to get epp policy enabled");
@@ -145,8 +143,8 @@ impl Notifiable<GetAsusPlatformEppPolicySignal> for AsusPlatformEppPolicyActor {
     }
 }
 #[async_trait]
-impl Notifiable<SetPerformanceAsusPlatformEppPolicySignal> for AsusPlatformEppPolicyActor {
-    async fn notify(&mut self, msg: SetPerformanceAsusPlatformEppPolicySignal, _: &Context<Self>) {
+impl Notifiable<SetPerformanceAsusPlatformEppPolicy> for AsusPlatformEppPolicyActor {
+    async fn notify(&mut self, msg: SetPerformanceAsusPlatformEppPolicy, _: &Context<Self>) {
         let _ = set_performance_epp_policy(msg.performance)
             .await
             .report_with_context(
@@ -163,8 +161,8 @@ impl Notifiable<SetPerformanceAsusPlatformEppPolicySignal> for AsusPlatformEppPo
     }
 }
 #[async_trait]
-impl Notifiable<SetBalancedAsusPlatformEppPolicySignal> for AsusPlatformEppPolicyActor {
-    async fn notify(&mut self, msg: SetBalancedAsusPlatformEppPolicySignal, _: &Context<Self>) {
+impl Notifiable<SetBalancedAsusPlatformEppPolicy> for AsusPlatformEppPolicyActor {
+    async fn notify(&mut self, msg: SetBalancedAsusPlatformEppPolicy, _: &Context<Self>) {
         let _ = set_balanced_epp_policy(msg.balanced)
             .await
             .report_with_context("[AsusPlatformEppPolicyActor] Failed to set balanced epp policy");
@@ -179,8 +177,8 @@ impl Notifiable<SetBalancedAsusPlatformEppPolicySignal> for AsusPlatformEppPolic
     }
 }
 #[async_trait]
-impl Notifiable<SetLowPowerAsusPlatformEppPolicySignal> for AsusPlatformEppPolicyActor {
-    async fn notify(&mut self, msg: SetLowPowerAsusPlatformEppPolicySignal, _: &Context<Self>) {
+impl Notifiable<SetLowPowerAsusPlatformEppPolicy> for AsusPlatformEppPolicyActor {
+    async fn notify(&mut self, msg: SetLowPowerAsusPlatformEppPolicy, _: &Context<Self>) {
         let _ = set_quiet_epp_policy(msg.low_power)
             .await
             .report_with_context("[AsusPlatformEppPolicyActor] Failed to set quiet epp policy");

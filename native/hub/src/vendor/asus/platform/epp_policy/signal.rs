@@ -12,24 +12,24 @@ pub struct AsusPlatformEppPolicySignal {
 }
 
 #[derive(Deserialize, DartSignal)]
-pub struct SetEnableAsusPlatformEppPolicySignal {
+pub struct SetEnableAsusPlatformEppPolicy {
     pub is_enabled: bool,
 }
 
 #[derive(Deserialize, DartSignal)]
-pub struct GetAsusPlatformEppPolicySignal {}
+pub struct GetAsusPlatformEppPolicy {}
 
 #[derive(Deserialize, DartSignal)]
-pub struct SetPerformanceAsusPlatformEppPolicySignal {
+pub struct SetPerformanceAsusPlatformEppPolicy {
     pub performance: RufCPUEPP,
 }
 
 #[derive(Deserialize, DartSignal)]
-pub struct SetBalancedAsusPlatformEppPolicySignal {
+pub struct SetBalancedAsusPlatformEppPolicy {
     pub balanced: RufCPUEPP,
 }
 
 #[derive(Deserialize, DartSignal)]
-pub struct SetLowPowerAsusPlatformEppPolicySignal {
+pub struct SetLowPowerAsusPlatformEppPolicy {
     pub low_power: RufCPUEPP,
 }

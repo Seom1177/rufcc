@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:rufcc/core/config/contans.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
+import 'package:rufcc/vendor/asus/features/power/services/asus_throttle_policy_service.dart';
 
 class AsusThrottlePolicySettings extends StatefulWidget {
   const AsusThrottlePolicySettings({super.key});
@@ -14,6 +18,21 @@ class AsusThrottlePolicySettings extends StatefulWidget {
 
 class _AsusThrottlePolicySettingsState
     extends State<AsusThrottlePolicySettings> {
+  late Timer _timer;
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: timerInterval), (timer) {
+      getAsusThrottlePolicy();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder(
@@ -37,7 +56,7 @@ class _AsusThrottlePolicySettingsState
                   value: signal.isAcEnabled,
                   onChanged: (value) {
                     setState(() {
-                      // TODO: implement set Throttle policy
+                      setEnableACAsusPlatformThrottlePolicy(enable: value!);
                     });
                   },
                 ),
@@ -58,7 +77,7 @@ class _AsusThrottlePolicySettingsState
                   initialSelection: signal.acProfile,
                   onSelected: (value) {
                     setState(() {
-                      // TODO: implement set Throttle policy
+                      setACProfileAsusPlatformThrottlePolicy(profile: value!);
                     });
                   },
                   dropdownMenuEntries: [
@@ -90,7 +109,9 @@ class _AsusThrottlePolicySettingsState
                   value: signal.isBatteryEnabled,
                   onChanged: (value) {
                     setState(() {
-                      // TODO: implement set Throttle policy
+                      setEnableBatteryAsusPlatformThrottlePolicy(
+                        enable: value!,
+                      );
                     });
                   },
                 ),
@@ -111,7 +132,9 @@ class _AsusThrottlePolicySettingsState
                   initialSelection: signal.batteryProfile,
                   onSelected: (value) {
                     setState(() {
-                      // TODO: implement set Throttle policy
+                      setBatteryProfileAsusPlatformThrottlePolicy(
+                        profile: value!,
+                      );
                     });
                   },
                   dropdownMenuEntries: [

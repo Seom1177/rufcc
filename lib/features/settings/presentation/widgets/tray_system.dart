@@ -38,12 +38,20 @@ class _TraySystemSettingsState extends State<TraySystemSettings> {
               AppLocalizations.of(context)!.app_setting_systray_label,
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
+            if (!state.isSupported) const SizedBox(width: 8),
+            if (!state.isSupported)
+              SelectableText(
+                '(${AppLocalizations.of(context)!.not_supported})',
+                style: const TextStyle(color: Colors.grey),
+              ),
             const Spacer(),
             Switch(
-              value: state.isEnabled,
+              value: state.isEnabled && state.isSupported,
               onChanged: (value) {
                 setState(() {
-                  setSystrayEnabled(value);
+                  if (state.isSupported) {
+                    setSystrayEnabled(value);
+                  }
                 });
               },
             ),

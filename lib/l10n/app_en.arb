@@ -174,5 +174,9 @@
     "tray_exit": "Exit",
     "@tray_exit": {
         "description": "Label for the 'Exit' menu item in the system tray"
+    },
+    "not_supported": "Not supported",
+    "@not_supported": {
+        "description": "Label for the 'Not supported'"
     }
 }

@@ -1,3 +1,5 @@
+use crate::vendor::asus::enums::AsusdInterfacesNames;
+use crate::vendor::asus::utils::is_feature_supported_sync;
 use rinf::SignalPiece;
 use rog_platform::platform::PlatformProfile;
 use serde::{Deserialize, Serialize};
@@ -27,7 +29,13 @@ impl From<RufPlatformProfile> for PlatformProfile {
         match other {
             RufPlatformProfile::Balanced => Self::Balanced,
             RufPlatformProfile::Performance => Self::Performance,
-            RufPlatformProfile::LowPower => Self::LowPower,
+            RufPlatformProfile::LowPower => {
+                if is_feature_supported_sync(AsusdInterfacesNames::AsusArmoury.to_str()) {
+                    Self::LowPower
+                } else {
+                    Self::Quiet
+                }
+            }
             RufPlatformProfile::Custom => Self::Custom,
         }
     }

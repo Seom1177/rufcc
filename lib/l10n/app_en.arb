@@ -31,6 +31,26 @@
     "@screen_fan_curves": {
         "description": "The title of the fan curves screen"
     },
+    "fan_curves_cpu_profile": "CPU Fan profile",
+    "@fan_curves_cpu_profile": {
+        "description": "Label for the CPU fan profile section"
+    },
+    "fan_curves_mid_profile": "Mid Fan profile",
+    "@fan_curves_mid_profile": {
+        "description": "Label for the Mid fan profile section"
+    },
+    "fan_curves_gpu_profile": "GPU Fan profile",
+    "@fan_curves_gpu_profile": {
+        "description": "Label for the GPU fan profile section"
+    },
+    "fan_curves_apply_custom": "Apply Custom Fan Curve",
+    "@fan_curves_apply_custom": {
+        "description": "Label for the checkbox to apply custom fan curve"
+    },
+    "fan_curves_factory_defaults": "Factory Defaults",
+    "@fan_curves_factory_defaults": {
+        "description": "Label for the button to reset fan curves to factory defaults"
+    },
     "screen_power": "Power",
     "@screen_power": {
         "description": "The title of the power screen"

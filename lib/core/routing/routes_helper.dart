@@ -6,7 +6,7 @@ import 'package:rufcc/vendor/asus/features/anime_matrix/presentation/anime_matri
 import 'package:rufcc/features/settings/presentation/settings_screen.dart';
 import 'package:rufcc/vendor/asus/features/armoury/presentation/armoury_screen.dart';
 import 'package:rufcc/vendor/asus/features/aura/presentation/aura_screen.dart';
-import 'package:rufcc/features/fan/presentation/fan_screen.dart';
+import 'package:rufcc/vendor/asus/features/fan/presentation/fan_screen.dart';
 import 'package:rufcc/features/gpu/presentation/gpu_screen.dart';
 import 'package:rufcc/features/home/presentation/home_screen.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

@@ -15,6 +15,8 @@ crate-type = ["lib", "cdylib", "staticlib"]
 unwrap_used = "deny"
 expect_used = "deny"
 wildcard_imports = "deny"
+todo = "warn"
+unimplemented = "warn"
 
 [dependencies]
 rinf = "8.9.0"

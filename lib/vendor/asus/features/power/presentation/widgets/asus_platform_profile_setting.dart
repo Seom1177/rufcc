@@ -1,56 +1,26 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:rufcc/core/config/contans.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
-import 'package:rufcc/vendor/asus/features/power/services/asus_platform_profile.dart';
+import 'package:rufcc/vendor/asus/features/power/service/asus_platform_service.dart';
 
-class AsusPlatformProfileSetting extends StatefulWidget {
-  const AsusPlatformProfileSetting({super.key});
-
-  @override
-  State<AsusPlatformProfileSetting> createState() =>
-      _AsusPlatformProfileSettingState();
-}
-
-class _AsusPlatformProfileSettingState
-    extends State<AsusPlatformProfileSetting> {
-  late Timer _refreshTimer;
-
-  @override
-  void initState() {
-    super.initState();
-
-    // Regresh charge limit every 5 seconds
-    _refreshTimer = Timer.periodic(const Duration(seconds: timerInterval), (
-      timer,
-    ) {
-      getAsusPlatformProfile();
-    });
-  }
-
-  @override
-  void dispose() {
-    _refreshTimer.cancel();
-    super.dispose();
-  }
+class AsusPlatformProfileSetting extends StatelessWidget {
+  const AsusPlatformProfileSetting({super.key, required this.service});
+  final AsusPlatformService service;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return StreamBuilder(
-      stream: AsusPlatformSignal.rustSignalStream,
-      initialData: AsusPlatformSignal.latestRustSignal,
+    return StreamBuilder<AsusPlatformSignal>(
+      stream: service.profileStream,
+      initialData: service.latestProfile,
       builder: (context, asyncSnapshot) {
-        final signal = asyncSnapshot.data?.message;
+        final signal = asyncSnapshot.data;
         if (signal == null) {
           return Container();
         }
         return Row(
-          mainAxisAlignment: MainAxisAlignment.start,
           spacing: 16,
           children: [
             SelectableText(
@@ -68,9 +38,9 @@ class _AsusPlatformProfileSettingState
               ),
               initialSelection: signal.platformProfile,
               onSelected: (value) {
-                setState(() {
-                  setAsusPlatformProfile(platformProfile: value!);
-                });
+                if (value != null) {
+                  service.setPlatformProfile(value);
+                }
               },
               dropdownMenuEntries: [
                 DropdownMenuEntry(

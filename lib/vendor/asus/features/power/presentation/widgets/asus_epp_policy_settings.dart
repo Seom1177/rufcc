@@ -1,71 +1,67 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:rufcc/core/config/contans.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
-import 'package:rufcc/vendor/asus/features/power/services/asus_epp_policy_service.dart';
+import 'package:rufcc/vendor/asus/features/power/service/asus_platform_service.dart';
 
-class AsusEppPolicySettings extends StatefulWidget {
-  const AsusEppPolicySettings({super.key});
-
-  @override
-  State<AsusEppPolicySettings> createState() => _AsusEppPolicySettingsState();
-}
-
-class _AsusEppPolicySettingsState extends State<AsusEppPolicySettings> {
-  late Timer _timer;
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: timerInterval), (timer) {
-      getAsusEppPolicy();
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer.cancel();
-    super.dispose();
-  }
+class AsusEppPolicySettings extends StatelessWidget {
+  const AsusEppPolicySettings({super.key, required this.service});
+  final AsusPlatformService service;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return StreamBuilder(
-      stream: AsusPlatformEppPolicySignal.rustSignalStream,
-      initialData: AsusPlatformEppPolicySignal.latestRustSignal,
+    final l10n = AppLocalizations.of(context)!;
+    return StreamBuilder<AsusPlatformEppPolicySignal>(
+      stream: service.eppPolicyStream,
+      initialData: service.latestEppPolicy,
       builder: (context, asyncSnapshot) {
-        final signal = asyncSnapshot.data?.message;
+        final signal = asyncSnapshot.data;
         if (signal == null) {
           return Container();
         }
         return Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           spacing: 8,
           children: [
             // Enable or disable EPP policy
             Row(
               children: [
                 SelectableText(
-                  l10n!.power_settings_label_epp_policy,
+                  l10n.power_settings_label_epp_policy,
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
                 Switch(
                   value: signal.isEnabled!,
                   onChanged: (value) {
-                    setState(() {
-                      enableEppPolicy(isEnabled: value);
-                    });
+                    service.setEppEnabled(value);
                   },
                 ),
               ],
             ),
-            if (signal.isEnabled!) const Divider(),
-            if (signal.isEnabled!) _EppModes(signal: signal),
+            if (signal.isEnabled!) ...[
+              const Divider(),
+              _EppModeRow(
+                icon: LucideIcons.gauge,
+                label: l10n.power_settings_label_epp_policy_performance,
+                currentMode: signal.performance,
+                onChanged: (mode) => service.setEppPerformanceMode(mode),
+              ),
+              const Divider(),
+              _EppModeRow(
+                icon: LucideIcons.scale,
+                label: l10n.power_settings_label_epp_policy_balanced,
+                currentMode: signal.balanced,
+                onChanged: (mode) => service.setEppBalancedMode(mode),
+              ),
+              const Divider(),
+              _EppModeRow(
+                icon: LucideIcons.leaf,
+                label: l10n.power_settings_label_epp_policy_low_power,
+                currentMode: signal.lowPower,
+                onChanged: (mode) => service.setEppLowPowerMode(mode),
+              ),
+            ],
           ],
         );
       },
@@ -73,104 +69,38 @@ class _AsusEppPolicySettingsState extends State<AsusEppPolicySettings> {
   }
 }
 
-class _EppModes extends StatefulWidget {
-  const _EppModes({required this.signal});
-  final AsusPlatformEppPolicySignal? signal;
-
-  @override
-  State<_EppModes> createState() => _EppModesState();
-}
-
-class _EppModesState extends State<_EppModes> {
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
+/// Reusable row for each EPP mode (Performance, Balanced, Low Power).
+class _EppModeRow extends StatelessWidget {
+  const _EppModeRow({
+    required this.icon,
+    required this.label,
+    required this.currentMode,
+    required this.onChanged,
+  });
+  final IconData icon;
+  final String label;
+  final RufCPUEPP? currentMode;
+  final ValueChanged<RufCPUEPP> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      spacing: 8,
+    return Row(
       children: [
-        // Performance
-        Row(
-          children: [
-            const Icon(LucideIcons.gauge),
-            const SizedBox(width: 8),
-            SelectableText(
-              l10n.power_settings_label_epp_policy_performance,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const Spacer(),
-            StyledDropdownMenu(
-              initialSelection: widget.signal?.performance,
-              onSelected: (value) {
-                setState(() {
-                  setEppPolicyPerformanceMode(mode: value!);
-                });
-              },
-              dropdownMenuEntries: RufCPUEPP.values
-                  .map((e) => DropdownMenuEntry(value: e, label: e.name))
-                  .toList(),
-            ),
-          ],
+        Icon(icon),
+        const SizedBox(width: 8),
+        SelectableText(
+          label,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-
-        //balanced
-        const Divider(),
-        Row(
-          children: [
-            const Icon(LucideIcons.scale),
-            const SizedBox(width: 8),
-            SelectableText(
-              l10n.power_settings_label_epp_policy_balanced,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const Spacer(),
-            StyledDropdownMenu(
-              initialSelection: widget.signal?.balanced,
-              onSelected: (value) {
-                setState(() {
-                  setEppPolicyBalancedMode(mode: value!);
-                });
-              },
-              dropdownMenuEntries: RufCPUEPP.values
-                  .map((e) => DropdownMenuEntry(value: e, label: e.name))
-                  .toList(),
-            ),
-          ],
-        ),
-
-        // Low power
-        const Divider(),
-        Row(
-          children: [
-            const Icon(LucideIcons.leaf),
-            const SizedBox(width: 8),
-            SelectableText(
-              l10n.power_settings_label_epp_policy_low_power,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const Spacer(),
-            StyledDropdownMenu(
-              initialSelection: widget.signal?.lowPower,
-              onSelected: (value) {
-                setState(() {
-                  setEppPolicyLowPowerMode(mode: value!);
-                });
-              },
-              dropdownMenuEntries: RufCPUEPP.values
-                  .map((e) => DropdownMenuEntry(value: e, label: e.name))
-                  .toList(),
-            ),
-          ],
+        const Spacer(),
+        StyledDropdownMenu(
+          initialSelection: currentMode,
+          onSelected: (value) {
+            if (value != null) onChanged(value);
+          },
+          dropdownMenuEntries: RufCPUEPP.values
+              .map((e) => DropdownMenuEntry(value: e, label: e.name))
+              .toList(),
         ),
       ],
     );

@@ -38,6 +38,7 @@ class ChartRufcc extends StatefulWidget {
     this.xInterval = 10,
     this.yInterval = 10,
     this.showLabels = true,
+    this.enabled = true,
   });
 
   /// The list of points to be displayed and manipulated on the chart.
@@ -63,6 +64,9 @@ class ChartRufcc extends StatefulWidget {
 
   /// Whether to show persistent value labels above each point.
   final bool showLabels;
+
+  /// Whether the user can interact with the chart points.
+  final bool enabled;
 
   /// How smooth the curve is between points (0.0 for straight lines, ~0.35 for standard curves).
   final double curveSmoothness;
@@ -142,17 +146,27 @@ class _ChartRufccState extends State<ChartRufcc> {
     );
 
     return MouseRegion(
-      cursor: selectedSpotIndex != null
-          ? SystemMouseCursors.grabbing
-          : (hoveredSpotIndex != null
-                ? SystemMouseCursors.grab
-                : SystemMouseCursors.basic),
-      onHover: (event) => _handleHover(event.localPosition),
-      onExit: (_) => setState(() => hoveredSpotIndex = null),
+      cursor: widget.enabled
+          ? (selectedSpotIndex != null
+                ? SystemMouseCursors.grabbing
+                : (hoveredSpotIndex != null
+                      ? SystemMouseCursors.grab
+                      : SystemMouseCursors.basic))
+          : SystemMouseCursors.basic,
+      onHover: widget.enabled
+          ? (event) => _handleHover(event.localPosition)
+          : null,
+      onExit: widget.enabled
+          ? (_) => setState(() => hoveredSpotIndex = null)
+          : null,
       child: GestureDetector(
-        onPanStart: (details) => _handlePanStart(details.localPosition),
-        onPanUpdate: (details) => _handlePanUpdate(details.localPosition),
-        onPanEnd: (_) => _handlePanEnd(),
+        onPanStart: widget.enabled
+            ? (details) => _handlePanStart(details.localPosition)
+            : null,
+        onPanUpdate: widget.enabled
+            ? (details) => _handlePanUpdate(details.localPosition)
+            : null,
+        onPanEnd: widget.enabled ? (_) => _handlePanEnd() : null,
         child: LineChart(
           key: chartKey,
           LineChartData(

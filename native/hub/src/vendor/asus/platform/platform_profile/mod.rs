@@ -1,5 +1,5 @@
 mod signal;
-mod utils;
+pub mod utils;
 
 use async_trait::async_trait;
 use messages::actor::Actor;

@@ -3,16 +3,14 @@ mod signals;
 mod utils;
 
 // Asus features
-mod platform;
+pub mod platform;
+mod fan_curves;
 
 use messages::prelude::Context;
 use tokio::spawn;
 
 use crate::vendor::asus::{
-    enums::AsusdInterfacesNames,
-    platform::create_asus_platform_actors,
-    signals::AsusStatusSignal,
-    utils::{get_asus_features, is_asusd_enabled},
+    enums::AsusdInterfacesNames, fan_curves::create_asus_fan_curves_actors, platform::create_asus_platform_actors, signals::AsusStatusSignal, utils::{get_asus_features, is_asusd_enabled}
 };
 
 use messages::prelude::*;
@@ -53,5 +51,10 @@ pub async fn create_asus_actors() {
     // platform feature
     if asus_features.contains(&AsusdInterfacesNames::Platform) {
         spawn(create_asus_platform_actors());
+    }
+
+    // fan curves feature
+    if asus_features.contains(&AsusdInterfacesNames::FanCurves) {
+        spawn(create_asus_fan_curves_actors());
     }
 }

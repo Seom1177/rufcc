@@ -1,10 +1,10 @@
-mod enums;
+pub mod enums;
 mod utils;
 
 // platform features
 mod charge_limit;
 mod epp_policy;
-mod platform_profile;
+pub mod platform_profile; //get current profile
 mod throttle_policy;
 
 use crate::vendor::asus::platform::charge_limit::create_asus_platform_charge_limit_actor;

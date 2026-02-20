@@ -5,8 +5,6 @@ class AuraScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return  const Center(
-      child: Text('Aura Screen'),
-    );
+    return const Center(child: Text('Coming soon...'));
   }
 }

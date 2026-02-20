@@ -5,8 +5,6 @@ class GpuScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return  const Center(
-      child: Text('Gpu Screen'),
-    );
+    return const Center(child: Text('Coming soon...'));
   }
 }

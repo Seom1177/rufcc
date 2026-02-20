@@ -5,8 +5,6 @@ class AnimeMatrixScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return  const Center(
-      child: Text('AniMe Screen'),
-    );
+    return const Center(child: Text('Coming soon...'));
   }
 }

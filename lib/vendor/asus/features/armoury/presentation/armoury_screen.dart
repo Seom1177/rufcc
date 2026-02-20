@@ -5,8 +5,6 @@ class ArmouryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return  const Center(
-      child: Text('Armoury Screen'),
-    );
+    return const Center(child: Text('Coming soon...'));
   }
 }

@@ -14,6 +14,7 @@ App-wide configuration, utilities, and shared structural components.
 
 - `core/routing/`: Navigation setup using `GoRouter`.
 - `core/widgets/`: Shared, reusable UI components that are not specific to any feature (e.g., `MainLayout`, `ContainerRufcc`).
+- `core/utils/`: Generic utilities (e.g., `color_utils.dart`).
 - `core/config/`: Global constants and theme tokens.
 
 ### 2. `features/`
@@ -73,7 +74,7 @@ class AsusXXXService {
 | **Screens** | `_screen.dart` | `fan_screen.dart` | `.../presentation/` |
 | **Widgets** | `_setting.dart` / `_widget.dart` | `theme_setting.dart` | `.../presentation/widgets/` |
 | **Services** | `_service.dart` | `asus_fan_service.dart` | `.../service/` |
-| **Helpers** | `_helper.dart` | `color_helper.dart` | `lib/helpers/` |
+| **Utils** | `_utils.dart` | `color_utils.dart` | `lib/core/utils/` |
 
 ---
 

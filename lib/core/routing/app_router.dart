@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
-import 'package:rufcc/core/widgets/main_layout.dart';
+import 'package:rufcc/core/layout/main_layout.dart';
 
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
 

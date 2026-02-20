@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/features/settings/service/settings_service.dart';
-import 'package:rufcc/helpers/color_helper.dart';
+import 'package:rufcc/core/utils/color_utils.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 

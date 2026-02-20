@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
 import 'package:rufcc/core/widgets/navigation_rail_rufcc.dart';
 import 'package:rufcc/features/settings/service/systray_service.dart';
-import 'package:tray_manager/tray_manager.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'dart:async';
@@ -20,73 +19,43 @@ class MainLayout extends StatefulWidget {
   State<MainLayout> createState() => _MainLayoutState();
 }
 
-class _MainLayoutState extends State<MainLayout> with TrayListener {
+class _MainLayoutState extends State<MainLayout> {
+  final _systrayService = AsusSystrayService();
   StreamSubscription? _appSettingsSub;
-  StreamSubscription? _systrayStateSub;
 
   @override
   void initState() {
     super.initState();
-    trayManager.addListener(this);
 
-    // Sync localized menu items
+    // Initialize systray service with translations
+    // WidgetsBinding.instance.addPostFrameCallback ensures context is ready
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final l10n = AppLocalizations.of(context);
+      if (l10n != null) {
+        _systrayService.init(l10n);
+      }
+    });
+
+    // Listen for language changes to update tray menu
     _appSettingsSub = AppSettingsSignal.rustSignalStream.listen((signal) {
-      if (isTrayInitialized) {
-        // Delay to ensure L10n is updated
+      if (_systrayService.isTrayInitialized) {
+        // Delay to ensure Flutter's locale is fully updated before grabbing l10n
         Future.delayed(const Duration(milliseconds: 500), () {
           if (mounted) {
             final l10n = AppLocalizations.of(context);
             if (l10n != null) {
-              updateTrayMenu(l10n);
+              _systrayService.updateL10n(l10n);
             }
           }
         });
       }
     });
-
-    // Listen for systray state changes
-    _systrayStateSub = SystrayStateSignal.rustSignalStream.listen((signal) {
-      final state = signal.message;
-      setSystrayActive(state.isSupported && state.isEnabled);
-      if (mounted) {
-        handleTrayStateChange(
-          state.isSupported && state.isEnabled,
-          l10n: AppLocalizations.of(context),
-        );
-      }
-    });
-
-    // Initial state request based on user preference
-    getSystrayEnabled().then((enabled) {
-      setSystrayEnabled(enabled);
-    });
   }
 
   @override
   void dispose() {
-    trayManager.removeListener(this);
     _appSettingsSub?.cancel();
-    _systrayStateSub?.cancel();
     super.dispose();
-  }
-
-  @override
-  void onTrayIconMouseDown() {
-    showWindow();
-  }
-
-  @override
-  void onTrayIconRightMouseDown() {
-    trayManager.popUpContextMenu();
-  }
-
-  @override
-  void onTrayMenuItemClick(MenuItem menuItem) {
-    if (menuItem.key == 'show_window') {
-      showWindow();
-    } else if (menuItem.key == 'exit_app') {
-      trayManager.destroy().then((_) => exit(0));
-    }
   }
 
   @override

@@ -3,26 +3,13 @@ import 'package:rufcc/features/settings/service/systray_service.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
 
-class TraySystemSettings extends StatefulWidget {
+class TraySystemSettings extends StatelessWidget {
   const TraySystemSettings({super.key});
 
   @override
-  State<TraySystemSettings> createState() => _TraySystemSettingsState();
-}
-
-class _TraySystemSettingsState extends State<TraySystemSettings> {
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final service = AsusSystrayService();
+
     return StreamBuilder(
       stream: SystrayStateSignal.rustSignalStream,
       initialData: SystrayStateSignal.latestRustSignal,
@@ -48,11 +35,9 @@ class _TraySystemSettingsState extends State<TraySystemSettings> {
             Switch(
               value: state.isEnabled && state.isSupported,
               onChanged: (value) {
-                setState(() {
-                  if (state.isSupported) {
-                    setSystrayEnabled(value);
-                  }
-                });
+                if (state.isSupported) {
+                  service.setSystrayEnabled(value);
+                }
               },
             ),
           ],

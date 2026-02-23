@@ -1,35 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
-import 'package:rufcc/features/settings/service/settings_service.dart';
+import 'package:rufcc/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:rufcc/features/settings/presentation/cubit/settings_state.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
-import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 
 /// Widget to select the application's theme mode (Light, Dark, System).
-/// Reactive to AppSettingsService stream and Locale changes.
+/// Reactive to SettingsCubit state and Locale changes.
 class ThemeSetting extends StatelessWidget {
   const ThemeSetting({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final service = AppSettingsService();
     final l10n = AppLocalizations.of(context)!;
 
-    return StreamBuilder<rust.AppSettingsSignal>(
-      stream: service.settingsStream,
-      initialData: service.latestSettings,
-      builder: (context, snapshot) {
-        final settings = snapshot.data;
-        if (settings == null) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, state) {
         final isDarkSystem =
             SchedulerBinding.instance.platformDispatcher.platformBrightness ==
             Brightness.dark;
 
-        final currentMode = settings.mode;
+        final currentMode = state.themeMode;
 
         return Row(
           mainAxisAlignment: MainAxisAlignment.start,
@@ -41,38 +34,36 @@ class ThemeSetting extends StatelessWidget {
             const Spacer(),
             // Using a Key based on language forces the dropdown to rebuild
             // and refresh its labels when the locale changes.
-            StyledDropdownMenu<rust.ThemeMode>(
-              key: ValueKey(
-                'theme_dropdown_${settings.language}_${settings.isSystemLanguage}',
-              ),
+            StyledDropdownMenu<ThemeMode>(
+              key: ValueKey('theme_dropdown_${state.language ?? "system"}'),
               initialSelection: currentMode,
               onSelected: (value) {
                 if (value != null) {
-                  service.updateSettings(mode: value);
+                  context.read<SettingsCubit>().updateThemeMode(value);
                 }
               },
               leadingIcon: Icon(
-                currentMode == rust.ThemeMode.system
+                currentMode == ThemeMode.system
                     ? (isDarkSystem ? LucideIcons.moon : LucideIcons.sun)
-                    : (currentMode == rust.ThemeMode.light
+                    : (currentMode == ThemeMode.light
                           ? LucideIcons.sun
                           : LucideIcons.moon),
               ),
-              dropdownMenuEntries: <DropdownMenuEntry<rust.ThemeMode>>[
+              dropdownMenuEntries: <DropdownMenuEntry<ThemeMode>>[
                 DropdownMenuEntry(
-                  value: rust.ThemeMode.system,
+                  value: ThemeMode.system,
                   label: l10n.system,
                   leadingIcon: Icon(
                     isDarkSystem ? LucideIcons.moon : LucideIcons.sun,
                   ),
                 ),
                 DropdownMenuEntry(
-                  value: rust.ThemeMode.light,
+                  value: ThemeMode.light,
                   label: l10n.light,
                   leadingIcon: const Icon(LucideIcons.sun),
                 ),
                 DropdownMenuEntry(
-                  value: rust.ThemeMode.dark,
+                  value: ThemeMode.dark,
                   label: l10n.dark,
                   leadingIcon: const Icon(LucideIcons.moon),
                 ),

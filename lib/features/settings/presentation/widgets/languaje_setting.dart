@@ -1,29 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
-import 'package:rufcc/features/settings/service/settings_service.dart';
+import 'package:rufcc/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:rufcc/features/settings/presentation/cubit/settings_state.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/l10n/l10n.dart';
-import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 
 /// Widget to select the application's display language.
-/// Reactive to AppSettingsService stream and Locale changes.
+/// Reactive to SettingsCubit state and Locale changes.
 class LanguageSetting extends StatelessWidget {
   const LanguageSetting({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final service = AppSettingsService();
     final l10n = AppLocalizations.of(context)!;
 
-    return StreamBuilder<rust.AppSettingsSignal>(
-      stream: service.settingsStream,
-      initialData: service.latestSettings,
-      builder: (context, snapshot) {
-        final settings = snapshot.data;
-        if (settings == null) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, state) {
         return Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
@@ -34,20 +27,13 @@ class LanguageSetting extends StatelessWidget {
             const Spacer(),
             // Using a Key forced rebuild when language changes to 'System' toggle
             StyledDropdownMenu<String>(
-              key: ValueKey(
-                'lang_dropdown_${settings.language}_${settings.isSystemLanguage}',
-              ),
-              initialSelection: settings.isSystemLanguage
-                  ? 'System'
-                  : settings.language,
+              key: ValueKey('lang_dropdown_${state.language ?? "system"}'),
+              initialSelection: state.language ?? 'System',
               onSelected: (language) {
                 if (language == 'System') {
-                  service.updateSettings(isSystemLanguage: true);
+                  context.read<SettingsCubit>().updateLanguage(null);
                 } else if (language != null) {
-                  service.updateSettings(
-                    isSystemLanguage: false,
-                    language: language,
-                  );
+                  context.read<SettingsCubit>().updateLanguage(language);
                 }
               },
               dropdownMenuEntries: [

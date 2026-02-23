@@ -1,7 +1,6 @@
 //! This `hub` crate is the
 //! entry point of the Rust logic.
 
-mod app_settings;
 pub mod core;
 mod system;
 mod vendor;
@@ -9,7 +8,6 @@ mod vendor;
 use rinf::{dart_shutdown, write_interface};
 
 use crate::{
-    app_settings::create_app_settings_actors,
     core::{enums::OEM, utils::get_vendor},
     system::create_system_actors,
     vendor::asus::create_asus_actors,
@@ -36,9 +34,6 @@ async fn main() {
     if oem == OEM::Asus {
         create_asus_actors().await;
     }
-
-    // This actor will indicate when all the actors are ready
-    create_app_settings_actors().await;
 
     // Keep the main function running until Dart shutdown.
     dart_shutdown().await;

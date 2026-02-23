@@ -3,8 +3,10 @@ import 'package:rufcc/core/routing/app_router.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/l10n/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
-import 'package:rufcc/features/settings/service/settings_service.dart';
+import 'package:rufcc/src/bindings/signals/signals.dart';
+import 'package:rufcc/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rufcc/features/settings/presentation/cubit/settings_state.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui';
 
@@ -12,7 +14,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Initialize Rust runtime
-  await initializeRust(rust.assignRustSignal);
+  await initializeRust(assignRustSignal);
 
   runApp(const MyApp());
 }
@@ -26,7 +28,7 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late final AppLifecycleListener _listener;
-  final _settingsService = AppSettingsService();
+  late final SettingsCubit _settingsCubit;
 
   @override
   void initState() {
@@ -40,10 +42,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       },
     );
 
-    // Sync native header bar with incoming settings signals
-    _settingsService.settingsStream.listen((settings) {
-      _settingsService.updateNativeHeaderBar(settings.mode);
-    });
+    _settingsCubit = SettingsCubit();
   }
 
   @override
@@ -57,53 +56,38 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void didChangePlatformBrightness() {
     super.didChangePlatformBrightness();
     // Update native header if it's following system theme
-    final current = _settingsService.latestSettings;
-    if (current != null && current.mode == rust.ThemeMode.system) {
-      _settingsService.updateNativeHeaderBar(rust.ThemeMode.system);
+    if (_settingsCubit.state.themeMode == ThemeMode.system) {
+      _settingsCubit.updateNativeHeaderBar(ThemeMode.system);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<rust.AppSettingsSignal>(
-      stream: _settingsService.settingsStream,
-      initialData: _settingsService.latestSettings,
-      builder: (context, snapshot) {
-        final settings = snapshot.data;
+    return BlocProvider.value(
+      value: _settingsCubit,
+      child: BlocBuilder<SettingsCubit, SettingsState>(
+        builder: (context, state) {
+          final String language = state.language == null
+              ? WidgetsBinding.instance.platformDispatcher.locale.languageCode
+              : state.language!;
 
-        // If settings haven't arrived yet, trigger init and show loader
-        if (settings == null) {
-          _settingsService.init();
-          return const MaterialApp(
+          return MaterialApp.router(
+            routerConfig: router,
             title: 'Ruf Control Center',
-            themeMode: ThemeMode.system,
-            home: Scaffold(body: Center(child: CircularProgressIndicator())),
+            themeMode: state.themeMode,
+            theme: state.theme,
+            darkTheme: state.darkTheme,
+            supportedLocales: L10n.all,
+            locale: Locale(language),
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
           );
-        }
-
-        final seedColor = Color(settings.accentColor);
-
-        // Resolve locale: use system if preferred, else use stored language
-        final String language = settings.isSystemLanguage
-            ? WidgetsBinding.instance.platformDispatcher.locale.languageCode
-            : settings.language;
-
-        return MaterialApp.router(
-          routerConfig: router,
-          title: 'Ruf Control Center',
-          themeMode: _settingsService.resolveThemeMode(settings.mode),
-          theme: _settingsService.getTheme(seedColor),
-          darkTheme: _settingsService.getDarkTheme(seedColor),
-          supportedLocales: L10n.all,
-          locale: Locale(language),
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-        );
-      },
+        },
+      ),
     );
   }
 }

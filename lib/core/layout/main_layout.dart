@@ -1,15 +1,13 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rufcc/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:rufcc/features/settings/presentation/cubit/settings_state.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
 import 'package:rufcc/core/widgets/navigation_rail_rufcc.dart';
 import 'package:rufcc/features/settings/service/systray_service.dart';
-import 'package:rufcc/src/bindings/signals/signals.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
-import 'dart:async';
-
-// Use getFullPossibleRoutes for the router, but we'll use a dynamic list for the UI
-final allPossibleRoutes = getFullPossibleRoutes();
 
 class MainLayout extends StatefulWidget {
   const MainLayout({super.key, required this.child});
@@ -21,7 +19,6 @@ class MainLayout extends StatefulWidget {
 
 class _MainLayoutState extends State<MainLayout> {
   final _systrayService = AsusSystrayService();
-  StreamSubscription? _appSettingsSub;
 
   @override
   void initState() {
@@ -35,31 +32,35 @@ class _MainLayoutState extends State<MainLayout> {
         _systrayService.init(l10n);
       }
     });
-
-    // Listen for language changes to update tray menu
-    _appSettingsSub = AppSettingsSignal.rustSignalStream.listen((signal) {
-      if (_systrayService.isTrayInitialized) {
-        // Delay to ensure Flutter's locale is fully updated before grabbing l10n
-        Future.delayed(const Duration(milliseconds: 500), () {
-          if (mounted) {
-            final l10n = AppLocalizations.of(context);
-            if (l10n != null) {
-              _systrayService.updateL10n(l10n);
-            }
-          }
-        });
-      }
-    });
   }
 
   @override
   void dispose() {
-    _appSettingsSub?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<SettingsCubit, SettingsState>(
+      listenWhen: (previous, current) => previous.language != current.language,
+      listener: (context, state) {
+        if (_systrayService.isTrayInitialized) {
+          // Delay to ensure Flutter's locale is fully updated before grabbing l10n
+          Future.delayed(const Duration(milliseconds: 500), () {
+            if (mounted) {
+              final l10n = AppLocalizations.of(context);
+              if (l10n != null) {
+                _systrayService.updateL10n(l10n);
+              }
+            }
+          });
+        }
+      },
+      child: _buildScaffold(context),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final currentRoutes = getAllRoutes();

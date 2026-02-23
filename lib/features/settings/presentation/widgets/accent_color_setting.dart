@@ -1,30 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
-import 'package:rufcc/features/settings/service/settings_service.dart';
+import 'package:rufcc/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:rufcc/features/settings/presentation/cubit/settings_state.dart';
 import 'package:rufcc/core/utils/color_utils.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
-import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 
 /// Widget to select the application's accent (seed) color.
-/// Reactive to AppSettingsService stream.
+/// Reactive to SettingsCubit state.
 class AccentColorSetting extends StatelessWidget {
   const AccentColorSetting({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final service = AppSettingsService();
     final l10n = AppLocalizations.of(context)!;
 
-    return StreamBuilder<rust.AppSettingsSignal>(
-      stream: service.settingsStream,
-      initialData: service.latestSettings,
-      builder: (context, snapshot) {
-        final settings = snapshot.data;
-        if (settings == null) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        final currentSeedColor = Color(settings.accentColor);
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, state) {
+        final currentSeedColor = Color(state.accentColor);
 
         return Row(
           mainAxisAlignment: MainAxisAlignment.start,
@@ -41,7 +34,9 @@ class AccentColorSetting extends StatelessWidget {
               ),
               onSelected: (color) {
                 if (color != null) {
-                  service.updateSettings(accentColor: color.toARGB32());
+                  context.read<SettingsCubit>().updateAccentColor(
+                    color.toARGB32(),
+                  );
                 }
               },
               leadingIcon: Padding(

@@ -1,33 +1,28 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'dart:ui' as ui;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rufcc/core/layout/main_layout.dart';
 import 'package:rufcc/core/routing/cubit/navigation_state.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
-import 'package:rufcc/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:rufcc/core/settings/cubit/settings_cubit.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
-import 'dart:ui' as ui;
+import 'package:rufcc/core/systray/services/platform_service.dart';
 
 /// [NavigationCubit] manages the application's routing state.
-///
-/// It acts as the "source of truth" for available routes, dynamically
-/// adjusting them based on hardware signals received from the Rust backend.
-/// It also encapsulates the [GoRouter] instance and keeps the selected index
-/// synchronized with the current URL.
 class NavigationCubit extends Cubit<NavigationState> {
-  NavigationCubit({required this.settingsCubit})
-    : super(NavigationState.initial()) {
-    router = _createRouter();
+  NavigationCubit({
+    required SettingsCubit settingsCubit,
+    required PlatformService platformService,
+  }) : _settingsCubit = settingsCubit,
+       _platformService = platformService,
+       super(NavigationState.initial(_createRouter())) {
     _init();
   }
 
-  /// The application's router instance.
-  late final GoRouter router;
-
-  /// Reference to [SettingsCubit] used to track language changes.
-  final SettingsCubit settingsCubit;
+  final SettingsCubit _settingsCubit;
+  final PlatformService _platformService;
 
   StreamSubscription? _asusStatusSubscription;
   StreamSubscription? _systemInfoSubscription;
@@ -35,11 +30,7 @@ class NavigationCubit extends Cubit<NavigationState> {
 
   AppLocalizations? _l10n;
 
-  /// Creates the [GoRouter] configuration.
-  ///
-  /// It registers all possible routes to ensure deep links and navigation
-  /// work correctly even if a feature is not yet visible in the UI.
-  GoRouter _createRouter() {
+  static GoRouter _createRouter() {
     return GoRouter(
       initialLocation: '/',
       routes: [
@@ -47,7 +38,6 @@ class NavigationCubit extends Cubit<NavigationState> {
           builder: (context, state, child) {
             return MainLayout(child: child);
           },
-          // We register every possible route so GoRouter can handle them
           routes: AppRoutes.allPossible
               .map(
                 (route) => GoRoute(
@@ -61,38 +51,31 @@ class NavigationCubit extends Cubit<NavigationState> {
     );
   }
 
-  /// Initializes hardware signal listeners and route updates.
   void _init() {
-    // Perform initial route calculation
     _updateRoutes();
 
-    // Load initial translations and listen to language changes
-    _updateTranslations(settingsCubit.state.language);
-    _settingsSubscription = settingsCubit.stream.listen((settings) {
+    _updateTranslations(_settingsCubit.state.language);
+    _settingsSubscription = _settingsCubit.stream.listen((settings) {
       _updateTranslations(settings.language);
     });
 
-    // Listen to real-time hardware status changes (e.g., asusd enabled/disabled)
     _asusStatusSubscription = rust.AsusStatusSignal.rustSignalStream.listen((
       signal,
     ) {
       _updateRoutes(asusStatus: signal.message);
     });
 
-    // Listen to system info updates (e.g., vendor/model detection)
     _systemInfoSubscription = rust.SystemInfoSignal.rustSignalStream.listen((
       signal,
     ) {
       _updateRoutes(systemInfo: signal.message);
     });
 
-    // Synchronize selected index when the URL changes externally (buttons, physical back, etc.)
-    router.routerDelegate.addListener(_onRouterChanged);
+    state.router.routerDelegate.addListener(_onRouterChanged);
   }
 
-  /// Synchronizes the [selectedIndex] state with the current [GoRouter] location.
   void _onRouterChanged() {
-    final location = router.routerDelegate.currentConfiguration.uri.path;
+    final location = state.router.routerDelegate.currentConfiguration.uri.path;
     final index = state.currentRoutes.indexWhere(
       (route) => route.path == location,
     );
@@ -102,32 +85,23 @@ class NavigationCubit extends Cubit<NavigationState> {
     }
   }
 
-  /// Recalculates available routes based on current hardware support.
-  ///
-  /// If [asusStatus] or [systemInfo] are provided, they are used;
-  /// otherwise, it falls back to the latest cached signals.
   void _updateRoutes({
     rust.AsusStatusSignal? asusStatus,
     rust.SystemInfoSignal? systemInfo,
   }) {
-    // Get latest data from parameters or singleton cache
     final status =
         asusStatus ?? rust.AsusStatusSignal.latestRustSignal?.message;
     final info = systemInfo ?? rust.SystemInfoSignal.latestRustSignal?.message;
 
-    // 1. Core base routes (Home, GPU, etc.)
     final List<MyRoutes> baseRoutes = AppRoutes.base;
 
-    // 2. Hardware specific routes (OEM)
     List<MyRoutes>? oemRoutes;
     if (info != null && info.vendor.oem == rust.OEM.asus) {
       oemRoutes = _calculateAsusRoutes(status);
     }
 
-    // 3. Application utility routes (Settings, About)
     final List<MyRoutes> finalRoutes = AppRoutes.appRelated;
 
-    // Merge everything for the current visible menu
     final currentRoutes = [
       ...baseRoutes,
       if (oemRoutes != null) ...oemRoutes,
@@ -143,11 +117,9 @@ class NavigationCubit extends Cubit<NavigationState> {
       ),
     );
 
-    // Ensure selected index is accurate with the new route list
     _onRouterChanged();
   }
 
-  /// Maps Asus d-bus interfaces to their respective UI routes.
   List<MyRoutes> _calculateAsusRoutes(rust.AsusStatusSignal? status) {
     if (status == null || !status.isAsusdEnabled) return [];
 
@@ -173,24 +145,21 @@ class NavigationCubit extends Cubit<NavigationState> {
     return supported;
   }
 
-  /// Navigates to a specific route by its index in the current route list.
   void navigateTo(int index) {
     if (index >= 0 && index < state.currentRoutes.length) {
-      router.go(state.currentRoutes[index].path);
+      state.router.go(state.currentRoutes[index].path);
     }
   }
 
-  /// Resolves the current locale and loads the matching [AppLocalizations].
   void _updateTranslations(String? languageCode) {
     final locale = languageCode != null
-        ? Locale(languageCode)
-        : ui.PlatformDispatcher.instance.locale;
+        ? ui.Locale(languageCode)
+        : _platformService.getCurrentLocale();
 
     _l10n = lookupAppLocalizations(locale);
     _updateTitle();
   }
 
-  /// Updates the localized title in the state based on the current selection.
   void _updateTitle() {
     final l10n = _l10n;
     if (l10n == null) return;
@@ -206,7 +175,7 @@ class NavigationCubit extends Cubit<NavigationState> {
     _asusStatusSubscription?.cancel();
     _systemInfoSubscription?.cancel();
     _settingsSubscription?.cancel();
-    router.routerDelegate.removeListener(_onRouterChanged);
+    state.router.routerDelegate.removeListener(_onRouterChanged);
     return super.close();
   }
 }

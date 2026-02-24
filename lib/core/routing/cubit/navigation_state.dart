@@ -1,11 +1,23 @@
+import 'package:go_router/go_router.dart';
 import 'package:equatable/equatable.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
 
 /// Represents the current state of navigation within the application.
 class NavigationState extends Equatable {
+  const NavigationState({
+    required this.router,
+    required this.currentRoutes,
+    required this.baseRoutes,
+    this.oemRoutes,
+    required this.finalRoutes,
+    required this.selectedIndex,
+    required this.title,
+  });
+
   /// Defines the initial state with base and app-related routes.
-  factory NavigationState.initial() {
+  factory NavigationState.initial(GoRouter router) {
     return NavigationState(
+      router: router,
       currentRoutes: AppRoutes.base + AppRoutes.appRelated,
       baseRoutes: AppRoutes.base,
       oemRoutes: null,
@@ -15,14 +27,8 @@ class NavigationState extends Equatable {
     );
   }
 
-  const NavigationState({
-    required this.currentRoutes,
-    required this.baseRoutes,
-    this.oemRoutes,
-    required this.finalRoutes,
-    required this.selectedIndex,
-    required this.title,
-  });
+  /// The application's router instance.
+  final GoRouter router;
 
   /// The list of all currently visible/accessible routes in the UI.
   final List<MyRoutes> currentRoutes;
@@ -44,6 +50,7 @@ class NavigationState extends Equatable {
 
   /// Creates a copy of this state with the given fields replaced by the new values.
   NavigationState copyWith({
+    GoRouter? router,
     List<MyRoutes>? currentRoutes,
     List<MyRoutes>? baseRoutes,
     List<MyRoutes>? oemRoutes,
@@ -52,6 +59,7 @@ class NavigationState extends Equatable {
     String? title,
   }) {
     return NavigationState(
+      router: router ?? this.router,
       currentRoutes: currentRoutes ?? this.currentRoutes,
       baseRoutes: baseRoutes ?? this.baseRoutes,
       oemRoutes: oemRoutes ?? this.oemRoutes,
@@ -63,6 +71,7 @@ class NavigationState extends Equatable {
 
   @override
   List<Object?> get props => [
+    router,
     currentRoutes,
     baseRoutes,
     oemRoutes,

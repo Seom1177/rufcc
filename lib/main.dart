@@ -3,13 +3,17 @@ import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/l10n/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
-import 'package:rufcc/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:rufcc/core/settings/cubit/settings_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rufcc/features/settings/presentation/cubit/settings_state.dart';
+
 import 'package:flutter/material.dart';
 import 'dart:ui';
 import 'package:rufcc/core/routing/cubit/navigation_cubit.dart';
-import 'package:rufcc/features/settings/presentation/cubit/systray_cubit.dart';
+import 'package:rufcc/core/systray/cubit/systray_cubit.dart';
+
+import 'package:rufcc/core/settings/cubit/settings_state.dart';
+import 'package:rufcc/core/systray/services/platform_service.dart';
+import 'package:rufcc/core/settings/utils/app_theme_utils.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,8 +33,10 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late final AppLifecycleListener _listener;
+  late final PlatformService _platformService;
   late final SettingsCubit _settingsCubit;
   late final SystrayCubit _systrayCubit;
+  late final NavigationCubit _navigationCubit;
 
   @override
   void initState() {
@@ -44,12 +50,17 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       },
     );
 
-    _settingsCubit = SettingsCubit();
-    _navigationCubit = NavigationCubit(settingsCubit: _settingsCubit);
-    _systrayCubit = SystrayCubit(settingsCubit: _settingsCubit);
+    _platformService = PlatformService();
+    _settingsCubit = SettingsCubit(platformService: _platformService);
+    _navigationCubit = NavigationCubit(
+      settingsCubit: _settingsCubit,
+      platformService: _platformService,
+    );
+    _systrayCubit = SystrayCubit(
+      settingsCubit: _settingsCubit,
+      platformService: _platformService,
+    );
   }
-
-  late final NavigationCubit _navigationCubit;
 
   @override
   void dispose() {
@@ -62,8 +73,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void didChangePlatformBrightness() {
     super.didChangePlatformBrightness();
     // Update native header if it's following system theme
-    if (_settingsCubit.state.themeMode == ThemeMode.system) {
-      _settingsCubit.updateNativeHeaderBar(ThemeMode.system);
+    if (_settingsCubit.state.themeMode == AppThemeMode.system) {
+      _settingsCubit.updateNativeHeaderBar(AppThemeMode.system);
     }
   }
 
@@ -75,18 +86,19 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         BlocProvider.value(value: _navigationCubit),
         BlocProvider.value(value: _systrayCubit),
       ],
-      child: BlocBuilder<SettingsCubit, SettingsState>(
-        builder: (context, state) {
+      child: Builder(
+        builder: (context) {
+          final state = context.watch<SettingsCubit>().state;
           final String language = state.language == null
               ? WidgetsBinding.instance.platformDispatcher.locale.languageCode
               : state.language!;
 
           return MaterialApp.router(
-            routerConfig: _navigationCubit.router,
+            routerConfig: _navigationCubit.state.router,
             title: 'Ruf Control Center',
-            themeMode: state.themeMode,
-            theme: state.theme,
-            darkTheme: state.darkTheme,
+            themeMode: AppThemeUtils.getThemeMode(state.themeMode),
+            theme: AppThemeUtils.getTheme(state),
+            darkTheme: AppThemeUtils.getDarkTheme(state),
             supportedLocales: L10n.all,
             locale: Locale(language),
             localizationsDelegates: const [

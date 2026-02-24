@@ -6,7 +6,7 @@ This project follows a **Feature-Oriented** architecture. The codebase is split 
 
 ## Directory Structure
 
-```
+```tree
 lib/
 ├── core/
 ├── features/
@@ -23,7 +23,7 @@ lib/
 
 App-wide infrastructure, utilities, and shared components. Nothing here is feature-specific.
 
-```
+```tree
 core/
 ├── config/          # Global constants and theme tokens
 ├── layout/          # MainLayout and structural shell widgets
@@ -43,7 +43,7 @@ core/
 
 Platform-independent functional modules. These work on any supported hardware.
 
-```
+```tree
 features/
 ├── about/
 │   └── presentation/
@@ -67,7 +67,7 @@ features/
 
 Hardware-specific features grouped by manufacturer. Mirrors the Rust `vendor/` structure for consistency across both sides of the codebase.
 
-```
+```tree
 vendor/
 └── asus/
     └── features/
@@ -131,7 +131,7 @@ class FanCubit extends Cubit<FanState> {
 
 Mappers transform raw Rinf/Rust signals into Flutter-friendly models. They live within their feature:
 
-```
+```tree
 features/fan/
 └── mappers/
     └── fan_mapper.dart
@@ -149,7 +149,7 @@ Use `Bloc` only when you need stream-level event transformation: debouncing, thr
 
 Each feature follows a consistent internal layout:
 
-```
+```tree
 <feature>/
 ├── cubit/
 │   ├── <feature>_cubit.dart

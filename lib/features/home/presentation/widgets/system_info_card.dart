@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:rufcc/core/utils/oem_utils.dart';
+import 'package:rufcc/vendor/utils/asset_utils.dart';
 import 'package:rufcc/core/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 import 'hardware_info_row.dart';

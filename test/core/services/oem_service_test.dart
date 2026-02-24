@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rufcc/core/utils/oem_utils.dart';
+import 'package:rufcc/vendor/utils/asset_utils.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
 
 void main() {

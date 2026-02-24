@@ -15,7 +15,7 @@ import 'package:rufcc/features/systray/cubit/systray_cubit.dart';
 
 import 'package:rufcc/core/settings/cubit/settings_state.dart';
 import 'package:rufcc/core/services/window_header_service.dart';
-import 'package:rufcc/core/settings/utils/app_theme_mapper.dart';
+import 'package:rufcc/core/settings/mappers/app_theme_mapper.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

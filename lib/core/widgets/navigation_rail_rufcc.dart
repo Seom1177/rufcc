@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
-import 'package:rufcc/core/services/oem_service.dart';
+import 'package:rufcc/core/utils/oem_utils.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 
@@ -9,6 +9,9 @@ class NavigationRailRufcc extends StatelessWidget {
     super.key,
     required this.expanded,
     required this.routes,
+    required this.baseRoutes,
+    this.oemRoutes,
+    required this.finalRoutes,
     required this.selectedIndex,
     required this.onDestinationSelected,
     required this.onExit,
@@ -16,6 +19,9 @@ class NavigationRailRufcc extends StatelessWidget {
 
   final bool expanded;
   final List<MyRoutes> routes;
+  final List<MyRoutes> baseRoutes;
+  final List<MyRoutes>? oemRoutes;
+  final List<MyRoutes> finalRoutes;
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
   final VoidCallback onExit;
@@ -24,9 +30,7 @@ class NavigationRailRufcc extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final baseRoutes = getInitialRoutes();
-    final oemRoutes = getOEMRoutes();
-    final finalRoutes = getFinalRoutes();
+    final oemRoutes = this.oemRoutes;
     final hasOemRoutes = oemRoutes != null;
 
     return Padding(

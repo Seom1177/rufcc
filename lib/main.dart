@@ -1,5 +1,4 @@
 import 'package:rinf/rinf.dart';
-import 'package:rufcc/core/routing/app_router.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/l10n/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -9,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rufcc/features/settings/presentation/cubit/settings_state.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui';
+import 'package:rufcc/core/routing/cubit/navigation_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,7 +43,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     );
 
     _settingsCubit = SettingsCubit();
+    _navigationCubit = NavigationCubit();
   }
+
+  late final NavigationCubit _navigationCubit;
 
   @override
   void dispose() {
@@ -63,8 +66,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: _settingsCubit,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _settingsCubit),
+        BlocProvider.value(value: _navigationCubit),
+      ],
       child: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, state) {
           final String language = state.language == null
@@ -72,7 +78,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               : state.language!;
 
           return MaterialApp.router(
-            routerConfig: router,
+            routerConfig: _navigationCubit.router,
             title: 'Ruf Control Center',
             themeMode: state.themeMode,
             theme: state.theme,

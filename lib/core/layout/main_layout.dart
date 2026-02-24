@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
 import 'package:rufcc/core/widgets/navigation_rail_rufcc.dart';
 import 'package:rufcc/features/settings/service/systray_service.dart';
+import 'package:rufcc/core/routing/cubit/navigation_cubit.dart';
+import 'package:rufcc/core/routing/cubit/navigation_state.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 
 class MainLayout extends StatefulWidget {
@@ -63,54 +65,63 @@ class _MainLayoutState extends State<MainLayout> {
   Widget _buildScaffold(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final currentRoutes = getAllRoutes();
-    final index = _calculateSelectedIndex(context, currentRoutes);
     final sizeApp = MediaQuery.of(context).size;
 
-    return Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        titleTextStyle: textTheme.headlineMedium,
-        backgroundColor: colorScheme.surfaceContainer,
-        title: Text(getIntlNameRoute(currentRoutes[index], context)),
-      ),
-      body: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          NavigationRailRufcc(
-            expanded: sizeApp.width > 900,
-            routes: currentRoutes,
-            selectedIndex: index,
-            onDestinationSelected: (int selectedIndex) {
-              context.go(currentRoutes[selectedIndex].path);
-            },
-            onExit: () => exit(0),
+    return BlocBuilder<NavigationCubit, NavigationState>(
+      builder: (context, navState) {
+        final currentRoutes = navState.currentRoutes;
+        final index = _syncSelectedIndex(context, currentRoutes);
+
+        return Scaffold(
+          appBar: AppBar(
+            centerTitle: true,
+            titleTextStyle: textTheme.headlineMedium,
+            backgroundColor: colorScheme.surfaceContainer,
+            title: Text(getIntlNameRoute(currentRoutes[index], context)),
           ),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: widget.child,
-                  ),
-                );
-              },
-            ),
+          body: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              NavigationRailRufcc(
+                expanded: sizeApp.width > 900,
+                routes: currentRoutes,
+                baseRoutes: navState.baseRoutes,
+                oemRoutes: navState.oemRoutes,
+                finalRoutes: navState.finalRoutes,
+                selectedIndex: index,
+                onDestinationSelected: (int selectedIndex) {
+                  context.read<NavigationCubit>().navigateTo(selectedIndex);
+                },
+                onExit: () => exit(0),
+              ),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: widget.child,
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
 
-int _calculateSelectedIndex(BuildContext context, List<MyRoutes> routes) {
+int _syncSelectedIndex(BuildContext context, List<MyRoutes> routes) {
   if (routes.isEmpty) return 0;
 
   final String location = GoRouterState.of(context).uri.path;
-  for (int i = 0; i < routes.length; i++) {
-    if (location == routes[i].path) return i;
-  }
-  return 0;
+  final index = routes.indexWhere((route) => route.path == location);
+
+  return index != -1 ? index : 0;
 }

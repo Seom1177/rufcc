@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rufcc/core/settings/cubit/settings_cubit.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
-import 'package:rufcc/l10n/app_localizations.dart';
-import 'package:rufcc/l10n/l10n.dart';
+import 'package:rufcc/core/l10n/app_localizations.dart';
+import 'package:rufcc/core/l10n/l10n.dart';
 
 /// Widget to select the application's display language.
 /// Reactive to SettingsCubit state and Locale changes.

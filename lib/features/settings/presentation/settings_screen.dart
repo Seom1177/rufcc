@@ -4,7 +4,7 @@ import 'package:rufcc/features/settings/presentation/widgets/languaje_setting.da
 import 'package:rufcc/features/settings/presentation/widgets/theme_setting.dart';
 import 'package:rufcc/core/widgets/container_rufcc.dart';
 import 'package:rufcc/features/settings/presentation/widgets/tray_system.dart';
-import 'package:rufcc/l10n/app_localizations.dart';
+import 'package:rufcc/core/l10n/app_localizations.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});

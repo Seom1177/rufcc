@@ -7,11 +7,11 @@ import 'package:rufcc/features/gpu/presentation/gpu_screen.dart';
 import 'package:rufcc/features/home/presentation/home_screen.dart';
 import 'package:rufcc/features/power/presentation/power_screen.dart';
 import 'package:rufcc/features/settings/presentation/settings_screen.dart';
-import 'package:rufcc/l10n/app_localizations.dart';
-import 'package:rufcc/vendor/asus/features/anime_matrix/presentation/anime_matrix_screen.dart';
-import 'package:rufcc/vendor/asus/features/armoury/presentation/armoury_screen.dart';
-import 'package:rufcc/vendor/asus/features/aura/presentation/aura_screen.dart';
-import 'package:rufcc/vendor/asus/features/fan/presentation/fan_screen.dart';
+import 'package:rufcc/core/l10n/app_localizations.dart';
+import '../../vendor/asus/features/anime_matrix/presentation/anime_matrix_screen.dart';
+import '../../vendor/asus/features/armoury/presentation/armoury_screen.dart';
+import '../../vendor/asus/features/aura/presentation/aura_screen.dart';
+import '../../vendor/asus/features/fan/presentation/fan_screen.dart';
 
 /// Static configuration for all application routes.
 ///

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:rufcc/l10n/app_localizations.dart';
+import 'package:rufcc/core/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
-import 'package:rufcc/vendor/asus/features/power/service/asus_platform_service.dart';
+import '../../service/asus_platform_service.dart';
 
 class AsusChargeLimitSetting extends StatefulWidget {
   const AsusChargeLimitSetting({super.key, required this.service});

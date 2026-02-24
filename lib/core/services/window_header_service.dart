@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 /// Service that abstracts all platform-specific interactions.
 /// This allows Cubits to remain pure Dart classes by moving
 /// Flutter-specific dependencies here.
-class PlatformService {
+class WindowHeaderService {
   static const _windowChannel = MethodChannel('com.seom88.rufcc/window');
   static const _themeChannel = MethodChannel('com.seom88.rufcc/theme');
 

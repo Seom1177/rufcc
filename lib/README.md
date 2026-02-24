@@ -1,85 +1,194 @@
 # Flutter Architecture: Ruf Control Center
 
-This project follows a **Feature-Oriented** architecture on the Flutter side, mirroring the structure of the Rust backend. This ensures a consistent developer experience, simplifies navigation between layers, and makes the codebase highly maintainable and decoupled.
+This project follows a **Feature-Oriented** architecture. The codebase is split into three top-level pillars: shared infrastructure (`core/`), platform-independent features (`features/`), and ASUS-specific hardware features (`asus/`).
+
+---
+
+## Directory Structure
+
+```
+lib/
+├── core/
+├── features/
+├── vendor/
+│   └── asus/
+└── main.dart
+```
 
 ---
 
 ## Architecture Pillars
 
-The `lib/` directory is organized into three main pillars:
-
 ### 1. `core/`
 
-App-wide configuration, utilities, and shared structural components.
+App-wide infrastructure, utilities, and shared components. Nothing here is feature-specific.
 
-- `core/routing/`: Navigation setup using `GoRouter`.
-- `core/widgets/`: Shared, reusable UI components that are not specific to any feature (e.g., `MainLayout`, `ContainerRufcc`).
-- `core/utils/`: Generic utilities (e.g., `color_utils.dart`).
-- `core/config/`: Global constants and theme tokens.
+```
+core/
+├── config/          # Global constants and theme tokens
+├── layout/          # MainLayout and structural shell widgets
+├── routing/         # GoRouter setup, navigation cubit, route models
+├── theme/           # ThemeCubit, ThemeState, app_theme_mapper
+├── l10n/            # LocaleCubit, LocaleState, .arb translation files
+├── services/        # window_header_service (GTK/headerbar management)
+├── utils/           # color_utils, oem_utils and other generic helpers
+└── widgets/         # Shared reusable UI components (ContainerRufcc, etc.)
+```
 
-### 2. `features/`
-
-Functional modules that are platform-independent or common.
-
-- `features/<name>/presentation/`: UI layer (Screens and sub-widgets).
-- `features/<name>/service/`: Logic layer (Singletons managing Rinf signals and persistence).
-
-### 3. `vendor/`
-
-The "Hardware Adaptation Layer". Mirrors the Rust `vendor` folder.
-
-- `vendor/<oem>/features/<name>/`: Hardware-specific features (e.g., Asus Fan Curves, Power Profiles).
-- Follows the same `presentation/` and `service/` structure as common features.
+**Key rule:** `theme` and `l10n` live in `core` because they are global state consumed across the entire app. The settings screen only provides the UI to change them — it does not own their state.
 
 ---
 
-## The Service Pattern (Singleton)
+### 2. `features/`
 
-To decouple the UI from the **Rinf** signal layer, we use the **Service Pattern**. Every major feature has a dedicated singleton service.
+Platform-independent functional modules. These work on any supported hardware.
 
-### Key Responsibilities
-
-- **Encapsulation**: UI widgets never import Rinf signals directly. They talk to the Service.
-- **State Persistence**: Services handle reading/writing to `SharedPreferences`.
-- **Signal Bridging**: Services convert raw Rust data into Flutter-friendly streams or models.
-- **Resource Management**: Centralizes refresh timers and background polling.
-
-### Implementation Pattern
-
-```dart
-class AsusXXXService {
-  AsusXXXService._internal(); // Private constructor
-  factory AsusXXXService() => _instance; // Factory for singleton
-  static final AsusXXXService _instance = AsusXXXService._internal();
-  
-  // Streams for the UI to consume via StreamBuilder
-  Stream<DataSignal> get dataStream => ...;
-}
+```
+features/
+├── about/
+│   └── presentation/
+├── gpu/
+│   └── presentation/
+├── home/
+│   └── presentation/
+│       └── widgets/
+├── power/             # Generic power management (e.g. display refresh rate)
+│   └── presentation/
+├── settings/
+│   └── presentation/
+│       └── widgets/   # accent_color_setting, theme_setting, language_setting, tray_setting
+└── tray/
+    └── cubit/         # Systray state management (Linux-only, but platform-generic)
 ```
 
 ---
 
-## State & Reactivity
+### 3. `vendor/`
 
-- **Reactive UI**: We use `StreamBuilder` in the presentation layer. It listens to the Service's streams, ensuring the UI is always in sync with the hardware state (Rust).
-- **Initialization**: Services often have an `init()` or `refreshAll()` method called once when a screen is mounted (via `initState`).
-- **Rebuild Keys**: When localizations or complex states change, we use `ValueKey` on widgets (like Dropdowns) to force a clean rebuild and refresh internal labels.
+Hardware-specific features grouped by manufacturer. Mirrors the Rust `vendor/` structure for consistency across both sides of the codebase.
+
+```
+vendor/
+└── asus/
+    └── features/
+        ├── anime_matrix/
+        │   └── presentation/
+        ├── armoury/
+        │   └── presentation/
+        ├── aura/
+        │   └── presentation/
+        ├── fan_curves/
+        │   └── presentation/
+        └── platform/            # Mirrors Rust vendor/asus/platform/
+            ├── charge_limit/
+            ├── epp_policy/
+            ├── platform_profile/
+            └── throttle_policy/
+```
+
+**Why `vendor/asus/` and not just `asus/`?** The Rust backend already uses this structure. Keeping both sides consistent eliminates mental translation when navigating between layers. Adding a second vendor in the future requires no structural refactoring — only a new sibling folder under `vendor/`.
+
+**Why `platform` and not `power`?** These features map directly to `vendor/asus/platform/` in the Rust backend. Using the same name eliminates the mental translation between layers when navigating the codebase. `power` already exists in `features/` for generic display refresh rate management and is a different concept.
+
+**Each feature communicates directly with its own Rinf signals** — there is no shared service layer. Features are independent because not all ASUS laptops support the same capabilities.
 
 ---
 
-## Naming & File Conventions
+## State Management
+
+The project uses **Cubit** (from the `flutter_bloc` package) as the primary state management solution.
+
+### Cubit Pattern
+
+Each feature with non-trivial state has a dedicated Cubit that:
+
+- Listens to **Rinf** signal streams from the Rust backend
+- Transforms raw Rust data using **mappers** before exposing it as state
+- Exposes clean, typed state to the UI
+
+```dart
+class FanCubit extends Cubit<FanState> {
+  final Stream<FanSignal> _fanStream;
+  late final StreamSubscription _subscription;
+
+  FanCubit(this._fanStream) : super(FanInitial()) {
+    _subscription = _fanStream.listen(_onFanSignal);
+  }
+
+  void _onFanSignal(FanSignal signal) {
+    emit(FanLoaded(FanMapper.fromSignal(signal)));
+  }
+
+  @override
+  Future<void> close() {
+    _subscription.cancel();
+    return super.close();
+  }
+}
+```
+
+### Mappers
+
+Mappers transform raw Rinf/Rust signals into Flutter-friendly models. They live within their feature:
+
+```
+features/fan/
+└── mappers/
+    └── fan_mapper.dart
+```
+
+Mappers are pure functions with no side effects. They are the only layer allowed to import Rinf-generated types.
+
+### When to use Bloc instead of Cubit
+
+Use `Bloc` only when you need stream-level event transformation: debouncing, throttling, or cancelling in-flight requests via `switchMap`. The concrete signal for this need is when you find yourself writing a manual `Timer` inside a Cubit to debounce user input.
+
+---
+
+## Feature Structure
+
+Each feature follows a consistent internal layout:
+
+```
+<feature>/
+├── cubit/
+│   ├── <feature>_cubit.dart
+│   └── <feature>_state.dart
+├── mappers/
+│   └── <feature>_mapper.dart    # only if Rinf signals are involved
+├── presentation/
+│   ├── widgets/
+│   │   └── <widget>_setting.dart / <widget>_widget.dart
+│   └── <feature>_screen.dart
+└── service/                     # only if genuinely needed beyond Cubit scope
+    └── <feature>_service.dart
+```
+
+Not all layers are required. Simple screens with no state don't need a Cubit. Features without Rinf signals don't need mappers.
+
+---
+
+## Naming Conventions
 
 | Category | Suffix | Example | Location |
 | :--- | :--- | :--- | :--- |
 | **Screens** | `_screen.dart` | `fan_screen.dart` | `.../presentation/` |
 | **Widgets** | `_setting.dart` / `_widget.dart` | `theme_setting.dart` | `.../presentation/widgets/` |
-| **Services** | `_service.dart` | `asus_fan_service.dart` | `.../service/` |
-| **Utils** | `_utils.dart` | `color_utils.dart` | `lib/core/utils/` |
+| **Cubits** | `_cubit.dart` / `_state.dart` | `fan_cubit.dart` | `.../cubit/` |
+| **Mappers** | `_mapper.dart` | `fan_mapper.dart` | `.../mappers/` |
+| **Services** | `_service.dart` | `window_header_service.dart` | `.../services/` |
+| **Utils** | `_utils.dart` | `color_utils.dart` | `core/utils/` |
 
 ---
 
 ## Best Practices
 
-1. **Thin Screens**: Keep `_screen.dart` files as assemblers. Extract complex UI blocks to `widgets/`.
-2. **Stateless where possible**: Favor `StatelessWidget` combined with `StreamBuilder` from a Service. Only use `StatefulWidget` for temporary local UI state (e.g., Slider drag values).
-3. **Rust Inference**: Infer hardware support by checking if a signal has been received (`latestRustSignal != null`) instead of creating explicit "supported" signals, reducing IPC overhead.
+**Thin screens.** Keep `_screen.dart` files as assemblers. Extract complex UI blocks into `widgets/`.
+
+**Stateless where possible.** Favor `StatelessWidget` with `BlocBuilder` or `context.read` / `context.watch`. Use `StatefulWidget` only for transient local UI state (e.g. slider drag values before commit).
+
+**Cubits don't know about widgets.** Cubits import nothing from Flutter's `widgets` package. They emit state; the UI reacts. If a Cubit needs to trigger navigation or show a dialog, it emits a state that the UI listens for.
+
+**Mappers are the Rinf boundary.** Only mappers import Rinf-generated signal types. Cubits and UI operate exclusively on app-defined types.
+
+**Hardware support inference.** Infer ASUS feature availability by checking if a signal has been received (`latestRustSignal != null`) rather than creating explicit capability signals. This reduces IPC overhead.

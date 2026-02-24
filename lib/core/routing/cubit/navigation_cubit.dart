@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rufcc/core/layout/main_layout.dart';
 import 'package:rufcc/core/routing/cubit/navigation_state.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
-import 'package:rufcc/l10n/app_localizations.dart';
+import 'package:rufcc/core/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 
 /// [NavigationCubit] manages the application's routing state.

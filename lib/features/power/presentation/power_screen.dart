@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:rufcc/l10n/app_localizations.dart';
+import 'package:rufcc/vendor/asus/features/platform/presentation/asus_power_screen.dart';
+import 'package:rufcc/core/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/bindings.dart';
-import 'package:rufcc/vendor/asus/features/power/presentation/asus_power_screen.dart';
 
 class PowerSettingsScreen extends StatelessWidget {
   const PowerSettingsScreen({super.key});

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rufcc/core/systray/cubit/systray_cubit.dart';
-import 'package:rufcc/l10n/app_localizations.dart';
+import 'package:rufcc/features/systray/cubit/systray_cubit.dart';
+import 'package:rufcc/core/l10n/app_localizations.dart';
 
 class TraySystemSettings extends StatelessWidget {
   const TraySystemSettings({super.key});

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:rufcc/l10n/app_localizations.dart';
+import 'package:rufcc/core/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 import 'widgets/system_info_card.dart';
 

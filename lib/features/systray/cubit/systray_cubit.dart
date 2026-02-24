@@ -3,19 +3,19 @@ import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:rufcc/core/systray/cubit/systray_state.dart';
-import 'package:rufcc/l10n/app_localizations.dart';
+import 'package:rufcc/features/systray/cubit/systray_state.dart';
+import 'package:rufcc/core/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
-import 'package:rufcc/core/systray/services/platform_service.dart';
+import 'package:rufcc/core/services/window_header_service.dart';
 
 class SystrayCubit extends Cubit<SystrayState> {
-  SystrayCubit({required PlatformService platformService})
-    : _platformService = platformService,
+  SystrayCubit({required WindowHeaderService windowHeaderService})
+    : _windowHeaderService = windowHeaderService,
       super(const SystrayState()) {
     _init();
   }
 
-  final PlatformService _platformService;
+  final WindowHeaderService _windowHeaderService;
 
   StreamSubscription? _rustSub;
   StreamSubscription? _rustActionSub;
@@ -29,13 +29,13 @@ class SystrayCubit extends Cubit<SystrayState> {
       );
 
       final active = msg.isSupported && msg.isEnabled;
-      _platformService.setSystrayActive(active);
+      _windowHeaderService.setSystrayActive(active);
     });
 
     _rustActionSub = TrayActionSignal.rustSignalStream.listen((signal) {
       final action = signal.message.action;
       if (action == 'show') {
-        _platformService.showWindow();
+        _windowHeaderService.showWindow();
       } else if (action == 'exit') {
         exit(0);
       }
@@ -49,7 +49,7 @@ class SystrayCubit extends Cubit<SystrayState> {
       );
 
       final active = msg.isSupported && msg.isEnabled;
-      _platformService.setSystrayActive(active);
+      _windowHeaderService.setSystrayActive(active);
     }
 
     _getSystrayEnabled().then((enabled) {

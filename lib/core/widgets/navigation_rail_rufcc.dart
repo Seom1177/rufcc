@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
 import 'package:rufcc/core/utils/oem_utils.dart';
-import 'package:rufcc/l10n/app_localizations.dart';
+import 'package:rufcc/core/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 
 class NavigationRailRufcc extends StatelessWidget {

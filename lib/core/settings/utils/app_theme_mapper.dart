@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:rufcc/core/settings/cubit/settings_state.dart';
 
-class AppThemeUtils {
-  static ThemeData getTheme(SettingsState state) {
+class AppThemeMapper {
+  static ThemeData toLight(int accentColor) {
     return ThemeData(
       colorScheme: ColorScheme.fromSeed(
-        seedColor: Color(state.accentColor),
+        seedColor: Color(accentColor),
         surface: Colors.white,
       ),
       scaffoldBackgroundColor: Colors.white,
     );
   }
 
-  static ThemeData getDarkTheme(SettingsState state) {
+  static ThemeData toDark(int accentColor) {
     return ThemeData(
       colorScheme: ColorScheme.fromSeed(
-        seedColor: Color(state.accentColor),
+        seedColor: Color(accentColor),
         brightness: Brightness.dark,
         surface: Colors.black,
       ),
@@ -23,7 +23,7 @@ class AppThemeUtils {
     );
   }
 
-  static ThemeMode getThemeMode(AppThemeMode mode) {
+  static ThemeMode toThemeMode(AppThemeMode mode) {
     switch (mode) {
       case AppThemeMode.light:
         return ThemeMode.light;

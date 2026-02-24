@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:rinf/rinf.dart';
-import 'package:rufcc/l10n/app_localizations.dart';
-import 'package:rufcc/l10n/l10n.dart';
+import 'package:rufcc/core/l10n/app_localizations.dart';
+import 'package:rufcc/core/l10n/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
 import 'package:rufcc/core/settings/cubit/settings_cubit.dart';
@@ -11,11 +11,11 @@ import 'package:flutter/material.dart';
 import 'dart:ui';
 import 'package:flutter/scheduler.dart';
 import 'package:rufcc/core/routing/cubit/navigation_cubit.dart';
-import 'package:rufcc/core/systray/cubit/systray_cubit.dart';
+import 'package:rufcc/features/systray/cubit/systray_cubit.dart';
 
 import 'package:rufcc/core/settings/cubit/settings_state.dart';
-import 'package:rufcc/core/systray/services/platform_service.dart';
-import 'package:rufcc/core/settings/utils/app_theme_utils.dart';
+import 'package:rufcc/core/services/window_header_service.dart';
+import 'package:rufcc/core/settings/utils/app_theme_mapper.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,7 +35,7 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late final AppLifecycleListener _listener;
-  late final PlatformService _platformService;
+  late final WindowHeaderService _windowHeaderService;
   late final SettingsCubit _settingsCubit;
   late final SystrayCubit _systrayCubit;
   late final NavigationCubit _navigationCubit;
@@ -53,10 +53,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       },
     );
 
-    _platformService = PlatformService();
+    _windowHeaderService = WindowHeaderService();
     _settingsCubit = SettingsCubit();
     _navigationCubit = NavigationCubit();
-    _systrayCubit = SystrayCubit(platformService: _platformService);
+    _systrayCubit = SystrayCubit(windowHeaderService: _windowHeaderService);
 
     _settingsSubscription = _settingsCubit.stream.listen((state) {
       _updateCubitsLanguage(state.language);
@@ -84,7 +84,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     } else {
       isDark = mode == AppThemeMode.dark;
     }
-    _platformService.setNativeHeaderDark(isDark);
+    _windowHeaderService.setNativeHeaderDark(isDark);
   }
 
   @override
@@ -122,9 +122,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           return MaterialApp.router(
             routerConfig: _navigationCubit.state.router,
             title: 'Ruf Control Center',
-            themeMode: AppThemeUtils.getThemeMode(state.themeMode),
-            theme: AppThemeUtils.getTheme(state),
-            darkTheme: AppThemeUtils.getDarkTheme(state),
+            themeMode: AppThemeMapper.toThemeMode(state.themeMode),
+            theme: AppThemeMapper.toLight(state.accentColor),
+            darkTheme: AppThemeMapper.toDark(state.accentColor),
             supportedLocales: L10n.all,
             locale: Locale(language),
             localizationsDelegates: const [

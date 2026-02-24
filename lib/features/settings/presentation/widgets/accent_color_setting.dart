@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/core/settings/cubit/settings_cubit.dart';
 import 'package:rufcc/core/utils/color_utils.dart';
-import 'package:rufcc/l10n/app_localizations.dart';
+import 'package:rufcc/core/l10n/app_localizations.dart';
 
 /// Widget to select the application's accent (seed) color.
 /// Reactive to SettingsCubit state.

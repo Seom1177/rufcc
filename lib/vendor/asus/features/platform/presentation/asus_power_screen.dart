@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:rufcc/core/widgets/container_rufcc.dart';
-import 'package:rufcc/l10n/app_localizations.dart';
-import 'package:rufcc/vendor/asus/features/power/presentation/widgets/asus_charge_limit_setting.dart';
-import 'package:rufcc/vendor/asus/features/power/presentation/widgets/asus_epp_policy_settings.dart';
-import 'package:rufcc/vendor/asus/features/power/presentation/widgets/asus_platform_profile_setting.dart';
-import 'package:rufcc/vendor/asus/features/power/presentation/widgets/asus_throttle_policy_settings.dart';
-import 'package:rufcc/vendor/asus/features/power/service/asus_platform_service.dart';
+import 'package:rufcc/core/l10n/app_localizations.dart';
+import 'widgets/asus_charge_limit_setting.dart';
+import 'widgets/asus_epp_policy_settings.dart';
+import 'widgets/asus_platform_profile_setting.dart';
+import 'widgets/asus_throttle_policy_settings.dart';
+import '../service/asus_platform_service.dart';
 
 class AsusPowerSettingsScreen extends StatefulWidget {
   const AsusPowerSettingsScreen({super.key});

@@ -2,6 +2,9 @@ import 'package:equatable/equatable.dart';
 
 enum AppThemeMode { system, light, dark }
 
+// Sentinel para poder pasar null explícitamente en copyWith
+const _undefined = Object();
+
 class SettingsState extends Equatable {
   const SettingsState({
     this.themeMode = AppThemeMode.system,
@@ -16,12 +19,14 @@ class SettingsState extends Equatable {
   SettingsState copyWith({
     AppThemeMode? themeMode,
     int? accentColor,
-    String? language,
+    Object? language = _undefined,
   }) {
     return SettingsState(
       themeMode: themeMode ?? this.themeMode,
       accentColor: accentColor ?? this.accentColor,
-      language: language ?? this.language,
+      language: identical(language, _undefined)
+          ? this.language
+          : language as String?,
     );
   }
 

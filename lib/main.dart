@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:rinf/rinf.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/l10n/l10n.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flutter/material.dart';
 import 'dart:ui';
+import 'package:flutter/scheduler.dart';
 import 'package:rufcc/core/routing/cubit/navigation_cubit.dart';
 import 'package:rufcc/core/systray/cubit/systray_cubit.dart';
 
@@ -37,6 +39,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late final SettingsCubit _settingsCubit;
   late final SystrayCubit _systrayCubit;
   late final NavigationCubit _navigationCubit;
+  late final StreamSubscription _settingsSubscription;
 
   @override
   void initState() {
@@ -51,21 +54,44 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     );
 
     _platformService = PlatformService();
-    _settingsCubit = SettingsCubit(platformService: _platformService);
-    _navigationCubit = NavigationCubit(
-      settingsCubit: _settingsCubit,
-      platformService: _platformService,
-    );
-    _systrayCubit = SystrayCubit(
-      settingsCubit: _settingsCubit,
-      platformService: _platformService,
-    );
+    _settingsCubit = SettingsCubit();
+    _navigationCubit = NavigationCubit();
+    _systrayCubit = SystrayCubit(platformService: _platformService);
+
+    _settingsSubscription = _settingsCubit.stream.listen((state) {
+      _updateCubitsLanguage(state.language);
+      _updateNativeHeader(state.themeMode);
+    });
+  }
+
+  void _updateCubitsLanguage(String? language) {
+    if (language == null) {
+      final systemLocale = WidgetsBinding.instance.platformDispatcher.locale;
+      _navigationCubit.updateLanguage(systemLocale.languageCode);
+      _systrayCubit.updateLanguage(systemLocale.languageCode);
+    } else {
+      _navigationCubit.updateLanguage(language);
+      _systrayCubit.updateLanguage(language);
+    }
+  }
+
+  void _updateNativeHeader(AppThemeMode mode) {
+    bool isDark;
+    if (mode == AppThemeMode.system) {
+      isDark =
+          SchedulerBinding.instance.platformDispatcher.platformBrightness ==
+          Brightness.dark;
+    } else {
+      isDark = mode == AppThemeMode.dark;
+    }
+    _platformService.setNativeHeaderDark(isDark);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _listener.dispose();
+    _settingsSubscription.cancel();
     super.dispose();
   }
 
@@ -74,7 +100,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     super.didChangePlatformBrightness();
     // Update native header if it's following system theme
     if (_settingsCubit.state.themeMode == AppThemeMode.system) {
-      _settingsCubit.updateNativeHeaderBar(AppThemeMode.system);
+      _updateNativeHeader(AppThemeMode.system);
     }
   }
 

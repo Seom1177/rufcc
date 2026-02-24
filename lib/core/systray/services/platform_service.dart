@@ -1,7 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/material.dart';
-import 'dart:ui' as ui;
 
 /// Service that abstracts all platform-specific interactions.
 /// This allows Cubits to remain pure Dart classes by moving
@@ -43,11 +41,4 @@ class PlatformService {
       debugPrint('Failed to set native theme: ${e.message}');
     }
   }
-
-  bool get isSystemDarkMode =>
-      SchedulerBinding.instance.platformDispatcher.platformBrightness ==
-      Brightness.dark;
-
-  // Localization Helpers
-  Locale getCurrentLocale() => ui.PlatformDispatcher.instance.locale;
 }

@@ -5,28 +5,17 @@ import 'package:go_router/go_router.dart';
 import 'package:rufcc/core/layout/main_layout.dart';
 import 'package:rufcc/core/routing/cubit/navigation_state.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
-import 'package:rufcc/core/settings/cubit/settings_cubit.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
-import 'package:rufcc/core/systray/services/platform_service.dart';
 
 /// [NavigationCubit] manages the application's routing state.
 class NavigationCubit extends Cubit<NavigationState> {
-  NavigationCubit({
-    required SettingsCubit settingsCubit,
-    required PlatformService platformService,
-  }) : _settingsCubit = settingsCubit,
-       _platformService = platformService,
-       super(NavigationState.initial(_createRouter())) {
+  NavigationCubit() : super(NavigationState.initial(_createRouter())) {
     _init();
   }
 
-  final SettingsCubit _settingsCubit;
-  final PlatformService _platformService;
-
   StreamSubscription? _asusStatusSubscription;
   StreamSubscription? _systemInfoSubscription;
-  StreamSubscription? _settingsSubscription;
 
   AppLocalizations? _l10n;
 
@@ -53,11 +42,6 @@ class NavigationCubit extends Cubit<NavigationState> {
 
   void _init() {
     _updateRoutes();
-
-    _updateTranslations(_settingsCubit.state.language);
-    _settingsSubscription = _settingsCubit.stream.listen((settings) {
-      _updateTranslations(settings.language);
-    });
 
     _asusStatusSubscription = rust.AsusStatusSignal.rustSignalStream.listen((
       signal,
@@ -151,10 +135,10 @@ class NavigationCubit extends Cubit<NavigationState> {
     }
   }
 
-  void _updateTranslations(String? languageCode) {
+  void updateLanguage(String? languageCode) {
     final locale = languageCode != null
         ? ui.Locale(languageCode)
-        : _platformService.getCurrentLocale();
+        : ui.PlatformDispatcher.instance.locale;
 
     _l10n = lookupAppLocalizations(locale);
     _updateTitle();
@@ -174,7 +158,6 @@ class NavigationCubit extends Cubit<NavigationState> {
   Future<void> close() {
     _asusStatusSubscription?.cancel();
     _systemInfoSubscription?.cancel();
-    _settingsSubscription?.cancel();
     state.router.routerDelegate.removeListener(_onRouterChanged);
     return super.close();
   }

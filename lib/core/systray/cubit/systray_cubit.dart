@@ -1,37 +1,27 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui';
+import 'dart:ui' as ui;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:rufcc/core/settings/cubit/settings_cubit.dart';
 import 'package:rufcc/core/systray/cubit/systray_state.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
 import 'package:rufcc/core/systray/services/platform_service.dart';
 
 class SystrayCubit extends Cubit<SystrayState> {
-  SystrayCubit({
-    required SettingsCubit settingsCubit,
-    required PlatformService platformService,
-  }) : _settingsCubit = settingsCubit,
-       _platformService = platformService,
-       super(const SystrayState()) {
+  SystrayCubit({required PlatformService platformService})
+    : _platformService = platformService,
+      super(const SystrayState()) {
     _init();
   }
 
-  final SettingsCubit _settingsCubit;
   final PlatformService _platformService;
 
-  StreamSubscription? _settingsSub;
   StreamSubscription? _rustSub;
   StreamSubscription? _rustActionSub;
   AppLocalizations? _l10n;
 
   void _init() {
-    _settingsSub = _settingsCubit.stream.listen((settings) {
-      _updateTranslations(settings.language);
-    });
-
     _rustSub = SystrayStateSignal.rustSignalStream.listen((signal) {
       final msg = signal.message;
       emit(
@@ -51,8 +41,6 @@ class SystrayCubit extends Cubit<SystrayState> {
       }
     });
 
-    _updateTranslations(_settingsCubit.state.language);
-
     final latest = SystrayStateSignal.latestRustSignal;
     if (latest != null) {
       final msg = latest.message;
@@ -69,10 +57,10 @@ class SystrayCubit extends Cubit<SystrayState> {
     });
   }
 
-  void _updateTranslations(String? languageCode) {
+  void updateLanguage(String? languageCode) {
     final locale = languageCode != null
-        ? Locale(languageCode)
-        : _platformService.getCurrentLocale();
+        ? ui.Locale(languageCode)
+        : ui.PlatformDispatcher.instance.locale;
 
     _l10n = lookupAppLocalizations(locale);
 
@@ -106,7 +94,6 @@ class SystrayCubit extends Cubit<SystrayState> {
 
   @override
   Future<void> close() {
-    _settingsSub?.cancel();
     _rustSub?.cancel();
     _rustActionSub?.cancel();
     return super.close();

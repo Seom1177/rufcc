@@ -62,7 +62,16 @@ class NavigationRailRufcc extends StatelessWidget {
                               shouldShowText: shouldShowText,
                             ),
                             for (final route in baseRoutes)
-                              _buildItem(route, shouldShowText),
+                              _NavItem(
+                                key: ValueKey(route.path),
+                                route: route,
+                                isSelected:
+                                    routes.indexOf(route) == selectedIndex,
+                                shouldShowText: shouldShowText,
+                                onTap: () => onDestinationSelected(
+                                  routes.indexOf(route),
+                                ),
+                              ),
                             if (hasOemRoutes) ...[
                               const _NavDivider(),
                               _SectionHeader(
@@ -70,7 +79,16 @@ class NavigationRailRufcc extends StatelessWidget {
                                 shouldShowText: shouldShowText,
                               ),
                               for (final route in oemRoutesList)
-                                _buildItem(route, shouldShowText),
+                                _NavItem(
+                                  key: ValueKey(route.path),
+                                  route: route,
+                                  isSelected:
+                                      routes.indexOf(route) == selectedIndex,
+                                  shouldShowText: shouldShowText,
+                                  onTap: () => onDestinationSelected(
+                                    routes.indexOf(route),
+                                  ),
+                                ),
                             ],
                             const _NavDivider(),
                             _SectionHeader(
@@ -78,7 +96,16 @@ class NavigationRailRufcc extends StatelessWidget {
                               shouldShowText: shouldShowText,
                             ),
                             for (final route in finalRoutes)
-                              _buildItem(route, shouldShowText),
+                              _NavItem(
+                                key: ValueKey(route.path),
+                                route: route,
+                                isSelected:
+                                    routes.indexOf(route) == selectedIndex,
+                                shouldShowText: shouldShowText,
+                                onTap: () => onDestinationSelected(
+                                  routes.indexOf(route),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -91,17 +118,6 @@ class NavigationRailRufcc extends StatelessWidget {
           },
         ),
       ),
-    );
-  }
-
-  Widget _buildItem(MyRoutes route, bool shouldShowText) {
-    final index = routes.indexOf(route);
-    return _NavItem(
-      key: ValueKey(route.path),
-      route: route,
-      isSelected: index == selectedIndex,
-      shouldShowText: shouldShowText,
-      onTap: () => onDestinationSelected(index),
     );
   }
 }

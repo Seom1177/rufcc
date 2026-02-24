@@ -6,15 +6,28 @@ import 'package:rufcc/core/routing/cubit/navigation_state.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 
+/// [NavigationCubit] manages the application's routing state.
+///
+/// It acts as the "source of truth" for available routes, dynamically
+/// adjusting them based on hardware signals received from the Rust backend.
+/// It also encapsulates the [GoRouter] instance and keeps the selected index
+/// synchronized with the current URL.
 class NavigationCubit extends Cubit<NavigationState> {
   NavigationCubit() : super(NavigationState.initial()) {
     router = _createRouter();
     _init();
   }
+
+  /// The application's router instance.
   late final GoRouter router;
+
   StreamSubscription? _asusStatusSubscription;
   StreamSubscription? _systemInfoSubscription;
 
+  /// Creates the [GoRouter] configuration.
+  ///
+  /// It registers all possible routes to ensure deep links and navigation
+  /// work correctly even if a feature is not yet visible in the UI.
   GoRouter _createRouter() {
     return GoRouter(
       initialLocation: '/',
@@ -23,7 +36,8 @@ class NavigationCubit extends Cubit<NavigationState> {
           builder: (context, state, child) {
             return MainLayout(child: child);
           },
-          routes: getFullPossibleRoutes()
+          // We register every possible route so GoRouter can handle them
+          routes: AppRoutes.allPossible
               .map(
                 (route) => GoRoute(
                   path: route.path,
@@ -36,25 +50,30 @@ class NavigationCubit extends Cubit<NavigationState> {
     );
   }
 
+  /// Initializes hardware signal listeners and route updates.
   void _init() {
+    // Perform initial route calculation
     _updateRoutes();
 
+    // Listen to real-time hardware status changes (e.g., asusd enabled/disabled)
     _asusStatusSubscription = rust.AsusStatusSignal.rustSignalStream.listen((
-      _,
+      signal,
     ) {
-      _updateRoutes();
+      _updateRoutes(asusStatus: signal.message);
     });
 
+    // Listen to system info updates (e.g., vendor/model detection)
     _systemInfoSubscription = rust.SystemInfoSignal.rustSignalStream.listen((
-      _,
+      signal,
     ) {
-      _updateRoutes();
+      _updateRoutes(systemInfo: signal.message);
     });
 
-    // Listen to router changes to update selectedIndex
+    // Synchronize selected index when the URL changes externally (buttons, physical back, etc.)
     router.routerDelegate.addListener(_onRouterChanged);
   }
 
+  /// Synchronizes the [selectedIndex] state with the current [GoRouter] location.
   void _onRouterChanged() {
     final location = router.routerDelegate.currentConfiguration.uri.path;
     final index = state.currentRoutes.indexWhere(
@@ -65,11 +84,37 @@ class NavigationCubit extends Cubit<NavigationState> {
     }
   }
 
-  void _updateRoutes() {
-    final currentRoutes = getAllRoutes();
-    final oemRoutes = getOEMRoutes();
-    final baseRoutes = getInitialRoutes();
-    final finalRoutes = getFinalRoutes();
+  /// Recalculates available routes based on current hardware support.
+  ///
+  /// If [asusStatus] or [systemInfo] are provided, they are used;
+  /// otherwise, it falls back to the latest cached signals.
+  void _updateRoutes({
+    rust.AsusStatusSignal? asusStatus,
+    rust.SystemInfoSignal? systemInfo,
+  }) {
+    // Get latest data from parameters or singleton cache
+    final status =
+        asusStatus ?? rust.AsusStatusSignal.latestRustSignal?.message;
+    final info = systemInfo ?? rust.SystemInfoSignal.latestRustSignal?.message;
+
+    // 1. Core base routes (Home, GPU, etc.)
+    final List<MyRoutes> baseRoutes = AppRoutes.base;
+
+    // 2. Hardware specific routes (OEM)
+    List<MyRoutes>? oemRoutes;
+    if (info != null && info.vendor.oem == rust.OEM.asus) {
+      oemRoutes = _calculateAsusRoutes(status);
+    }
+
+    // 3. Application utility routes (Settings, About)
+    final List<MyRoutes> finalRoutes = AppRoutes.appRelated;
+
+    // Merge everything for the current visible menu
+    final currentRoutes = [
+      ...baseRoutes,
+      if (oemRoutes != null) ...oemRoutes,
+      ...finalRoutes,
+    ];
 
     emit(
       state.copyWith(
@@ -80,16 +125,37 @@ class NavigationCubit extends Cubit<NavigationState> {
       ),
     );
 
-    // Also ensure selectedIndex is correct for the new routes list
+    // Ensure selected index is accurate with the new route list
     _onRouterChanged();
   }
 
-  void updateSelectedIndex(int index) {
-    if (state.selectedIndex != index) {
-      emit(state.copyWith(selectedIndex: index));
+  /// Maps Asus d-bus interfaces to their respective UI routes.
+  List<MyRoutes> _calculateAsusRoutes(rust.AsusStatusSignal? status) {
+    if (status == null || !status.isAsusdEnabled) return [];
+
+    final List<MyRoutes> supported = [];
+    final interfaces = status.interfaces;
+
+    if (interfaces.contains(rust.AsusdInterfacesNames.aura)) {
+      supported.add(AppRoutes.auraSync);
     }
+    if (interfaces.contains(rust.AsusdInterfacesNames.fanCurves)) {
+      supported.add(AppRoutes.fanCurves);
+    }
+    if (interfaces.contains(rust.AsusdInterfacesNames.platform)) {
+      supported.add(AppRoutes.power);
+    }
+    if (interfaces.contains(rust.AsusdInterfacesNames.asusArmoury)) {
+      supported.add(AppRoutes.armoury);
+    }
+    if (interfaces.contains(rust.AsusdInterfacesNames.animeMatrix)) {
+      supported.add(AppRoutes.animeMatrix);
+    }
+
+    return supported;
   }
 
+  /// Navigates to a specific route by its index in the current route list.
   void navigateTo(int index) {
     if (index >= 0 && index < state.currentRoutes.length) {
       router.go(state.currentRoutes[index].path);

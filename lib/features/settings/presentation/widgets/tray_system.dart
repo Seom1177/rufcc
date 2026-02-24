@@ -1,24 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:rufcc/features/settings/service/systray_service.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rufcc/features/settings/presentation/cubit/systray_cubit.dart';
+import 'package:rufcc/features/settings/presentation/cubit/systray_state.dart';
 import 'package:rufcc/l10n/app_localizations.dart';
-import 'package:rufcc/src/bindings/signals/signals.dart';
 
 class TraySystemSettings extends StatelessWidget {
   const TraySystemSettings({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final service = AsusSystrayService();
-
-    return StreamBuilder(
-      stream: SystrayStateSignal.rustSignalStream,
-      initialData: SystrayStateSignal.latestRustSignal,
-      builder: (context, snapshot) {
-        final state = snapshot.data?.message;
-        if (state == null) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
+    return BlocBuilder<SystrayCubit, SystrayState>(
+      builder: (context, state) {
         return Row(
           children: [
             SelectableText(
@@ -36,7 +28,7 @@ class TraySystemSettings extends StatelessWidget {
               value: state.isEnabled && state.isSupported,
               onChanged: (value) {
                 if (state.isSupported) {
-                  service.setSystrayEnabled(value);
+                  context.read<SystrayCubit>().setEnabled(value);
                 }
               },
             ),

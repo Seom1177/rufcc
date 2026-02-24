@@ -9,6 +9,7 @@ import 'package:rufcc/features/settings/presentation/cubit/settings_state.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui';
 import 'package:rufcc/core/routing/cubit/navigation_cubit.dart';
+import 'package:rufcc/features/settings/presentation/cubit/systray_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +30,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late final AppLifecycleListener _listener;
   late final SettingsCubit _settingsCubit;
+  late final SystrayCubit _systrayCubit;
 
   @override
   void initState() {
@@ -44,6 +46,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
     _settingsCubit = SettingsCubit();
     _navigationCubit = NavigationCubit();
+    _systrayCubit = SystrayCubit(settingsCubit: _settingsCubit);
   }
 
   late final NavigationCubit _navigationCubit;
@@ -70,6 +73,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       providers: [
         BlocProvider.value(value: _settingsCubit),
         BlocProvider.value(value: _navigationCubit),
+        BlocProvider.value(value: _systrayCubit),
       ],
       child: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, state) {

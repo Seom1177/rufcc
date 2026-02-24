@@ -1,15 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rufcc/features/settings/presentation/cubit/settings_cubit.dart';
-import 'package:rufcc/features/settings/presentation/cubit/settings_state.dart';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
 import 'package:rufcc/core/widgets/navigation_rail_rufcc.dart';
-import 'package:rufcc/features/settings/service/systray_service.dart';
+
 import 'package:rufcc/core/routing/cubit/navigation_cubit.dart';
 import 'package:rufcc/core/routing/cubit/navigation_state.dart';
-import 'package:rufcc/l10n/app_localizations.dart';
 
 class MainLayout extends StatefulWidget {
   const MainLayout({super.key, required this.child});
@@ -20,20 +18,9 @@ class MainLayout extends StatefulWidget {
 }
 
 class _MainLayoutState extends State<MainLayout> {
-  final _systrayService = AsusSystrayService();
-
   @override
   void initState() {
     super.initState();
-
-    // Initialize systray service with translations
-    // WidgetsBinding.instance.addPostFrameCallback ensures context is ready
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final l10n = AppLocalizations.of(context);
-      if (l10n != null) {
-        _systrayService.init(l10n);
-      }
-    });
   }
 
   @override
@@ -43,23 +30,7 @@ class _MainLayoutState extends State<MainLayout> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<SettingsCubit, SettingsState>(
-      listenWhen: (previous, current) => previous.language != current.language,
-      listener: (context, state) {
-        if (_systrayService.isTrayInitialized) {
-          // Delay to ensure Flutter's locale is fully updated before grabbing l10n
-          Future.delayed(const Duration(milliseconds: 500), () {
-            if (mounted) {
-              final l10n = AppLocalizations.of(context);
-              if (l10n != null) {
-                _systrayService.updateL10n(l10n);
-              }
-            }
-          });
-        }
-      },
-      child: _buildScaffold(context),
-    );
+    return _buildScaffold(context);
   }
 
   Widget _buildScaffold(BuildContext context) {

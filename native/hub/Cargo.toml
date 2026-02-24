@@ -33,6 +33,8 @@ rog_profiles = { git = "https://gitlab.com/asus-linux/asusctl.git", package = "r
 
 # System tray support
 zbus = { version = "5.13.2", default-features = false, features = ["tokio"] }
+ksni = "0.3.3"
+image = { version = "0.25.9", default-features = false, features = ["png"] }
 
 # Uncomment below to target the web.
 # tokio_with_wasm = { version = "0.8.5", features = ["rt", "macros", "time"] }

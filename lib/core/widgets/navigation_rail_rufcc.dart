@@ -25,18 +25,21 @@ class NavigationRailRufcc extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
   final VoidCallback onExit;
+
   static const double _minWidthForText = 120.0;
+  static const Duration _animationDuration = Duration(milliseconds: 800);
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final oemRoutes = this.oemRoutes;
-    final hasOemRoutes = oemRoutes != null;
+    final oemRoutesList = oemRoutes;
+    final hasOemRoutes = oemRoutesList != null && oemRoutesList.isNotEmpty;
+    final l10n = AppLocalizations.of(context)!;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10, top: 10, left: 10),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 600),
+        duration: _animationDuration,
         curve: Curves.easeOutCirc,
         width: expanded ? 200 : 75,
         child: LayoutBuilder(
@@ -45,85 +48,42 @@ class NavigationRailRufcc extends StatelessWidget {
 
             return ClipRRect(
               borderRadius: BorderRadius.circular(16),
-              child: Container(
+              child: ColoredBox(
                 color: colorScheme.surfaceContainerLow,
                 child: Column(
                   children: [
-                    // Banner section
-                    _buildBanner(shouldShowText, context),
-
-                    // Scrollable content
+                    _Banner(shouldShowText: shouldShowText),
                     Expanded(
                       child: SingleChildScrollView(
                         child: Column(
                           children: [
-                            // General section
-                            _buildSectionHeader(
-                              AppLocalizations.of(context)!.general,
-                              colorScheme,
-                              shouldShowText,
+                            _SectionHeader(
+                              title: l10n.general,
+                              shouldShowText: shouldShowText,
                             ),
-
-                            ...baseRoutes.asMap().entries.map((entry) {
-                              final routeIndex = routes.indexOf(entry.value);
-                              return _buildNavItem(
-                                route: entry.value,
-                                index: routeIndex,
-                                isSelected: routeIndex == selectedIndex,
-                                colorScheme: colorScheme,
-                                shouldShowText: shouldShowText,
-                                context: context,
-                              );
-                            }),
-
-                            // OEM section (if exists)
+                            for (final route in baseRoutes)
+                              _buildItem(route, shouldShowText),
                             if (hasOemRoutes) ...[
-                              _buildDivider(colorScheme),
-                              _buildSectionHeader(
-                                AppLocalizations.of(context)!.asus_features,
-                                colorScheme,
-                                shouldShowText,
-                              ),
-
-                              ...oemRoutes.asMap().entries.map((entry) {
-                                final routeIndex = routes.indexOf(entry.value);
-                                return _buildNavItem(
-                                  route: entry.value,
-                                  index: routeIndex,
-                                  isSelected: routeIndex == selectedIndex,
-                                  colorScheme: colorScheme,
-                                  shouldShowText: shouldShowText,
-                                  context: context,
-                                );
-                              }),
-                            ],
-
-                            // App section
-                            _buildDivider(colorScheme),
-                            _buildSectionHeader(
-                              AppLocalizations.of(context)!.app_related,
-                              colorScheme,
-                              shouldShowText,
-                            ),
-
-                            ...finalRoutes.asMap().entries.map((entry) {
-                              final routeIndex = routes.indexOf(entry.value);
-                              return _buildNavItem(
-                                route: entry.value,
-                                index: routeIndex,
-                                isSelected: routeIndex == selectedIndex,
-                                colorScheme: colorScheme,
+                              const _NavDivider(),
+                              _SectionHeader(
+                                title: l10n.asus_features,
                                 shouldShowText: shouldShowText,
-                                context: context,
-                              );
-                            }),
+                              ),
+                              for (final route in oemRoutesList)
+                                _buildItem(route, shouldShowText),
+                            ],
+                            const _NavDivider(),
+                            _SectionHeader(
+                              title: l10n.app_related,
+                              shouldShowText: shouldShowText,
+                            ),
+                            for (final route in finalRoutes)
+                              _buildItem(route, shouldShowText),
                           ],
                         ),
                       ),
                     ),
-
-                    // Exit button at bottom
-                    _buildExitButton(shouldShowText),
+                    _ExitButton(shouldShowText: shouldShowText, onExit: onExit),
                   ],
                 ),
               ),
@@ -134,12 +94,30 @@ class NavigationRailRufcc extends StatelessWidget {
     );
   }
 
-  Widget _buildBanner(bool shouldShowText, BuildContext context) {
-    final banner = getVendorImageRoute(
-      rust.SystemInfoSignal.latestRustSignal?.message.vendor,
+  Widget _buildItem(MyRoutes route, bool shouldShowText) {
+    final index = routes.indexOf(route);
+    return _NavItem(
+      key: ValueKey(route.path),
+      route: route,
+      isSelected: index == selectedIndex,
+      shouldShowText: shouldShowText,
+      onTap: () => onDestinationSelected(index),
     );
-    final double dpr = MediaQuery.of(context).devicePixelRatio;
+  }
+}
+
+class _Banner extends StatelessWidget {
+  const _Banner({required this.shouldShowText});
+
+  final bool shouldShowText;
+
+  @override
+  Widget build(BuildContext context) {
+    final vendor = rust.SystemInfoSignal.latestRustSignal?.message.vendor;
+    final banner = getVendorImageRoute(vendor);
+    final double dpr = MediaQuery.devicePixelRatioOf(context);
     final double logicalHeight = shouldShowText ? 120 : 75;
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 600),
       curve: Curves.easeOutCirc,
@@ -152,18 +130,23 @@ class NavigationRailRufcc extends StatelessWidget {
           banner,
           fit: BoxFit.contain,
           cacheHeight: (logicalHeight * dpr).round(),
-          filterQuality: FilterQuality.high,
+          filterQuality: FilterQuality.medium,
         ),
       ),
     );
   }
+}
 
-  Widget _buildSectionHeader(
-    String title,
-    ColorScheme colorScheme,
-    bool shouldShowText,
-  ) {
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, required this.shouldShowText});
+
+  final String title;
+  final bool shouldShowText;
+
+  @override
+  Widget build(BuildContext context) {
     if (!shouldShowText) return const SizedBox.shrink();
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -182,27 +165,47 @@ class NavigationRailRufcc extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildDivider(ColorScheme colorScheme) {
+class _NavDivider extends StatelessWidget {
+  const _NavDivider();
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Divider(color: colorScheme.outlineVariant, thickness: 1),
+      child: Divider(
+        color: Theme.of(context).colorScheme.outlineVariant,
+        thickness: 1,
+      ),
     );
   }
+}
 
-  Widget _buildNavItem({
-    required MyRoutes route,
-    required int index,
-    required bool isSelected,
-    required ColorScheme colorScheme,
-    required bool shouldShowText,
-    required BuildContext context,
-  }) {
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    super.key,
+    required this.route,
+    required this.isSelected,
+    required this.shouldShowText,
+    required this.onTap,
+  });
+
+  final MyRoutes route;
+  final bool isSelected;
+  final bool shouldShowText;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: InkWell(
-        onTap: () => onDestinationSelected(index),
-        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           decoration: BoxDecoration(
@@ -212,50 +215,45 @@ class NavigationRailRufcc extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
           ),
           child: shouldShowText
-              ? _buildExpandedItem(route, isSelected, colorScheme, context)
-              : _buildCollapsedItem(route, isSelected, colorScheme),
+              ? _ExpandedItemContent(route: route, isSelected: isSelected)
+              : _CollapsedItemContent(route: route, isSelected: isSelected),
         ),
       ),
     );
   }
+}
 
-  Widget _buildExpandedItem(
-    MyRoutes route,
-    bool isSelected,
-    ColorScheme colorScheme,
-    BuildContext context,
-  ) {
+class _ExpandedItemContent extends StatelessWidget {
+  const _ExpandedItemContent({required this.route, required this.isSelected});
+
+  final MyRoutes route;
+  final bool isSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final color = isSelected
+        ? colorScheme.onSecondaryContainer
+        : colorScheme.onSurfaceVariant;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       child: Row(
         children: [
-          IconTheme(
-            data: IconThemeData(
-              color: isSelected
-                  ? colorScheme.onSecondaryContainer
-                  : colorScheme.onSurfaceVariant,
-              size: 24,
-            ),
+          IconTheme.merge(
+            data: IconThemeData(color: color, size: 24),
             child: route.icon,
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: ClipRect(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  getIntlNameRoute(route, AppLocalizations.of(context)!),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: isSelected
-                        ? colorScheme.onSecondaryContainer
-                        : colorScheme.onSurfaceVariant,
-                    fontWeight: isSelected
-                        ? FontWeight.bold
-                        : FontWeight.normal,
-                  ),
-                ),
+            child: Text(
+              getIntlNameRoute(route, l10n),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
             ),
           ),
@@ -263,27 +261,39 @@ class NavigationRailRufcc extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildCollapsedItem(
-    MyRoutes route,
-    bool isSelected,
-    ColorScheme colorScheme,
-  ) {
+class _CollapsedItemContent extends StatelessWidget {
+  const _CollapsedItemContent({required this.route, required this.isSelected});
+
+  final MyRoutes route;
+  final bool isSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final color = isSelected
+        ? colorScheme.onSecondaryContainer
+        : colorScheme.onSurfaceVariant;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-      child: IconTheme(
-        data: IconThemeData(
-          color: isSelected
-              ? colorScheme.onSecondaryContainer
-              : colorScheme.onSurfaceVariant,
-          size: 24,
-        ),
+      child: IconTheme.merge(
+        data: IconThemeData(color: color, size: 24),
         child: route.icon,
       ),
     );
   }
+}
 
-  Widget _buildExitButton(bool shouldShowText) {
+class _ExitButton extends StatelessWidget {
+  const _ExitButton({required this.shouldShowText, required this.onExit});
+
+  final bool shouldShowText;
+  final VoidCallback onExit;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(8),
       child: SizedBox(
@@ -297,17 +307,27 @@ class NavigationRailRufcc extends StatelessWidget {
             ),
           ),
           child: shouldShowText
-              ? const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.logout),
-                    SizedBox(width: 8),
-                    Text('Exit'),
-                  ],
-                )
+              ? const _ExitButtonExpanded()
               : const Icon(Icons.logout),
         ),
       ),
+    );
+  }
+}
+
+class _ExitButtonExpanded extends StatelessWidget {
+  const _ExitButtonExpanded();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(Icons.logout),
+        const SizedBox(width: 8),
+        Text(l10n.tray_exit),
+      ],
     );
   }
 }

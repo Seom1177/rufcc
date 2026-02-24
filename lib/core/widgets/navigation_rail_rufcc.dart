@@ -244,7 +244,7 @@ class NavigationRailRufcc extends StatelessWidget {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  getIntlNameRoute(route, context),
+                  getIntlNameRoute(route, AppLocalizations.of(context)!),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

@@ -11,6 +11,7 @@ class NavigationState extends Equatable {
       oemRoutes: null,
       finalRoutes: AppRoutes.appRelated,
       selectedIndex: 0,
+      title: '',
     );
   }
 
@@ -20,6 +21,7 @@ class NavigationState extends Equatable {
     this.oemRoutes,
     required this.finalRoutes,
     required this.selectedIndex,
+    required this.title,
   });
 
   /// The list of all currently visible/accessible routes in the UI.
@@ -37,6 +39,9 @@ class NavigationState extends Equatable {
   /// The index of the currently active route within the [currentRoutes] list.
   final int selectedIndex;
 
+  /// The localized title of the current route.
+  final String title;
+
   /// Creates a copy of this state with the given fields replaced by the new values.
   NavigationState copyWith({
     List<MyRoutes>? currentRoutes,
@@ -44,6 +49,7 @@ class NavigationState extends Equatable {
     List<MyRoutes>? oemRoutes,
     List<MyRoutes>? finalRoutes,
     int? selectedIndex,
+    String? title,
   }) {
     return NavigationState(
       currentRoutes: currentRoutes ?? this.currentRoutes,
@@ -51,6 +57,7 @@ class NavigationState extends Equatable {
       oemRoutes: oemRoutes ?? this.oemRoutes,
       finalRoutes: finalRoutes ?? this.finalRoutes,
       selectedIndex: selectedIndex ?? this.selectedIndex,
+      title: title ?? this.title,
     );
   }
 
@@ -61,5 +68,6 @@ class NavigationState extends Equatable {
     oemRoutes,
     finalRoutes,
     selectedIndex,
+    title,
   ];
 }

@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rufcc/core/layout/main_layout.dart';
 import 'package:rufcc/core/routing/cubit/navigation_state.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
+import 'package:rufcc/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:rufcc/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
+import 'dart:ui' as ui;
 
 /// [NavigationCubit] manages the application's routing state.
 ///
@@ -13,7 +17,8 @@ import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 /// It also encapsulates the [GoRouter] instance and keeps the selected index
 /// synchronized with the current URL.
 class NavigationCubit extends Cubit<NavigationState> {
-  NavigationCubit() : super(NavigationState.initial()) {
+  NavigationCubit({required this.settingsCubit})
+    : super(NavigationState.initial()) {
     router = _createRouter();
     _init();
   }
@@ -21,8 +26,14 @@ class NavigationCubit extends Cubit<NavigationState> {
   /// The application's router instance.
   late final GoRouter router;
 
+  /// Reference to [SettingsCubit] used to track language changes.
+  final SettingsCubit settingsCubit;
+
   StreamSubscription? _asusStatusSubscription;
   StreamSubscription? _systemInfoSubscription;
+  StreamSubscription? _settingsSubscription;
+
+  AppLocalizations? _l10n;
 
   /// Creates the [GoRouter] configuration.
   ///
@@ -55,6 +66,12 @@ class NavigationCubit extends Cubit<NavigationState> {
     // Perform initial route calculation
     _updateRoutes();
 
+    // Load initial translations and listen to language changes
+    _updateTranslations(settingsCubit.state.language);
+    _settingsSubscription = settingsCubit.stream.listen((settings) {
+      _updateTranslations(settings.language);
+    });
+
     // Listen to real-time hardware status changes (e.g., asusd enabled/disabled)
     _asusStatusSubscription = rust.AsusStatusSignal.rustSignalStream.listen((
       signal,
@@ -81,6 +98,7 @@ class NavigationCubit extends Cubit<NavigationState> {
     );
     if (index != -1 && index != state.selectedIndex) {
       emit(state.copyWith(selectedIndex: index));
+      _updateTitle();
     }
   }
 
@@ -162,10 +180,32 @@ class NavigationCubit extends Cubit<NavigationState> {
     }
   }
 
+  /// Resolves the current locale and loads the matching [AppLocalizations].
+  void _updateTranslations(String? languageCode) {
+    final locale = languageCode != null
+        ? Locale(languageCode)
+        : ui.PlatformDispatcher.instance.locale;
+
+    _l10n = lookupAppLocalizations(locale);
+    _updateTitle();
+  }
+
+  /// Updates the localized title in the state based on the current selection.
+  void _updateTitle() {
+    final l10n = _l10n;
+    if (l10n == null) return;
+
+    final currentRoute = state.currentRoutes[state.selectedIndex];
+    final title = getIntlNameRoute(currentRoute, l10n);
+
+    emit(state.copyWith(title: title));
+  }
+
   @override
   Future<void> close() {
     _asusStatusSubscription?.cancel();
     _systemInfoSubscription?.cancel();
+    _settingsSubscription?.cancel();
     router.routerDelegate.removeListener(_onRouterChanged);
     return super.close();
   }

@@ -45,7 +45,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     );
 
     _settingsCubit = SettingsCubit();
-    _navigationCubit = NavigationCubit();
+    _navigationCubit = NavigationCubit(settingsCubit: _settingsCubit);
     _systrayCubit = SystrayCubit(settingsCubit: _settingsCubit);
   }
 

@@ -7,7 +7,9 @@
 
 # The following line activates a set of recommended lints for Flutter apps,
 # packages, and plugins designed to encourage good coding practices.
-include: package:flutter_lints/flutter.yaml
+include:
+  - package:flutter_lints/flutter.yaml
+  - package:bloc_lint/recommended.yaml
 
 linter:
   # The lint rules applied to this project can be customized in the
@@ -51,6 +53,16 @@ linter:
 
     # Flutter Safety & Best Practices
     use_build_context_synchronously: true
+
+bloc:
+  rules:
+    - avoid_flutter_imports
+    - avoid_public_bloc_methods
+    - avoid_public_fields
+    - prefer_file_naming_conventions
+    - prefer_void_public_cubit_methods
+    - prefer_build_context_extensions
+    - prefer_cubit
 
 analyzer:
   exclude:

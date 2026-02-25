@@ -1,11 +1,9 @@
 import 'dart:async';
-import 'dart:ui' as ui;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rufcc/core/layout/main_layout.dart';
 import 'package:rufcc/core/routing/cubit/navigation_state.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
-import 'package:rufcc/core/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 
 /// [NavigationCubit] manages the application's routing state.
@@ -16,8 +14,6 @@ class NavigationCubit extends Cubit<NavigationState> {
 
   StreamSubscription? _asusStatusSubscription;
   StreamSubscription? _systemInfoSubscription;
-
-  AppLocalizations? _l10n;
 
   static GoRouter _createRouter() {
     return GoRouter(
@@ -65,7 +61,6 @@ class NavigationCubit extends Cubit<NavigationState> {
     );
     if (index != -1 && index != state.selectedIndex) {
       emit(state.copyWith(selectedIndex: index));
-      _updateTitle();
     }
   }
 
@@ -133,25 +128,6 @@ class NavigationCubit extends Cubit<NavigationState> {
     if (index >= 0 && index < state.currentRoutes.length) {
       state.router.go(state.currentRoutes[index].path);
     }
-  }
-
-  void updateLanguage(String? languageCode) {
-    final locale = languageCode != null
-        ? ui.Locale(languageCode)
-        : ui.PlatformDispatcher.instance.locale;
-
-    _l10n = lookupAppLocalizations(locale);
-    _updateTitle();
-  }
-
-  void _updateTitle() {
-    final l10n = _l10n;
-    if (l10n == null) return;
-
-    final currentRoute = state.currentRoutes[state.selectedIndex];
-    final title = getIntlNameRoute(currentRoute, l10n);
-
-    emit(state.copyWith(title: title));
   }
 
   @override

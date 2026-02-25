@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rufcc/core/settings/cubit/settings_cubit.dart';
+import 'package:rufcc/core/l10n/cubit/language_cubit.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/core/l10n/app_localizations.dart';
 import 'package:rufcc/core/l10n/l10n.dart';
@@ -13,7 +13,7 @@ class LanguageSetting extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final state = context.watch<SettingsCubit>().state;
+    final state = context.watch<LanguageCubit>().state;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
@@ -25,13 +25,23 @@ class LanguageSetting extends StatelessWidget {
         const Spacer(),
         // Using a Key forced rebuild when language changes to 'System' toggle
         StyledDropdownMenu<String>(
-          key: ValueKey('lang_dropdown_${state.language ?? "system"}'),
-          initialSelection: state.language ?? 'System',
+          key: ValueKey('language_dropdown_${state.language}'),
+          initialSelection: state.isSystem ? 'System' : state.language,
           onSelected: (language) {
             if (language == 'System') {
-              context.read<SettingsCubit>().updateLanguage(null);
+              context.read<LanguageCubit>().setLanguage(
+                language: WidgetsBinding
+                    .instance
+                    .platformDispatcher
+                    .locale
+                    .languageCode,
+                isSystem: true,
+              );
             } else if (language != null) {
-              context.read<SettingsCubit>().updateLanguage(language);
+              context.read<LanguageCubit>().setLanguage(
+                language: language,
+                isSystem: false,
+              );
             }
           },
           dropdownMenuEntries: [

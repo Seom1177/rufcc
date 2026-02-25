@@ -107,7 +107,10 @@ class AppRoutes {
 ///
 /// Mapping is done by [route.path] to allow dynamic localization
 /// updates based on the current context.
-String getIntlNameRoute(MyRoutes route, AppLocalizations localizations) {
+String getIntlNameRoute({
+  required MyRoutes route,
+  required AppLocalizations localizations,
+}) {
   final Map<String, String> pathToString = {
     '/': localizations.screen_home,
     '/gpu-settings': localizations.screen_gpu_settings,

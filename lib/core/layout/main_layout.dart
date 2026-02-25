@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:rufcc/core/l10n/app_localizations.dart';
+import 'package:rufcc/core/routing/routes_helper.dart';
 import 'package:rufcc/core/widgets/navigation_rail_rufcc.dart';
 import 'package:rufcc/core/routing/cubit/navigation_cubit.dart';
 
@@ -14,13 +16,17 @@ class MainLayout extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final sizeApp = MediaQuery.of(context).size;
     final navState = context.watch<NavigationCubit>().state;
+    final title = getIntlNameRoute(
+      route: navState.currentRoutes[navState.selectedIndex],
+      localizations: AppLocalizations.of(context)!,
+    );
 
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
         titleTextStyle: textTheme.headlineMedium,
         backgroundColor: colorScheme.surfaceContainer,
-        title: Text(navState.title),
+        title: Text(title),
       ),
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.center,

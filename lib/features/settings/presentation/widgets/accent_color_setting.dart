@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
-import 'package:rufcc/core/settings/cubit/settings_cubit.dart';
+import 'package:rufcc/core/theme/cubit/theme_cubit.dart';
 import 'package:rufcc/core/utils/color_utils.dart';
 import 'package:rufcc/core/l10n/app_localizations.dart';
 
@@ -13,8 +13,7 @@ class AccentColorSetting extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final state = context.watch<SettingsCubit>().state;
-    final currentSeedColor = Color(state.accentColor);
+    final state = context.watch<ThemeCubit>().state;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
@@ -26,17 +25,20 @@ class AccentColorSetting extends StatelessWidget {
         const Spacer(),
         StyledDropdownMenu<Color>(
           initialSelection: Colors.primaries.firstWhere(
-            (c) => c.toARGB32() == currentSeedColor.toARGB32(),
+            (c) => c.toARGB32() == state.seedColor,
             orElse: () => Colors.blue,
           ),
           onSelected: (color) {
             if (color != null) {
-              context.read<SettingsCubit>().updateAccentColor(color.toARGB32());
+              context.read<ThemeCubit>().updateAccentColor(color.toARGB32());
             }
           },
           leadingIcon: Padding(
             padding: const EdgeInsets.all(8.0),
-            child: CircleAvatar(radius: 12, backgroundColor: currentSeedColor),
+            child: CircleAvatar(
+              radius: 12,
+              backgroundColor: Color(state.seedColor),
+            ),
           ),
           dropdownMenuEntries: Colors.primaries
               .map(

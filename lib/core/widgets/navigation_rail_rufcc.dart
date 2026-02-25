@@ -264,7 +264,7 @@ class _ExpandedItemContent extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              getIntlNameRoute(route, l10n),
+              getIntlNameRoute(route: route, localizations: l10n),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

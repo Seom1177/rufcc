@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'package:rinf/rinf.dart';
 import 'package:rufcc/core/l10n/app_localizations.dart';
+import 'package:rufcc/core/l10n/cubit/language_cubit.dart';
 import 'package:rufcc/core/l10n/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
-import 'package:rufcc/core/settings/cubit/settings_cubit.dart';
+import 'package:rufcc/core/theme/cubit/theme_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flutter/material.dart';
@@ -13,9 +14,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:rufcc/core/routing/cubit/navigation_cubit.dart';
 import 'package:rufcc/features/systray/cubit/systray_cubit.dart';
 
-import 'package:rufcc/core/settings/cubit/settings_state.dart';
 import 'package:rufcc/core/services/window_header_service.dart';
-import 'package:rufcc/core/settings/mappers/app_theme_mapper.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,10 +35,10 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late final AppLifecycleListener _listener;
   late final WindowHeaderService _windowHeaderService;
-  late final SettingsCubit _settingsCubit;
+  late final ThemeCubit _themeCubit;
+  late final LanguageCubit _languageCubit;
   late final SystrayCubit _systrayCubit;
   late final NavigationCubit _navigationCubit;
-  late final StreamSubscription _settingsSubscription;
 
   @override
   void initState() {
@@ -54,35 +53,24 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     );
 
     _windowHeaderService = WindowHeaderService();
-    _settingsCubit = SettingsCubit();
+    _themeCubit = ThemeCubit();
     _navigationCubit = NavigationCubit();
     _systrayCubit = SystrayCubit(windowHeaderService: _windowHeaderService);
-
-    _settingsSubscription = _settingsCubit.stream.listen((state) {
-      _updateCubitsLanguage(state.language);
-      _updateNativeHeader(state.themeMode);
-    });
+    _languageCubit = LanguageCubit();
+    _languageCubit.loadSettings(
+      systemLanguage:
+          WidgetsBinding.instance.platformDispatcher.locale.languageCode,
+    );
   }
 
-  void _updateCubitsLanguage(String? language) {
-    if (language == null) {
-      final systemLocale = WidgetsBinding.instance.platformDispatcher.locale;
-      _navigationCubit.updateLanguage(systemLocale.languageCode);
-      _systrayCubit.updateLanguage(systemLocale.languageCode);
-    } else {
-      _navigationCubit.updateLanguage(language);
-      _systrayCubit.updateLanguage(language);
-    }
-  }
-
-  void _updateNativeHeader(AppThemeMode mode) {
+  void _updateNativeHeader(ThemeMode mode) {
     bool isDark;
-    if (mode == AppThemeMode.system) {
+    if (mode == ThemeMode.system) {
       isDark =
           SchedulerBinding.instance.platformDispatcher.platformBrightness ==
           Brightness.dark;
     } else {
-      isDark = mode == AppThemeMode.dark;
+      isDark = mode == ThemeMode.dark;
     }
     _windowHeaderService.setNativeHeaderDark(isDark);
   }
@@ -91,7 +79,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _listener.dispose();
-    _settingsSubscription.cancel();
     super.dispose();
   }
 
@@ -99,8 +86,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void didChangePlatformBrightness() {
     super.didChangePlatformBrightness();
     // Update native header if it's following system theme
-    if (_settingsCubit.state.themeMode == AppThemeMode.system) {
-      _updateNativeHeader(AppThemeMode.system);
+    if (_themeCubit.state.themeMode == ThemeMode.system) {
+      _updateNativeHeader(ThemeMode.system);
     }
   }
 
@@ -108,33 +95,46 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider.value(value: _settingsCubit),
+        BlocProvider.value(value: _themeCubit),
         BlocProvider.value(value: _navigationCubit),
         BlocProvider.value(value: _systrayCubit),
+        BlocProvider.value(value: _languageCubit),
       ],
-      child: Builder(
-        builder: (context) {
-          final state = context.watch<SettingsCubit>().state;
-          final String language = state.language == null
-              ? WidgetsBinding.instance.platformDispatcher.locale.languageCode
-              : state.language!;
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<ThemeCubit, ThemeState>(
+            listener: (context, state) {
+              _updateNativeHeader(state.themeMode);
+            },
+          ),
+          BlocListener<LanguageCubit, LanguageState>(
+            listener: (context, state) {
+              _systrayCubit.updateLanguage(state.language);
+            },
+          ),
+        ],
+        child: Builder(
+          builder: (context) {
+            final stateTheme = context.watch<ThemeCubit>().state;
+            final stateLanguage = context.watch<LanguageCubit>().state;
 
-          return MaterialApp.router(
-            routerConfig: _navigationCubit.state.router,
-            title: 'Ruf Control Center',
-            themeMode: AppThemeMapper.toThemeMode(state.themeMode),
-            theme: AppThemeMapper.toLight(state.accentColor),
-            darkTheme: AppThemeMapper.toDark(state.accentColor),
-            supportedLocales: L10n.all,
-            locale: Locale(language),
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-          );
-        },
+            return MaterialApp.router(
+              routerConfig: _navigationCubit.state.router,
+              title: 'Ruf Control Center',
+              themeMode: stateTheme.themeMode,
+              theme: stateTheme.lightTheme,
+              darkTheme: stateTheme.darkTheme,
+              locale: Locale(stateLanguage.language),
+              supportedLocales: L10n.all,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+            );
+          },
+        ),
       ),
     );
   }

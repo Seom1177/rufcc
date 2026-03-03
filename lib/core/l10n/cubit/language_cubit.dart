@@ -1,28 +1,32 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 part 'language_state.dart';
 
-class LanguageCubit extends Cubit<LanguageState> {
+class LanguageCubit extends HydratedCubit<LanguageState> {
   LanguageCubit() : super(const LanguageState());
 
-  Future<void> loadSettings({required String systemLanguage}) async {
-    final prefs = SharedPreferencesAsync();
-    final languageSelected =
-        await prefs.getString('language') ?? systemLanguage;
-    final isSystem = await prefs.getBool('isSystem') ?? true;
-
-    emit(state.copyWith(language: languageSelected, isSystem: isSystem));
+  void loadSettings({required String systemLanguage}) {
+    // If the user hasn't explicitly set a language, use the system language
+    if (state.isSystem) {
+      emit(state.copyWith(language: systemLanguage, isSystem: true));
+    }
   }
 
-  Future<void> setLanguage({
-    required String language,
-    required bool isSystem,
-  }) async {
-    final prefs = SharedPreferencesAsync();
-    await prefs.setString('language', language);
-    await prefs.setBool('isSystem', isSystem);
+  void setLanguage({required String language, required bool isSystem}) {
     emit(state.copyWith(language: language, isSystem: isSystem));
+  }
+
+  @override
+  LanguageState? fromJson(Map<String, dynamic> json) {
+    return LanguageState(
+      language: json['l10n_language'] as String? ?? 'en',
+      isSystem: json['l10n_isSystem'] as bool? ?? true,
+    );
+  }
+
+  @override
+  Map<String, dynamic>? toJson(LanguageState state) {
+    return {'l10n_language': state.language, 'l10n_isSystem': state.isSystem};
   }
 }

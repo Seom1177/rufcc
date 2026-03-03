@@ -1,45 +1,19 @@
 // ignore: avoid_flutter_imports
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:equatable/equatable.dart';
 
 part 'theme_state.dart';
 
-class ThemeCubit extends Cubit<ThemeState> {
-  ThemeCubit() : super(ThemeState.initial()) {
-    _loadSettings();
-  }
+class ThemeCubit extends HydratedCubit<ThemeState> {
+  ThemeCubit() : super(ThemeState.initial());
 
-  Future<void> _loadSettings() async {
-    final prefs = SharedPreferencesAsync();
-    final themeIndex =
-        await prefs.getInt('theme_mode') ?? state.themeMode.index;
-    final accentColor = await prefs.getInt('accent_color') ?? state.seedColor;
-
-    final (lightTheme, darkTheme) = _buildThemes(accentColor);
-
-    emit(
-      state.copyWith(
-        themeMode: ThemeMode.values[themeIndex],
-        lightTheme: lightTheme,
-        darkTheme: darkTheme,
-        seedColor: accentColor,
-      ),
-    );
-  }
-
-  Future<void> updateThemeMode(ThemeMode mode) async {
-    final prefs = SharedPreferencesAsync();
-    await prefs.setInt('theme_mode', mode.index);
+  void updateThemeMode(ThemeMode mode) {
     emit(state.copyWith(themeMode: mode));
   }
 
-  Future<void> updateAccentColor(int accentColor) async {
-    final prefs = SharedPreferencesAsync();
-    await prefs.setInt('accent_color', accentColor);
-
-    final (lightTheme, darkTheme) = _buildThemes(accentColor);
+  void updateAccentColor(int accentColor) {
+    final (lightTheme, darkTheme) = ThemeState.createThemes(accentColor);
     emit(
       state.copyWith(
         lightTheme: lightTheme,
@@ -49,20 +23,28 @@ class ThemeCubit extends Cubit<ThemeState> {
     );
   }
 
-  (ThemeData, ThemeData) _buildThemes(int accentColor) {
-    final light = state.lightTheme.copyWith(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: Color(accentColor),
-        surface: state.lightTheme.colorScheme.surface,
-      ),
+  @override
+  ThemeState? fromJson(Map<String, dynamic> json) {
+    final int? themeModeIndex = json['theme_mode'];
+    final int? seedColor = json['theme_seedColor'];
+
+    if (themeModeIndex == null || seedColor == null) return null;
+
+    final (light, dark) = ThemeState.createThemes(seedColor);
+
+    return ThemeState(
+      themeMode: ThemeMode.values[themeModeIndex],
+      lightTheme: light,
+      darkTheme: dark,
+      seedColor: seedColor,
     );
-    final dark = state.darkTheme.copyWith(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: Color(accentColor),
-        brightness: Brightness.dark,
-        surface: state.darkTheme.colorScheme.surface,
-      ),
-    );
-    return (light, dark);
+  }
+
+  @override
+  Map<String, dynamic>? toJson(ThemeState state) {
+    return {
+      'theme_mode': state.themeMode.index,
+      'theme_seedColor': state.seedColor,
+    };
   }
 }

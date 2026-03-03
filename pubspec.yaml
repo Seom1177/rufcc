@@ -37,10 +37,11 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.2
-  shared_preferences: ^2.5.4
   fl_chart: ^1.1.1
   flutter_bloc: ^9.1.1
   equatable: ^2.0.8
+  hydrated_bloc: ^10.1.1
+  path_provider: ^2.1.5
 
 
 dev_dependencies:

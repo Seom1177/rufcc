@@ -7,25 +7,36 @@ class ThemeState extends Equatable {
     required this.darkTheme,
     required this.seedColor,
   });
-  factory ThemeState.initial() => ThemeState(
-    themeMode: ThemeMode.system,
-    lightTheme: ThemeData(
+
+  static (ThemeData, ThemeData) createThemes(int seedColor) {
+    final light = ThemeData(
       colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF607D8B),
+        seedColor: Color(seedColor),
         surface: Colors.white,
       ),
       scaffoldBackgroundColor: Colors.white,
-    ),
-    darkTheme: ThemeData(
+    );
+    final dark = ThemeData(
       colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF607D8B),
+        seedColor: Color(seedColor),
         brightness: Brightness.dark,
         surface: Colors.black,
       ),
       scaffoldBackgroundColor: Colors.black,
-    ),
-    seedColor: 0xFF607D8B,
-  );
+    );
+    return (light, dark);
+  }
+
+  factory ThemeState.initial() {
+    const seedColor = 0xFF607D8B;
+    final (light, dark) = createThemes(seedColor);
+    return ThemeState(
+      themeMode: ThemeMode.system,
+      lightTheme: light,
+      darkTheme: dark,
+      seedColor: seedColor,
+    );
+  }
 
   final ThemeMode themeMode;
   final ThemeData lightTheme;
@@ -47,5 +58,5 @@ class ThemeState extends Equatable {
   }
 
   @override
-  List<Object> get props => [themeMode, lightTheme, darkTheme];
+  List<Object> get props => [themeMode, lightTheme, darkTheme, seedColor];
 }

@@ -1,14 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:rufcc/features/systray/cubit/systray_state.dart';
 import 'package:rufcc/core/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
 import 'package:rufcc/core/services/window_header_service.dart';
 
-class SystrayCubit extends Cubit<SystrayState> {
+class SystrayCubit extends HydratedCubit<SystrayState> {
   SystrayCubit({required WindowHeaderService windowHeaderService})
     : _windowHeaderService = windowHeaderService,
       super(const SystrayState()) {
@@ -24,11 +23,9 @@ class SystrayCubit extends Cubit<SystrayState> {
   void _init() {
     _rustSub = SystrayStateSignal.rustSignalStream.listen((signal) {
       final msg = signal.message;
-      emit(
-        state.copyWith(isSupported: msg.isSupported, isEnabled: msg.isEnabled),
-      );
+      emit(state.copyWith(isSupported: msg.isSupported));
 
-      final active = msg.isSupported && msg.isEnabled;
+      final active = msg.isSupported && state.isEnabled;
       _windowHeaderService.setSystrayActive(active);
     });
 
@@ -44,17 +41,16 @@ class SystrayCubit extends Cubit<SystrayState> {
     final latest = SystrayStateSignal.latestRustSignal;
     if (latest != null) {
       final msg = latest.message;
-      emit(
-        state.copyWith(isSupported: msg.isSupported, isEnabled: msg.isEnabled),
-      );
+      emit(state.copyWith(isSupported: msg.isSupported));
 
-      final active = msg.isSupported && msg.isEnabled;
+      final active = msg.isSupported && state.isEnabled;
       _windowHeaderService.setSystrayActive(active);
     }
 
-    _getSystrayEnabled().then((enabled) {
-      setEnabled(enabled);
-    });
+    // Sync state with Rust if enabled after hydration
+    if (state.isEnabled) {
+      _sendStateToRust(true);
+    }
   }
 
   void updateLanguage(String? languageCode) {
@@ -77,19 +73,19 @@ class SystrayCubit extends Cubit<SystrayState> {
     ).sendSignalToRust();
   }
 
-  Future<void> setEnabled(bool enabled) async {
-    final prefs = SharedPreferencesAsync();
+  void setEnabled(bool enabled) {
     emit(state.copyWith(isEnabled: enabled));
-    await prefs.setBool('systray_enabled', enabled);
     _sendStateToRust(enabled);
   }
 
-  Future<bool> _getSystrayEnabled() async {
-    final prefs = SharedPreferencesAsync();
-    final sys = await prefs.getBool('systray_enabled');
-    return sys ??
-        SystrayStateSignal.latestRustSignal?.message.isEnabled ??
-        false;
+  @override
+  SystrayState? fromJson(Map<String, dynamic> json) {
+    return SystrayState(isEnabled: json['systray_isEnabled'] as bool? ?? false);
+  }
+
+  @override
+  Map<String, dynamic>? toJson(SystrayState state) {
+    return {'systray_isEnabled': state.isEnabled};
   }
 
   @override

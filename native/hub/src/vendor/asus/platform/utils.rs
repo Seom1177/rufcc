@@ -13,7 +13,6 @@ pub async fn get_platform_proxy() -> Result<PlatformProxy<'static>, RufError> {
         .map_err(RufError::ProxyCreation)
 }
 
-// TODO: get supported properties fn supported_properties(&self) -> zbus::Result<Vec<Properties>>;
 pub async fn get_supported_properties() -> Result<Vec<Properties>, RufError> {
     let proxy = get_platform_proxy().await?;
     proxy

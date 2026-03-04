@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rufcc/features/home/presentation/widgets/hardware_info_row.dart';
+import 'package:rufcc/features/home/view/widgets/hardware_info_row.dart';
 
 void main() {
   group('HardwareInfoRow Widget Tests', () {

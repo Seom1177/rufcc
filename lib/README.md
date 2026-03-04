@@ -46,16 +46,16 @@ Platform-independent functional modules. These work on any supported hardware.
 ```tree
 features/
 ├── about/
-│   └── presentation/
+│   └── view/
 ├── gpu/
-│   └── presentation/
+│   └── view/
 ├── home/
-│   └── presentation/
+│   └── view/
 │       └── widgets/
 ├── power/             # Generic power management (e.g. display refresh rate)
-│   └── presentation/
+│   └── view/
 ├── settings/
-│   └── presentation/
+│   └── view/
 │       └── widgets/   # accent_color_setting, theme_setting, language_setting, tray_setting
 └── tray/
     └── cubit/         # Systray state management (Linux-only, but platform-generic)
@@ -72,13 +72,13 @@ vendor/
 └── asus/
     └── features/
         ├── anime_matrix/
-        │   └── presentation/
+        │   └── view/
         ├── armoury/
-        │   └── presentation/
+        │   └── view/
         ├── aura/
-        │   └── presentation/
+        │   └── view/
         ├── fan_curves/
-        │   └── presentation/
+        │   └── view/
         └── platform/            # Mirrors Rust vendor/asus/platform/
             ├── charge_limit/
             ├── epp_policy/
@@ -156,7 +156,7 @@ Each feature follows a consistent internal layout:
 │   └── <feature>_state.dart
 ├── mappers/
 │   └── <feature>_mapper.dart    # only if Rinf signals are involved
-├── presentation/
+├── view/
 │   ├── widgets/
 │   │   └── <widget>_setting.dart / <widget>_widget.dart
 │   └── <feature>_screen.dart
@@ -172,8 +172,8 @@ Not all layers are required. Simple screens with no state don't need a Cubit. Fe
 
 | Category | Suffix | Example | Location |
 | :--- | :--- | :--- | :--- |
-| **Screens** | `_screen.dart` | `fan_screen.dart` | `.../presentation/` |
-| **Widgets** | `_setting.dart` / `_widget.dart` | `theme_setting.dart` | `.../presentation/widgets/` |
+| **Screens** | `_screen.dart` | `fan_screen.dart` | `.../view/` |
+| **Widgets** | `_setting.dart` / `_widget.dart` | `theme_setting.dart` | `.../view/widgets/` |
 | **Cubits** | `_cubit.dart` / `_state.dart` | `fan_cubit.dart` | `.../cubit/` |
 | **Mappers** | `_mapper.dart` | `fan_mapper.dart` | `.../mappers/` |
 | **Services** | `_service.dart` | `window_header_service.dart` | `.../services/` |

@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:rufcc/core/routing/models/route_model.dart';
 export 'package:rufcc/core/routing/models/route_model.dart';
-import 'package:rufcc/features/about/presentation/about_screen.dart';
-import 'package:rufcc/features/gpu/presentation/gpu_screen.dart';
-import 'package:rufcc/features/home/presentation/home_screen.dart';
-import 'package:rufcc/features/power/presentation/power_screen.dart';
-import 'package:rufcc/features/settings/presentation/settings_screen.dart';
+import 'package:rufcc/features/about/view/about_screen.dart';
+import 'package:rufcc/features/gpu/view/gpu_screen.dart';
+import 'package:rufcc/features/home/view/home_screen.dart';
+import 'package:rufcc/features/power/view/power_screen.dart';
+import 'package:rufcc/features/settings/view/settings_screen.dart';
 import 'package:rufcc/core/l10n/app_localizations.dart';
-import '../../vendor/asus/features/anime_matrix/presentation/anime_matrix_screen.dart';
-import '../../vendor/asus/features/armoury/presentation/armoury_screen.dart';
-import '../../vendor/asus/features/aura/presentation/aura_screen.dart';
-import '../../vendor/asus/features/fan/presentation/fan_screen.dart';
+import '../../vendor/asus/features/anime_matrix/view/anime_matrix_screen.dart';
+import '../../vendor/asus/features/armoury/view/armoury_screen.dart';
+import '../../vendor/asus/features/aura/view/aura_screen.dart';
+import '../../vendor/asus/features/fan/view/fan_screen.dart';
 
 /// Static configuration for all application routes.
 ///

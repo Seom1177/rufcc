@@ -17,9 +17,9 @@ class NavigationState extends Equatable {
   factory NavigationState.initial(GoRouter router) {
     return NavigationState(
       router: router,
-      currentRoutes: AppRoutes.base + AppRoutes.appRelated,
+      currentRoutes: AppRoutes.allPossible,
       baseRoutes: AppRoutes.base,
-      oemRoutes: null,
+      oemRoutes: AppRoutes.asusRelated,
       finalRoutes: AppRoutes.appRelated,
       selectedIndex: 0,
     );

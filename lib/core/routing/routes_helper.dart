@@ -87,6 +87,15 @@ class AppRoutes {
     icon: const Icon(LucideIcons.info),
   );
 
+  /// Asus related routes.
+  static final List<MyRoutes> asusRelated = [
+    auraSync,
+    fanCurves,
+    power,
+    animeMatrix,
+    armoury,
+  ];
+
   /// Utility routes related to application configuration and info.
   static final List<MyRoutes> appRelated = [settings, about];
 
@@ -94,11 +103,7 @@ class AppRoutes {
   /// Used for router initialization.
   static final List<MyRoutes> allPossible = [
     ...base,
-    auraSync,
-    fanCurves,
-    power,
-    animeMatrix,
-    armoury,
+    ...asusRelated,
     ...appRelated,
   ];
 }

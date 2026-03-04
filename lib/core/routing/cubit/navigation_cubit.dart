@@ -1,15 +1,21 @@
 import 'dart:async';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:rufcc/core/layout/main_layout.dart';
 import 'package:rufcc/core/routing/cubit/navigation_state.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 
 /// [NavigationCubit] manages the application's routing state.
-class NavigationCubit extends Cubit<NavigationState> {
+class NavigationCubit extends HydratedCubit<NavigationState> {
   NavigationCubit() : super(NavigationState.initial(_createRouter())) {
+    final restoredIndex = state.selectedIndex;
     _init();
+
+    // Restore navigation if a previous index was recovered
+    if (restoredIndex != 0) {
+      navigateTo(restoredIndex);
+    }
   }
 
   StreamSubscription? _asusStatusSubscription;
@@ -72,62 +78,71 @@ class NavigationCubit extends Cubit<NavigationState> {
         asusStatus ?? rust.AsusStatusSignal.latestRustSignal?.message;
     final info = systemInfo ?? rust.SystemInfoSignal.latestRustSignal?.message;
 
-    final List<MyRoutes> baseRoutes = AppRoutes.base;
-
-    List<MyRoutes>? oemRoutes;
-    if (info != null && info.vendor.oem == rust.OEM.asus) {
-      oemRoutes = _calculateAsusRoutes(status);
-    }
-
-    final List<MyRoutes> finalRoutes = AppRoutes.appRelated;
+    final bool isAsus = info?.vendor.oem == rust.OEM.asus;
+    final oemRoutes = _calculateAsusRoutes(status, isAsus);
 
     final currentRoutes = [
-      ...baseRoutes,
-      if (oemRoutes != null) ...oemRoutes,
-      ...finalRoutes,
+      ...AppRoutes.base,
+      ...oemRoutes,
+      ...AppRoutes.appRelated,
     ];
 
-    emit(
-      state.copyWith(
-        currentRoutes: currentRoutes,
-        baseRoutes: baseRoutes,
-        oemRoutes: oemRoutes,
-        finalRoutes: finalRoutes,
-      ),
-    );
+    emit(state.copyWith(currentRoutes: currentRoutes, oemRoutes: oemRoutes));
 
     _onRouterChanged();
   }
 
-  List<MyRoutes> _calculateAsusRoutes(rust.AsusStatusSignal? status) {
-    if (status == null || !status.isAsusdEnabled) return [];
+  List<MyRoutes> _calculateAsusRoutes(
+    rust.AsusStatusSignal? status,
+    bool isAsus,
+  ) {
+    if (!isAsus || status == null || !status.isAsusdEnabled) {
+      return AppRoutes.asusRelated
+          .map((route) => route.copyWith(isEnabled: false))
+          .toList();
+    }
 
-    final List<MyRoutes> supported = [];
     final interfaces = status.interfaces;
 
-    if (interfaces.contains(rust.AsusdInterfacesNames.aura)) {
-      supported.add(AppRoutes.auraSync);
-    }
-    if (interfaces.contains(rust.AsusdInterfacesNames.fanCurves)) {
-      supported.add(AppRoutes.fanCurves);
-    }
-    if (interfaces.contains(rust.AsusdInterfacesNames.platform)) {
-      supported.add(AppRoutes.power);
-    }
-    if (interfaces.contains(rust.AsusdInterfacesNames.asusArmoury)) {
-      supported.add(AppRoutes.armoury);
-    }
-    if (interfaces.contains(rust.AsusdInterfacesNames.animeMatrix)) {
-      supported.add(AppRoutes.animeMatrix);
-    }
-
-    return supported;
+    return [
+      AppRoutes.auraSync.copyWith(
+        isEnabled: interfaces.contains(rust.AsusdInterfacesNames.aura),
+      ),
+      AppRoutes.fanCurves.copyWith(
+        isEnabled: interfaces.contains(rust.AsusdInterfacesNames.fanCurves),
+      ),
+      AppRoutes.power.copyWith(
+        isEnabled: interfaces.contains(rust.AsusdInterfacesNames.platform),
+      ),
+      AppRoutes.armoury.copyWith(
+        isEnabled: interfaces.contains(rust.AsusdInterfacesNames.asusArmoury),
+      ),
+      AppRoutes.animeMatrix.copyWith(
+        isEnabled: interfaces.contains(rust.AsusdInterfacesNames.animeMatrix),
+      ),
+    ];
   }
 
   void navigateTo(int index) {
     if (index >= 0 && index < state.currentRoutes.length) {
-      state.router.go(state.currentRoutes[index].path);
+      final route = state.currentRoutes[index];
+      if (route.isEnabled) {
+        state.router.go(route.path);
+      }
     }
+  }
+
+  @override
+  NavigationState? fromJson(Map<String, dynamic> json) {
+    final index = json['nav_selectedIndex'] as int? ?? 0;
+    return NavigationState.initial(
+      _createRouter(),
+    ).copyWith(selectedIndex: index);
+  }
+
+  @override
+  Map<String, dynamic>? toJson(NavigationState state) {
+    return {'nav_selectedIndex': state.selectedIndex};
   }
 
   @override

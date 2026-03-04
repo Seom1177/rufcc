@@ -79,16 +79,17 @@ class NavigationRailRufcc extends StatelessWidget {
                                 shouldShowText: shouldShowText,
                               ),
                               for (final route in oemRoutesList)
-                                _NavItem(
-                                  key: ValueKey(route.path),
-                                  route: route,
-                                  isSelected:
-                                      routes.indexOf(route) == selectedIndex,
-                                  shouldShowText: shouldShowText,
-                                  onTap: () => onDestinationSelected(
-                                    routes.indexOf(route),
+                                if (route.isEnabled)
+                                  _NavItem(
+                                    key: ValueKey(route.path),
+                                    route: route,
+                                    isSelected:
+                                        routes.indexOf(route) == selectedIndex,
+                                    shouldShowText: shouldShowText,
+                                    onTap: () => onDestinationSelected(
+                                      routes.indexOf(route),
+                                    ),
                                   ),
-                                ),
                             ],
                             const _NavDivider(),
                             _SectionHeader(

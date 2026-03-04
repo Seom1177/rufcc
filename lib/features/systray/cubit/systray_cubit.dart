@@ -21,7 +21,7 @@ class SystrayCubit extends HydratedCubit<SystrayState> {
   AppLocalizations? _l10n;
 
   void _init() {
-    _rustSub = SystrayStateSignal.rustSignalStream.listen((signal) {
+    _rustSub = SystraySignal.rustSignalStream.listen((signal) {
       final msg = signal.message;
       emit(state.copyWith(isSupported: msg.isSupported));
 
@@ -31,14 +31,14 @@ class SystrayCubit extends HydratedCubit<SystrayState> {
 
     _rustActionSub = TrayActionSignal.rustSignalStream.listen((signal) {
       final action = signal.message.action;
-      if (action == 'show') {
+      if (action == TrayAction.show) {
         _windowHeaderService.showWindow();
-      } else if (action == 'exit') {
+      } else if (action == TrayAction.exit) {
         exit(0);
       }
     });
 
-    final latest = SystrayStateSignal.latestRustSignal;
+    final latest = SystraySignal.latestRustSignal;
     if (latest != null) {
       final msg = latest.message;
       emit(state.copyWith(isSupported: msg.isSupported));
@@ -66,7 +66,7 @@ class SystrayCubit extends HydratedCubit<SystrayState> {
   }
 
   void _sendStateToRust(bool enabled) {
-    SetKnsiActive(
+    SetSystray(
       enabled: enabled,
       titleShow: _l10n?.tray_show ?? 'Show',
       titleExit: _l10n?.tray_exit ?? 'Exit',

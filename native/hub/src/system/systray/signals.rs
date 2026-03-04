@@ -1,12 +1,12 @@
-use rinf::{DartSignal, RustSignal};
+use rinf::{DartSignal, RustSignal, SignalPiece};
 use serde::{Deserialize, Serialize};
 
 /// Rust → Dart signal that reports the current system tray state.
 ///
 /// Sent once at startup and again whenever the state changes (e.g. after
-/// processing a [SetKnsiActive] signal from Dart).
+/// processing a [SetSystrayActive] signal from Dart).
 #[derive(Serialize, RustSignal)]
-pub struct SystrayStateSignal {
+pub struct SystraySignal {
     /// Whether the host system supports StatusNotifierItem (SNI) tray icons,
     /// determined by probing the D-Bus StatusNotifierWatcher service.
     pub is_supported: bool,
@@ -15,26 +15,30 @@ pub struct SystrayStateSignal {
     pub is_enabled: bool,
 }
 
+/// Enum representing user interactions with the system tray context menu.
+#[derive(Serialize, Deserialize, SignalPiece, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TrayAction {
+    /// The user wants to bring the app window to the foreground.
+    Show,
+    /// The user wants to terminate the application.
+    Exit,
+}
+
 /// Rust → Dart signal that notifies Flutter of a user interaction with
 /// the system tray context menu.
-///
-/// The `action` field is a string identifier for the menu item that was
-/// clicked. Currently supported values:
-/// - `"show"` – the user wants to bring the app window to the foreground.
-/// - `"exit"` – the user wants to terminate the application.
 #[derive(Serialize, RustSignal)]
 pub struct TrayActionSignal {
-    pub action: String,
+    pub action: TrayAction,
 }
 
 /// Dart → Rust signal that tells the backend to activate or deactivate
-/// the ksni system tray icon.
+/// the system tray icon.
 ///
 /// When `enabled` is `true`, Rust will spawn the tray icon using the
 /// provided localized menu labels. When `false`, the existing tray icon
 /// is shut down and removed from the system tray.
 #[derive(Deserialize, DartSignal)]
-pub struct SetKnsiActive {
+pub struct SetSystray {
     /// Whether the tray icon should be active.
     pub enabled: bool,
 

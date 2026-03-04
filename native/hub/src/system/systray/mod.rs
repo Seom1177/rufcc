@@ -14,7 +14,7 @@ use rinf::{DartSignal, RustSignal};
 use tokio::{spawn, task::JoinSet};
 
 use crate::system::systray::{
-    signals::{SetKnsiActive, SystrayStateSignal, TrayActionSignal},
+    signals::*,
     utils::check_systray_support,
 };
 
@@ -78,7 +78,7 @@ impl Tray for RufccTray {
                 label: self.title_show.clone(),
                 activate: Box::new(|_| {
                     TrayActionSignal {
-                        action: "show".to_string(),
+                        action: TrayAction::Show,
                     }
                     .send_signal_to_dart();
                 }),
@@ -90,7 +90,7 @@ impl Tray for RufccTray {
                 label: self.title_exit.clone(),
                 activate: Box::new(|_| {
                     TrayActionSignal {
-                        action: "exit".to_string(),
+                        action: TrayAction::Exit,
                     }
                     .send_signal_to_dart();
                 }),
@@ -109,8 +109,8 @@ impl Tray for RufccTray {
 /// signals arriving from the Flutter (Dart) side.
 ///
 /// On creation it checks D-Bus for StatusNotifierItem support and reports
-/// the result to Dart via [`SystrayStateSignal`]. It then waits for
-/// [`SetKnsiActive`] signals to spawn, update, or shut down the tray icon.
+/// the result to Dart via [`SystraySignal`]. It then waits for
+/// [`SetSystray`] signals to spawn, update, or shut down the tray icon.
 pub struct SystrayActor {
     /// Whether the host system supports SNI tray icons.
     is_supported: bool,
@@ -129,7 +129,7 @@ impl SystrayActor {
     ///
     /// Spawns the Dart signal listener and checks D-Bus for tray support.
     /// The tray is **not** spawned here; it waits for the first
-    /// [`SetKnsiActive`] signal from Dart.
+    /// [`SetSystray`] signal from Dart.
     pub async fn new(self_addr: Address<Self>) -> Self {
         let mut _owned_tasks = JoinSet::new();
         _owned_tasks.spawn(Self::listen_to_dart(self_addr.clone()));
@@ -145,10 +145,10 @@ impl SystrayActor {
         }
     }
 
-    /// Listens for [`SetKnsiActive`] signals from Dart and forwards them
+    /// Listens for [`SetSystray`] signals from Dart and forwards them
     /// as notifications to the actor.
     async fn listen_to_dart(mut self_addr: Address<Self>) {
-        let set_enabled_receiver = SetKnsiActive::get_dart_signal_receiver();
+        let set_enabled_receiver = SetSystray::get_dart_signal_receiver();
 
         loop {
             tokio::select! {
@@ -162,7 +162,7 @@ impl SystrayActor {
 
     /// Sends the current tray state back to Dart.
     fn send_state_to_dart(&self) {
-        SystrayStateSignal {
+        SystraySignal {
             is_supported: self.is_supported,
             is_enabled: self.is_enabled,
         }
@@ -171,8 +171,8 @@ impl SystrayActor {
 }
 
 #[async_trait]
-impl Notifiable<SetKnsiActive> for SystrayActor {
-    /// Handles a [SetKnsiActive] message from Dart.
+impl Notifiable<SetSystray> for SystrayActor {
+    /// Handles a [SetSystray] message from Dart.
     ///
     /// - **Enable (first time)**: Spawns a new ksni tray with the provided
     ///   localized menu labels.
@@ -180,8 +180,8 @@ impl Notifiable<SetKnsiActive> for SystrayActor {
     ///   to reflect a language change.
     /// - **Disable**: Shuts down the ksni tray icon and removes it from the
     ///   system tray.
-    async fn notify(&mut self, msg: SetKnsiActive, _: &Context<Self>) {
-        rinf::debug_print!("[systray] SetKnsiActive: {}", msg.enabled);
+    async fn notify(&mut self, msg: SetSystray, _: &Context<Self>) {
+        rinf::debug_print!("[systray] SetSystray: {}", msg.enabled);
         self.is_enabled = msg.enabled;
 
         if self.is_enabled {

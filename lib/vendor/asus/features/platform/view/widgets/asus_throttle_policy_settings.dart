@@ -1,55 +1,49 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/core/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
-import '../../service/asus_platform_service.dart';
+import 'package:rufcc/vendor/asus/features/platform/cubit/asus_platform_cubit.dart';
 
 class AsusThrottlePolicySettings extends StatelessWidget {
-  const AsusThrottlePolicySettings({super.key, required this.service});
-  final AsusPlatformService service;
+  const AsusThrottlePolicySettings({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<AsusPlatformThrottlePolicySignal>(
-      stream: service.throttlePolicyStream,
-      initialData: service.latestThrottlePolicy,
-      builder: (context, snapshot) {
-        final signal = snapshot.data;
-        if (signal == null) {
-          return Container();
-        }
+    final state = context.select(
+      (AsusPlatformCubit bloc) => bloc.state.throttlePolicy!,
+    );
+    final cubit = context.read<AsusPlatformCubit>();
 
-        final l10n = AppLocalizations.of(context)!;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
-          children: [
-            // Throttle policy on AC
-            _ThrottleRow(
-              label: l10n.power_settings_label_throttle_policy_on_ac,
-              isEnabled: signal.isAcEnabled!,
-              currentProfile: signal.acProfile!,
-              onEnabledChanged: (value) => service.setThrottleAcEnabled(value),
-              onProfileChanged: (value) => service.setThrottleAcProfile(value),
-              l10n: l10n,
-            ),
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        // Throttle policy on AC
+        _ThrottleRow(
+          label: l10n.power_settings_label_throttle_policy_on_ac,
+          isEnabled: state.isAcEnabled!,
+          currentProfile: state.acProfile!,
+          onEnabledChanged: (value) => cubit.setThrottleAcEnabled(value),
+          onProfileChanged: (value) => cubit.setThrottleAcProfile(value),
+          l10n: l10n,
+        ),
 
-            // Throttle policy on Battery
-            const Divider(),
-            _ThrottleRow(
-              label: l10n.power_settings_label_throttle_policy_on_battery,
-              isEnabled: signal.isBatteryEnabled!,
-              currentProfile: signal.batteryProfile!,
-              onEnabledChanged: (value) =>
-                  service.setThrottleBatteryEnabled(value),
-              onProfileChanged: (value) =>
-                  service.setThrottleBatteryProfile(value),
-              l10n: l10n,
-            ),
-          ],
-        );
-      },
+        // Throttle policy on Battery
+        const Divider(),
+        _ThrottleRow(
+          label: l10n.power_settings_label_throttle_policy_on_battery,
+          isEnabled: state.isBatteryEnabled!,
+          currentProfile: state.batteryProfile!,
+          onEnabledChanged: (value) => cubit.setThrottleBatteryEnabled(value),
+          onProfileChanged: (value) => cubit.setThrottleBatteryProfile(value),
+          l10n: l10n,
+        ),
+      ],
     );
   }
 }

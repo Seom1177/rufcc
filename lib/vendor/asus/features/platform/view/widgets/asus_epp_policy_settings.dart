@@ -1,70 +1,64 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/core/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
-import '../../service/asus_platform_service.dart';
+import 'package:rufcc/vendor/asus/features/platform/cubit/asus_platform_cubit.dart';
 
 class AsusEppPolicySettings extends StatelessWidget {
-  const AsusEppPolicySettings({super.key, required this.service});
-  final AsusPlatformService service;
+  const AsusEppPolicySettings({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return StreamBuilder<AsusPlatformEppPolicySignal>(
-      stream: service.eppPolicyStream,
-      initialData: service.latestEppPolicy,
-      builder: (context, asyncSnapshot) {
-        final signal = asyncSnapshot.data;
-        if (signal == null) {
-          return Container();
-        }
-        return Column(
-          spacing: 8,
+    final state = context.select(
+      (AsusPlatformCubit bloc) => bloc.state.eppPolicy!,
+    );
+    final cubit = context.read<AsusPlatformCubit>();
+    return Column(
+      spacing: 8,
+      children: [
+        // Enable or disable EPP policy
+        Row(
           children: [
-            // Enable or disable EPP policy
-            Row(
-              children: [
-                SelectableText(
-                  l10n.power_settings_label_epp_policy,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const Spacer(),
-                Switch(
-                  value: signal.isEnabled!,
-                  onChanged: (value) {
-                    service.setEppEnabled(value);
-                  },
-                ),
-              ],
+            SelectableText(
+              l10n.power_settings_label_epp_policy,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-            if (signal.isEnabled!) ...[
-              const Divider(),
-              _EppModeRow(
-                icon: LucideIcons.gauge,
-                label: l10n.power_settings_label_epp_policy_performance,
-                currentMode: signal.performance,
-                onChanged: (mode) => service.setEppPerformanceMode(mode),
-              ),
-              const Divider(),
-              _EppModeRow(
-                icon: LucideIcons.scale,
-                label: l10n.power_settings_label_epp_policy_balanced,
-                currentMode: signal.balanced,
-                onChanged: (mode) => service.setEppBalancedMode(mode),
-              ),
-              const Divider(),
-              _EppModeRow(
-                icon: LucideIcons.leaf,
-                label: l10n.power_settings_label_epp_policy_low_power,
-                currentMode: signal.lowPower,
-                onChanged: (mode) => service.setEppLowPowerMode(mode),
-              ),
-            ],
+            const Spacer(),
+            Switch(
+              value: state.isEnabled!,
+              onChanged: (value) {
+                cubit.setEppEnabled(value);
+              },
+            ),
           ],
-        );
-      },
+        ),
+        if (state.isEnabled!) ...[
+          const Divider(),
+          _EppModeRow(
+            icon: LucideIcons.gauge,
+            label: l10n.power_settings_label_epp_policy_performance,
+            currentMode: state.performance,
+            onChanged: (mode) => cubit.setEppPerformanceMode(mode),
+          ),
+          const Divider(),
+          _EppModeRow(
+            icon: LucideIcons.scale,
+            label: l10n.power_settings_label_epp_policy_balanced,
+            currentMode: state.balanced,
+            onChanged: (mode) => cubit.setEppBalancedMode(mode),
+          ),
+          const Divider(),
+          _EppModeRow(
+            icon: LucideIcons.leaf,
+            label: l10n.power_settings_label_epp_policy_low_power,
+            currentMode: state.lowPower,
+            onChanged: (mode) => cubit.setEppLowPowerMode(mode),
+          ),
+        ],
+      ],
     );
   }
 }

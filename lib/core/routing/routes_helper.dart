@@ -8,6 +8,8 @@ import 'package:rufcc/features/home/view/home_screen.dart';
 import 'package:rufcc/features/power/view/power_screen.dart';
 import 'package:rufcc/features/settings/view/settings_screen.dart';
 import 'package:rufcc/core/l10n/app_localizations.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rufcc/core/layout/main_layout.dart';
 import '../../vendor/asus/features/anime_matrix/view/anime_matrix_screen.dart';
 import '../../vendor/asus/features/armoury/view/armoury_screen.dart';
 import '../../vendor/asus/features/aura/view/aura_screen.dart';
@@ -106,6 +108,56 @@ class AppRoutes {
     ...asusRelated,
     ...appRelated,
   ];
+
+  static GoRouter createRouter() {
+    return GoRouter(
+      initialLocation: '/',
+      routes: [
+        ShellRoute(
+          builder: (context, state, child) {
+            return MainLayout(child: child);
+          },
+          routes: AppRoutes.allPossible
+              .map(
+                (route) => GoRoute(
+                  path: route.path,
+                  pageBuilder: (context, state) => CustomTransitionPage(
+                    key: state.pageKey,
+                    child: route.screen,
+                    transitionDuration: const Duration(milliseconds: 250),
+                    transitionsBuilder:
+                        (context, animation, secondaryAnimation, child) {
+                          return Stack(
+                            children: [
+                              Container(
+                                color: Theme.of(
+                                  context,
+                                ).scaffoldBackgroundColor,
+                              ),
+                              SlideTransition(
+                                position:
+                                    Tween<Offset>(
+                                      begin: const Offset(-0.03, 0.0),
+                                      end: Offset.zero,
+                                    ).animate(
+                                      CurvedAnimation(
+                                        parent: animation,
+                                        curve: Curves.easeOut,
+                                      ),
+                                    ),
+                                child: child,
+                              ),
+                            ],
+                          );
+                        },
+                  ),
+                ),
+              )
+              .toList(),
+        ),
+      ],
+    );
+  }
 }
 
 /// Utility function to get the internationalized name of a route.

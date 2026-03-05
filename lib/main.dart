@@ -1,22 +1,20 @@
 import 'dart:async';
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
-import 'package:rinf/rinf.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:rufcc/core/routing/cubit/navigation_cubit.dart';
 import 'package:rufcc/core/l10n/app_localizations.dart';
 import 'package:rufcc/core/l10n/cubit/language_cubit.dart';
 import 'package:rufcc/core/l10n/l10n.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:rufcc/src/bindings/signals/signals.dart';
-import 'package:rufcc/core/theme/cubit/theme_cubit.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:path_provider/path_provider.dart';
-
-import 'package:flutter/material.dart';
-import 'dart:ui';
-import 'package:flutter/scheduler.dart';
-import 'package:rufcc/core/routing/cubit/navigation_cubit.dart';
-import 'package:rufcc/features/systray/cubit/systray_cubit.dart';
-
 import 'package:rufcc/core/services/window_header_service.dart';
+import 'package:rufcc/core/theme/cubit/theme_cubit.dart';
+import 'package:rufcc/features/systray/cubit/systray_cubit.dart';
+import 'package:rufcc/src/bindings/signals/signals.dart';
+import 'package:rinf/rinf.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -124,16 +122,26 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         ],
         child: Builder(
           builder: (context) {
-            final stateTheme = context.watch<ThemeCubit>().state;
-            final stateLanguage = context.watch<LanguageCubit>().state;
+            final themeMode = context.select(
+              (ThemeCubit cubit) => cubit.state.themeMode,
+            );
+            final lightTheme = context.select(
+              (ThemeCubit cubit) => cubit.state.lightTheme,
+            );
+            final darkTheme = context.select(
+              (ThemeCubit cubit) => cubit.state.darkTheme,
+            );
+            final language = context.select(
+              (LanguageCubit cubit) => cubit.state.language,
+            );
 
             return MaterialApp.router(
               routerConfig: _navigationCubit.state.router,
               title: 'Ruf Control Center',
-              themeMode: stateTheme.themeMode,
-              theme: stateTheme.lightTheme,
-              darkTheme: stateTheme.darkTheme,
-              locale: Locale(stateLanguage.language),
+              themeMode: themeMode,
+              theme: lightTheme,
+              darkTheme: darkTheme,
+              locale: Locale(language),
               supportedLocales: L10n.all,
               localizationsDelegates: const [
                 AppLocalizations.delegate,

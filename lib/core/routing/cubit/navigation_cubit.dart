@@ -1,14 +1,12 @@
 import 'dart:async';
-import 'package:go_router/go_router.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
-import 'package:rufcc/core/layout/main_layout.dart';
 import 'package:rufcc/core/routing/cubit/navigation_state.dart';
 import 'package:rufcc/core/routing/routes_helper.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 
 /// [NavigationCubit] manages the application's routing state.
 class NavigationCubit extends HydratedCubit<NavigationState> {
-  NavigationCubit() : super(NavigationState.initial(_createRouter())) {
+  NavigationCubit() : super(NavigationState.initial(AppRoutes.createRouter())) {
     final restoredIndex = state.selectedIndex;
     _init();
 
@@ -20,27 +18,6 @@ class NavigationCubit extends HydratedCubit<NavigationState> {
 
   StreamSubscription? _asusStatusSubscription;
   StreamSubscription? _systemInfoSubscription;
-
-  static GoRouter _createRouter() {
-    return GoRouter(
-      initialLocation: '/',
-      routes: [
-        ShellRoute(
-          builder: (context, state, child) {
-            return MainLayout(child: child);
-          },
-          routes: AppRoutes.allPossible
-              .map(
-                (route) => GoRoute(
-                  path: route.path,
-                  builder: (context, state) => route.screen,
-                ),
-              )
-              .toList(),
-        ),
-      ],
-    );
-  }
 
   void _init() {
     _updateRoutes();
@@ -136,7 +113,7 @@ class NavigationCubit extends HydratedCubit<NavigationState> {
   NavigationState? fromJson(Map<String, dynamic> json) {
     final index = json['nav_selectedIndex'] as int? ?? 0;
     return NavigationState.initial(
-      _createRouter(),
+      AppRoutes.createRouter(),
     ).copyWith(selectedIndex: index);
   }
 

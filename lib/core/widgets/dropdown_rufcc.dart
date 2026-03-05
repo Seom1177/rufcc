@@ -25,8 +25,13 @@ class StyledDropdownMenu<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return DropdownMenu<T>(
       width: width,
+      textStyle: Theme.of(
+        context,
+      ).textTheme.bodyMedium?.copyWith(overflow: TextOverflow.ellipsis),
       inputDecorationTheme: InputDecorationTheme(
-        constraints: const BoxConstraints.tightFor(height: 45),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+        constraints: BoxConstraints.tightFor(height: 40, width: width),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
       ),
       enableSearch: enableSearch,

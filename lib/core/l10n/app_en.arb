@@ -179,6 +179,10 @@
     "@power_platform_profile_low_power": {
         "description": "The label of the platform profile low power"
     },
+    "power_platform_profile_custom": "Custom",
+    "@power_platform_profile_custom": {
+        "description": "The label of the platform profile custom"
+    },
     "power_epp_title": "Energy Performance Preference (EPP) policy",
     "@power_epp_title": {
         "description": "The label of the Energy Performance Preference (EPP) policy"
@@ -198,6 +202,26 @@
     "power_epp_low_power_label": "EPP policy for low power",
     "@power_epp_low_power_label": {
         "description": "The label of the EPP policy for low power"
+    },
+    "power_epp_option_default": "Default",
+    "@power_epp_option_default": {
+        "description": "EPP option for default"
+    },
+    "power_epp_option_performance": "Performance",
+    "@power_epp_option_performance": {
+        "description": "EPP option for performance"
+    },
+    "power_epp_option_balance_performance": "Balance Performance",
+    "@power_epp_option_balance_performance": {
+        "description": "EPP option for balance performance"
+    },
+    "power_epp_option_balance_power": "Balance Power",
+    "@power_epp_option_balance_power": {
+        "description": "EPP option for balance power"
+    },
+    "power_epp_option_power": "Power",
+    "@power_epp_option_power": {
+        "description": "EPP option for power"
     },
     "power_throttle_title": "Throttle policy for power state",
     "@power_throttle_title": {

@@ -189,6 +189,6 @@ Not all layers are required. Simple screens with no state don't need a Cubit. Fe
 
 **Cubits don't know about widgets.** Cubits import nothing from Flutter's `widgets` package. They emit state; the UI reacts. If a Cubit needs to trigger navigation or show a dialog, it emits a state that the UI listens for.
 
-**Mappers are the Rinf boundary.** Only mappers import Rinf-generated signal types. Cubits and UI operate exclusively on app-defined types.
+**Mappers are the Rinf boundary.** For platform-independent features and hardware-specific features (`vendor/`), UI and Cubits can directly use Rinf-generated types to avoid over-engineering, mapping translations locally or via extensions.
 
 **Hardware support inference.** Infer ASUS feature availability by checking if a signal has been received (`latestRustSignal != null`) rather than creating explicit capability signals. This reduces IPC overhead.

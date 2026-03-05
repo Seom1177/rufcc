@@ -5,6 +5,7 @@ import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/core/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
 import 'package:rufcc/vendor/asus/features/platform/cubit/asus_platform_cubit.dart';
+import 'package:rufcc/vendor/asus/features/platform/utils/platform_extensions.dart';
 
 class AsusEppPolicySettings extends StatelessWidget {
   const AsusEppPolicySettings({super.key});
@@ -78,6 +79,7 @@ class _EppModeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       children: [
         Icon(icon),
@@ -93,7 +95,12 @@ class _EppModeRow extends StatelessWidget {
             if (value != null) onChanged(value);
           },
           dropdownMenuEntries: RufCPUEPP.values
-              .map((e) => DropdownMenuEntry(value: e, label: e.name))
+              .map(
+                (e) => DropdownMenuEntry(
+                  value: e,
+                  label: e.toLocalizedLabel(l10n),
+                ),
+              )
               .toList(),
         ),
       ],

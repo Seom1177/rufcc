@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:rinf/rinf.dart';
 import 'package:rufcc/core/l10n/app_localizations.dart';

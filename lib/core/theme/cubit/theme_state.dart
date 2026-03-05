@@ -1,6 +1,16 @@
 part of 'theme_cubit.dart';
 
 class ThemeState extends Equatable {
+  factory ThemeState.initial() {
+    const seedColor = 0xFF607D8B;
+    final (light, dark) = createThemes(seedColor);
+    return ThemeState(
+      themeMode: ThemeMode.system,
+      lightTheme: light,
+      darkTheme: dark,
+      seedColor: seedColor,
+    );
+  }
   const ThemeState({
     required this.themeMode,
     required this.lightTheme,
@@ -25,17 +35,6 @@ class ThemeState extends Equatable {
       scaffoldBackgroundColor: Colors.black,
     );
     return (light, dark);
-  }
-
-  factory ThemeState.initial() {
-    const seedColor = 0xFF607D8B;
-    final (light, dark) = createThemes(seedColor);
-    return ThemeState(
-      themeMode: ThemeMode.system,
-      lightTheme: light,
-      darkTheme: dark,
-      seedColor: seedColor,
-    );
   }
 
   final ThemeMode themeMode;

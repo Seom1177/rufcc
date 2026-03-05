@@ -62,7 +62,6 @@ bloc:
     - prefer_file_naming_conventions
     - prefer_void_public_cubit_methods
     - prefer_build_context_extensions
-    - prefer_cubit
 
 analyzer:
   exclude:

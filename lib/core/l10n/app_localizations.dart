@@ -144,37 +144,67 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Fan curves'**
-  String get screen_fan_curves;
+  String get fan_curve_screen_title;
 
   /// Label for the CPU fan profile section
   ///
   /// In en, this message translates to:
   /// **'CPU Fan profile'**
-  String get fan_curves_cpu_profile;
+  String get fan_curve_title_cpu;
 
   /// Label for the Mid fan profile section
   ///
   /// In en, this message translates to:
   /// **'Mid Fan profile'**
-  String get fan_curves_mid_profile;
+  String get fan_curve_title_mid;
 
   /// Label for the GPU fan profile section
   ///
   /// In en, this message translates to:
   /// **'GPU Fan profile'**
-  String get fan_curves_gpu_profile;
+  String get fan_curve_title_gpu;
 
-  /// Label for the checkbox to apply custom fan curve
+  /// Label for the all profiles section
   ///
   /// In en, this message translates to:
-  /// **'Apply Custom Fan Curve'**
-  String get fan_curves_apply_custom;
+  /// **'All profiles'**
+  String get fan_curve_title_all;
+
+  /// Simple label for CPU fan
+  ///
+  /// In en, this message translates to:
+  /// **'CPU'**
+  String get fan_curve_label_cpu;
+
+  /// Simple label for Mid fan
+  ///
+  /// In en, this message translates to:
+  /// **'Mid'**
+  String get fan_curve_label_mid;
+
+  /// Simple label for GPU fan
+  ///
+  /// In en, this message translates to:
+  /// **'GPU'**
+  String get fan_curve_label_gpu;
+
+  /// Simple label for all fans
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get fan_curve_label_all;
+
+  /// Label for the checkbox to enable multi fan view mode
+  ///
+  /// In en, this message translates to:
+  /// **'Enable multi fan view mode'**
+  String get fan_curve_checkbox_multi_view;
 
   /// Label for the button to reset fan curves to factory defaults
   ///
   /// In en, this message translates to:
   /// **'Factory Defaults'**
-  String get fan_curves_factory_defaults;
+  String get fan_curve_button_factory_defaults;
 
   /// The title of the power screen
   ///

@@ -30,23 +30,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get screen_arura_sync => 'Arura sync';
 
   @override
-  String get screen_fan_curves => 'Curvas de ventilador';
+  String get fan_curve_screen_title => 'Curvas de ventilador';
 
   @override
-  String get fan_curves_cpu_profile => 'Perfil del ventilador de la CPU';
+  String get fan_curve_title_cpu => 'Perfil del ventilador de la CPU';
 
   @override
-  String get fan_curves_mid_profile => 'Perfil del ventilador medio';
+  String get fan_curve_title_mid => 'Perfil del ventilador medio';
 
   @override
-  String get fan_curves_gpu_profile => 'Perfil del ventilador de la GPU';
+  String get fan_curve_title_gpu => 'Perfil del ventilador de la GPU';
 
   @override
-  String get fan_curves_apply_custom =>
-      'Aplicar curva de ventilador personalizada';
+  String get fan_curve_title_all => 'Todos los perfiles';
 
   @override
-  String get fan_curves_factory_defaults => 'Valores de fábrica';
+  String get fan_curve_label_cpu => 'CPU';
+
+  @override
+  String get fan_curve_label_mid => 'Medio';
+
+  @override
+  String get fan_curve_label_gpu => 'GPU';
+
+  @override
+  String get fan_curve_label_all => 'Todos';
+
+  @override
+  String get fan_curve_checkbox_multi_view => 'Habilitar modo multi ventilador';
+
+  @override
+  String get fan_curve_button_factory_defaults => 'Valores de fábrica';
 
   @override
   String get screen_power => 'Energía';

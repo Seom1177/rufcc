@@ -27,28 +27,48 @@
     "@screen_arura_sync": {
         "description": "The title of the arura sync screen"
     },
-    "screen_fan_curves": "Fan curves",
-    "@screen_fan_curves": {
+    "fan_curve_screen_title": "Fan curves",
+    "@fan_curve_screen_title": {
         "description": "The title of the fan curves screen"
     },
-    "fan_curves_cpu_profile": "CPU Fan profile",
-    "@fan_curves_cpu_profile": {
+    "fan_curve_title_cpu": "CPU Fan profile",
+    "@fan_curve_title_cpu": {
         "description": "Label for the CPU fan profile section"
     },
-    "fan_curves_mid_profile": "Mid Fan profile",
-    "@fan_curves_mid_profile": {
+    "fan_curve_title_mid": "Mid Fan profile",
+    "@fan_curve_title_mid": {
         "description": "Label for the Mid fan profile section"
     },
-    "fan_curves_gpu_profile": "GPU Fan profile",
-    "@fan_curves_gpu_profile": {
+    "fan_curve_title_gpu": "GPU Fan profile",
+    "@fan_curve_title_gpu": {
         "description": "Label for the GPU fan profile section"
     },
-    "fan_curves_apply_custom": "Apply Custom Fan Curve",
-    "@fan_curves_apply_custom": {
-        "description": "Label for the checkbox to apply custom fan curve"
+    "fan_curve_title_all": "All profiles",
+    "@fan_curve_title_all": {
+        "description": "Label for the all profiles section"
     },
-    "fan_curves_factory_defaults": "Factory Defaults",
-    "@fan_curves_factory_defaults": {
+    "fan_curve_label_cpu": "CPU",
+    "@fan_curve_label_cpu": {
+        "description": "Simple label for CPU fan"
+    },
+    "fan_curve_label_mid": "Mid",
+    "@fan_curve_label_mid": {
+        "description": "Simple label for Mid fan"
+    },
+    "fan_curve_label_gpu": "GPU",
+    "@fan_curve_label_gpu": {
+        "description": "Simple label for GPU fan"
+    },
+    "fan_curve_label_all": "All",
+    "@fan_curve_label_all": {
+        "description": "Simple label for all fans"
+    },
+    "fan_curve_checkbox_multi_view": "Enable multi fan view mode",
+    "@fan_curve_checkbox_multi_view": {
+        "description": "Label for the checkbox to enable multi fan view mode"
+    },
+    "fan_curve_button_factory_defaults": "Factory Defaults",
+    "@fan_curve_button_factory_defaults": {
         "description": "Label for the button to reset fan curves to factory defaults"
     },
     "screen_power": "Power",

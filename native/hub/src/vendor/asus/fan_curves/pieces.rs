@@ -1,8 +1,7 @@
+use rinf::SignalPiece;
 use rog_profiles::{FanCurvePU, fan_curve_set::CurveData};
 use serde::{Deserialize, Serialize};
-use rinf::SignalPiece;
 use std::default::Default;
-
 
 #[derive(Serialize, Deserialize, SignalPiece, Clone)]
 pub struct CurveDataPiece {
@@ -34,7 +33,7 @@ impl From<CurveDataPiece> for CurveData {
     }
 }
 
-#[derive(Default, Serialize, Deserialize, SignalPiece, Clone)]
+#[derive(Default, Serialize, Deserialize, SignalPiece, Clone, PartialEq, Debug)]
 pub enum FanCurvePUEnumPiece {
     #[default]
     CPU = 0,

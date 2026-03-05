@@ -35,7 +35,7 @@ migrate_working_dir/
 *.g.dart
 
 # L10n
-lib/l10n/app_localization*.dart
+**/app_localization*.dart
 
 # Symbolication related
 app.*.symbols

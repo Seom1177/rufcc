@@ -47,7 +47,7 @@ class AppRoutes {
   static final fanCurves = MyRoutes(
     name: 'Fan curves',
     path: '/asus-fan-curves',
-    screen: const FanScreen(),
+    screen: const AsusFanScreen(),
     icon: const Icon(LucideIcons.fan),
   );
 
@@ -122,7 +122,7 @@ String getIntlNameRoute({
     '/app-settings': localizations.screen_app_settings,
     '/about': localizations.screen_about,
     '/asus-arura-sync': localizations.screen_arura_sync,
-    '/asus-fan-curves': localizations.screen_fan_curves,
+    '/asus-fan-curves': localizations.fan_curve_screen_title,
     '/asus-power': localizations.screen_power,
     '/asus-anime-matrix': localizations.screen_anime_matrix,
     '/asus-armoury': localizations.screen_armoury,

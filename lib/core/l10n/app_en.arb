@@ -15,8 +15,8 @@
     "@screen_gpu_settings": {
         "description": "The title of the gpu settings screen"
     },
-    "screen_app_settings": "App settings",
-    "@screen_app_settings": {
+    "settings_screen_title": "App settings",
+    "@settings_screen_title": {
         "description": "The title of the app settings screen"
     },
     "screen_about": "About",
@@ -83,36 +83,36 @@
     "@screen_armoury": {
         "description": "The title of the armoury screen"
     },
-    "app_setting_app_appearance": "App appearance",
-    "@app_setting_app_appearance": {
+    "settings_section_appearance_label": "App appearance",
+    "@settings_section_appearance_label": {
         "description": "The title of the app appearance section"
     },
-    "app_setting_select_theme_label": "Theme",
-    "@app_setting_select_theme_label": {
+    "settings_theme_label": "Theme",
+    "@settings_theme_label": {
         "description": "The label of the theme selector"
     },
-    "system": "System",
-    "@system": {
+    "settings_theme_option_system": "System",
+    "@settings_theme_option_system": {
         "description": "System option of the theme selector"
     },
-    "light": "Light",
-    "@light": {
+    "settings_theme_option_light": "Light",
+    "@settings_theme_option_light": {
         "description": "Light option of the theme selector"
     },
-    "dark": "Dark",
-    "@dark": {
+    "settings_theme_option_dark": "Dark",
+    "@settings_theme_option_dark": {
         "description": "Dark option of the theme selector"
     },
-    "app_setting_select_accent_color_label": "Accent color",
-    "@app_setting_select_accent_color_label": {
+    "settings_accent_color_label": "Accent color",
+    "@settings_accent_color_label": {
         "description": "The label of the accent color selector"
     },
-    "app_setting_select_language_label": "Language",
-    "@app_setting_select_language_label": {
+    "settings_language_label": "Language",
+    "@settings_language_label": {
         "description": "The label of the language selector"
     },
-    "app_setting_systray_label": "Systray",
-    "@app_setting_systray_label": {
+    "settings_systray_label": "Systray",
+    "@settings_systray_label": {
         "description": "The label of the systray selector"
     },
     "hardware_overview": "Hardware overview",
@@ -219,8 +219,8 @@
     "@tray_exit": {
         "description": "Label for the 'Exit' menu item in the system tray"
     },
-    "not_supported": "Not supported",
-    "@not_supported": {
+    "settings_not_supported_label": "Not supported",
+    "@settings_not_supported_label": {
         "description": "Label for the 'Not supported'"
     }
 }

@@ -19,7 +19,7 @@ class LanguageSetting extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         SelectableText(
-          l10n.app_setting_select_language_label,
+          l10n.settings_language_label,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         const Spacer(),
@@ -45,7 +45,10 @@ class LanguageSetting extends StatelessWidget {
             }
           },
           dropdownMenuEntries: [
-            DropdownMenuEntry<String>(value: 'System', label: l10n.system),
+            DropdownMenuEntry<String>(
+              value: 'System',
+              label: l10n.settings_theme_option_system,
+            ),
             ...L10n.all.map(
               (language) => DropdownMenuEntry<String>(
                 value: language.languageCode,

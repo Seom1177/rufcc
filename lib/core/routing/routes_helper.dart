@@ -119,7 +119,7 @@ String getIntlNameRoute({
   final Map<String, String> pathToString = {
     '/': localizations.screen_home,
     '/gpu-settings': localizations.screen_gpu_settings,
-    '/app-settings': localizations.screen_app_settings,
+    '/app-settings': localizations.settings_screen_title,
     '/about': localizations.screen_about,
     '/asus-arura-sync': localizations.screen_arura_sync,
     '/asus-fan-curves': localizations.fan_curve_screen_title,

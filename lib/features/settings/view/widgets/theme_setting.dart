@@ -27,7 +27,7 @@ class ThemeSetting extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         SelectableText(
-          l10n.app_setting_select_theme_label,
+          l10n.settings_theme_label,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         const Spacer(),
@@ -53,19 +53,19 @@ class ThemeSetting extends StatelessWidget {
           dropdownMenuEntries: <DropdownMenuEntry<ThemeMode>>[
             DropdownMenuEntry(
               value: ThemeMode.system,
-              label: l10n.system,
+              label: l10n.settings_theme_option_system,
               leadingIcon: Icon(
                 isDarkSystem ? LucideIcons.moon : LucideIcons.sun,
               ),
             ),
             DropdownMenuEntry(
               value: ThemeMode.light,
-              label: l10n.light,
+              label: l10n.settings_theme_option_light,
               leadingIcon: const Icon(LucideIcons.sun),
             ),
             DropdownMenuEntry(
               value: ThemeMode.dark,
-              label: l10n.dark,
+              label: l10n.settings_theme_option_dark,
               leadingIcon: const Icon(LucideIcons.moon),
             ),
           ],

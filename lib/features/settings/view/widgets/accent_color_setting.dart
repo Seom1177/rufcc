@@ -19,7 +19,7 @@ class AccentColorSetting extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         SelectableText(
-          l10n.app_setting_select_accent_color_label,
+          l10n.settings_accent_color_label,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         const Spacer(),

@@ -12,13 +12,13 @@ class TraySystemSettings extends StatelessWidget {
     return Row(
       children: [
         SelectableText(
-          AppLocalizations.of(context)!.app_setting_systray_label,
+          AppLocalizations.of(context)!.settings_systray_label,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         if (!state.isSupported) const SizedBox(width: 8),
         if (!state.isSupported)
           SelectableText(
-            '(${AppLocalizations.of(context)!.not_supported})',
+            '(${AppLocalizations.of(context)!.settings_not_supported_label})',
             style: const TextStyle(color: Colors.grey),
           ),
         const Spacer(),

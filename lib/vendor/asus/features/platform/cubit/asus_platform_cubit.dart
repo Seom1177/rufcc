@@ -8,7 +8,99 @@ part 'asus_platform_state.dart';
 
 class AsusPlatformCubit extends Cubit<AsusPlatformState> {
   AsusPlatformCubit() : super(const AsusPlatformState()) {
-    init();
+    // ---------------------------------------------------------------------------
+    // Lifecycle
+    // ---------------------------------------------------------------------------
+
+    /// Initialize the cubit.
+    emit(
+      state.copyWith(
+        isThrottlePolicySupported:
+            AsusPlatformThrottlePolicySignal.latestRustSignal?.message != null,
+        isChargeLimitSupported:
+            AsusPlatformChargeLimitSignal.latestRustSignal?.message != null,
+        chargeLimit: AsusPlatformChargeLimitSignal.latestRustSignal?.message,
+        eppPolicy: AsusPlatformEppPolicySignal.latestRustSignal?.message,
+        platformProfile: AsusPlatformSignal.latestRustSignal?.message,
+        throttlePolicy:
+            AsusPlatformThrottlePolicySignal.latestRustSignal?.message,
+      ),
+    );
+
+    /// Listen to charge limit changes.
+    _chargeLimitSubscription = AsusPlatformChargeLimitSignal.rustSignalStream
+        .listen((signal) {
+          bool? supported;
+          if (!state.isChargeLimitSupported) {
+            supported = true;
+          }
+          emit(
+            state.copyWith(
+              isChargeLimitSupported: supported,
+              chargeLimit: signal.message,
+            ),
+          );
+        });
+
+    /// Listen to EPP policy changes.
+    _eppPolicySubscription = AsusPlatformEppPolicySignal.rustSignalStream
+        .listen((signal) {
+          bool? supported;
+          if (!state.isThrottlePolicySupported) {
+            supported = true;
+          }
+          emit(
+            state.copyWith(
+              isThrottlePolicySupported: supported,
+              eppPolicy: signal.message,
+            ),
+          );
+        });
+
+    /// Listen to platform profile changes.
+    _platformProfileSubscription = AsusPlatformSignal.rustSignalStream.listen((
+      signal,
+    ) {
+      bool? supported;
+      if (!state.isThrottlePolicySupported) {
+        supported = true;
+      }
+      emit(
+        state.copyWith(
+          isThrottlePolicySupported: supported,
+          platformProfile: signal.message,
+        ),
+      );
+    });
+
+    /// Listen to throttle policy changes.
+    _throttlePolicySubscription = AsusPlatformThrottlePolicySignal
+        .rustSignalStream
+        .listen((signal) {
+          bool? supported;
+          if (!state.isThrottlePolicySupported) {
+            supported = true;
+          }
+          emit(
+            state.copyWith(
+              isThrottlePolicySupported: supported,
+              throttlePolicy: signal.message,
+            ),
+          );
+        });
+
+    /// Starts the periodic refresh timer for all supported features.
+    _refreshTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (state.isChargeLimitSupported) {
+        const GetAsusPlatformChargeLimit().sendSignalToRust();
+      }
+
+      if (state.isThrottlePolicySupported) {
+        const GetAsusPlatformEppPolicy().sendSignalToRust();
+        const GetAsusPlatformProfile().sendSignalToRust();
+        const GetAsusPlatformThrottlePolicy().sendSignalToRust();
+      }
+    });
   }
 
   Timer? _refreshTimer;
@@ -75,83 +167,6 @@ class AsusPlatformCubit extends Cubit<AsusPlatformState> {
 
   void setEppLowPowerMode(RufCPUEPP mode) {
     SetLowPowerAsusPlatformEppPolicy(lowPower: mode).sendSignalToRust();
-  }
-
-  // ---------------------------------------------------------------------------
-  // Lifecycle
-  // ---------------------------------------------------------------------------
-
-  void init() {
-    _chargeLimitSubscription = AsusPlatformChargeLimitSignal.rustSignalStream
-        .listen((signal) {
-          bool? supported;
-          if (!state.isChargeLimitSupported) {
-            supported = true;
-          }
-          emit(
-            state.copyWith(
-              isChargeLimitSupported: supported,
-              chargeLimit: signal.message,
-            ),
-          );
-        });
-
-    _eppPolicySubscription = AsusPlatformEppPolicySignal.rustSignalStream
-        .listen((signal) {
-          bool? supported;
-          if (!state.isThrottlePolicySupported) {
-            supported = true;
-          }
-          emit(
-            state.copyWith(
-              isThrottlePolicySupported: supported,
-              eppPolicy: signal.message,
-            ),
-          );
-        });
-
-    _platformProfileSubscription = AsusPlatformSignal.rustSignalStream.listen((
-      signal,
-    ) {
-      bool? supported;
-      if (!state.isThrottlePolicySupported) {
-        supported = true;
-      }
-      emit(
-        state.copyWith(
-          isThrottlePolicySupported: supported,
-          platformProfile: signal.message,
-        ),
-      );
-    });
-
-    _throttlePolicySubscription = AsusPlatformThrottlePolicySignal
-        .rustSignalStream
-        .listen((signal) {
-          bool? supported;
-          if (!state.isThrottlePolicySupported) {
-            supported = true;
-          }
-          emit(
-            state.copyWith(
-              isThrottlePolicySupported: supported,
-              throttlePolicy: signal.message,
-            ),
-          );
-        });
-
-    /// Starts the periodic refresh timer for all supported features.
-    _refreshTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (state.isChargeLimitSupported) {
-        const GetAsusPlatformChargeLimit().sendSignalToRust();
-      }
-
-      if (state.isThrottlePolicySupported) {
-        const GetAsusPlatformEppPolicy().sendSignalToRust();
-        const GetAsusPlatformProfile().sendSignalToRust();
-        const GetAsusPlatformThrottlePolicy().sendSignalToRust();
-      }
-    });
   }
 
   @override

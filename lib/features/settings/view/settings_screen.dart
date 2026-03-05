@@ -34,8 +34,21 @@ class SettingsScreen extends StatelessWidget {
 
               // Accent color
               AccentColorSetting(),
-              Divider(),
-
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        SelectableText(
+          l10n.settings_section_system_label,
+          style: Theme.of(
+            context,
+          ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        const ContainerRufcc(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 10,
+            children: [
               // Language Settings
               LanguageSetting(),
               Divider(),

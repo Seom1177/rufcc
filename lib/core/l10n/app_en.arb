@@ -87,9 +87,17 @@
     "@settings_section_appearance_label": {
         "description": "The title of the app appearance section"
     },
+    "settings_section_system_label": "System",
+    "@settings_section_system_label": {
+        "description": "The title of the system section"
+    },
     "settings_theme_label": "Theme",
     "@settings_theme_label": {
         "description": "The label of the theme selector"
+    },
+    "settings_theme_desc": "Change the visual appearance of the application",
+    "@settings_theme_desc": {
+        "description": "The description of the theme selector"
     },
     "settings_theme_option_system": "System",
     "@settings_theme_option_system": {
@@ -107,13 +115,25 @@
     "@settings_accent_color_label": {
         "description": "The label of the accent color selector"
     },
+    "settings_accent_color_desc": "Customize the primary color used throughout the app",
+    "@settings_accent_color_desc": {
+        "description": "The description of the accent color selector"
+    },
     "settings_language_label": "Language",
     "@settings_language_label": {
         "description": "The label of the language selector"
     },
+    "settings_language_desc": "Select your preferred language for the interface",
+    "@settings_language_desc": {
+        "description": "The description of the language selector"
+    },
     "settings_systray_label": "Systray",
     "@settings_systray_label": {
         "description": "The label of the systray selector"
+    },
+    "settings_systray_desc": "Show an icon in the system tray for quick access",
+    "@settings_systray_desc": {
+        "description": "The description of the systray selector"
     },
     "hardware_overview": "Hardware overview",
     "@hardware_overview": {

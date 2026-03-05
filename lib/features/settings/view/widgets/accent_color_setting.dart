@@ -18,11 +18,24 @@ class AccentColorSetting extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        SelectableText(
-          l10n.settings_accent_color_label,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SelectableText(
+                l10n.settings_accent_color_label,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(
+                l10n.settings_accent_color_desc,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
-        const Spacer(),
         StyledDropdownMenu<Color>(
           initialSelection: Colors.primaries.firstWhere(
             (c) => c.toARGB32() == state.seedColor,

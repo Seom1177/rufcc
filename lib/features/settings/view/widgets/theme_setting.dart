@@ -26,11 +26,24 @@ class ThemeSetting extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        SelectableText(
-          l10n.settings_theme_label,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SelectableText(
+                l10n.settings_theme_label,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(
+                l10n.settings_theme_desc,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
-        const Spacer(),
         // Using a Key based on language forces the dropdown to rebuild
         // and refresh its labels when the locale changes.
         StyledDropdownMenu<ThemeMode>(

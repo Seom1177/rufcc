@@ -11,17 +11,34 @@ class TraySystemSettings extends StatelessWidget {
     final state = context.watch<SystrayCubit>().state;
     return Row(
       children: [
-        SelectableText(
-          AppLocalizations.of(context)!.settings_systray_label,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        if (!state.isSupported) const SizedBox(width: 8),
-        if (!state.isSupported)
-          SelectableText(
-            '(${AppLocalizations.of(context)!.settings_not_supported_label})',
-            style: const TextStyle(color: Colors.grey),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  SelectableText(
+                    AppLocalizations.of(context)!.settings_systray_label,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  if (!state.isSupported) const SizedBox(width: 8),
+                  if (!state.isSupported)
+                    SelectableText(
+                      '(${AppLocalizations.of(context)!.settings_not_supported_label})',
+                      style: const TextStyle(color: Colors.grey),
+                    ),
+                ],
+              ),
+              Text(
+                AppLocalizations.of(context)!.settings_systray_desc,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
           ),
-        const Spacer(),
+        ),
         Switch(
           value: state.isEnabled && state.isSupported,
           onChanged: (value) {

@@ -58,7 +58,7 @@ class _AsusPlatformView extends StatelessWidget {
         if (hasThrottlePolicy) ...[
           const SizedBox(height: 8),
           SelectableText(
-            l10n.power_settings_title_throttle_policy,
+            l10n.power_throttle_title,
             style: Theme.of(
               context,
             ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -70,7 +70,7 @@ class _AsusPlatformView extends StatelessWidget {
         if (hasThrottlePolicy) ...[
           const SizedBox(height: 8),
           SelectableText(
-            l10n.power_settings_title_epp_policy,
+            l10n.power_epp_title,
             style: Theme.of(
               context,
             ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),

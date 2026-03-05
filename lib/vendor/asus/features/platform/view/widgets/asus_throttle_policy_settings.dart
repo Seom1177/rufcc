@@ -23,9 +23,8 @@ class AsusThrottlePolicySettings extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: [
-        // Throttle policy on AC
         _ThrottleRow(
-          label: l10n.power_settings_label_throttle_policy_on_ac,
+          label: l10n.power_throttle_ac_label,
           isEnabled: state.isAcEnabled!,
           currentProfile: state.acProfile!,
           onEnabledChanged: (value) => cubit.setThrottleAcEnabled(value),
@@ -36,7 +35,7 @@ class AsusThrottlePolicySettings extends StatelessWidget {
         // Throttle policy on Battery
         const Divider(),
         _ThrottleRow(
-          label: l10n.power_settings_label_throttle_policy_on_battery,
+          label: l10n.power_throttle_battery_label,
           isEnabled: state.isBatteryEnabled!,
           currentProfile: state.batteryProfile!,
           onEnabledChanged: (value) => cubit.setThrottleBatteryEnabled(value),
@@ -97,17 +96,17 @@ class _ThrottleRow extends StatelessWidget {
             DropdownMenuEntry(
               leadingIcon: const Icon(LucideIcons.gauge),
               value: RufPlatformProfile.performance,
-              label: l10n.power_settings_platform_profile_performance,
+              label: l10n.power_platform_profile_performance,
             ),
             DropdownMenuEntry(
               leadingIcon: const Icon(LucideIcons.scale),
               value: RufPlatformProfile.balanced,
-              label: l10n.power_settings_platform_profile_balanced,
+              label: l10n.power_platform_profile_balanced,
             ),
             DropdownMenuEntry(
               leadingIcon: const Icon(LucideIcons.leaf),
               value: RufPlatformProfile.lowPower,
-              label: l10n.power_settings_platform_profile_low_power,
+              label: l10n.power_platform_profile_low_power,
             ),
           ],
         ),

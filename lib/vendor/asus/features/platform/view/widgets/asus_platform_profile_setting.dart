@@ -22,7 +22,7 @@ class AsusPlatformProfileSetting extends StatelessWidget {
       spacing: 16,
       children: [
         SelectableText(
-          l10n.power_settings_label_platform_profile,
+          l10n.power_platform_profile_label,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         const Spacer(),
@@ -44,17 +44,17 @@ class AsusPlatformProfileSetting extends StatelessWidget {
             DropdownMenuEntry(
               leadingIcon: const Icon(LucideIcons.gauge),
               value: RufPlatformProfile.performance,
-              label: l10n.power_settings_platform_profile_performance,
+              label: l10n.power_platform_profile_performance,
             ),
             DropdownMenuEntry(
               leadingIcon: const Icon(LucideIcons.scale),
               value: RufPlatformProfile.balanced,
-              label: l10n.power_settings_platform_profile_balanced,
+              label: l10n.power_platform_profile_balanced,
             ),
             DropdownMenuEntry(
               leadingIcon: const Icon(LucideIcons.leaf),
               value: RufPlatformProfile.lowPower,
-              label: l10n.power_settings_platform_profile_low_power,
+              label: l10n.power_platform_profile_low_power,
             ),
           ],
         ),

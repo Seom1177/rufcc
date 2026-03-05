@@ -123,7 +123,7 @@ String getIntlNameRoute({
     '/about': localizations.screen_about,
     '/asus-arura-sync': localizations.screen_arura_sync,
     '/asus-fan-curves': localizations.fan_curve_screen_title,
-    '/asus-power': localizations.screen_power,
+    '/asus-power': localizations.power_screen_title,
     '/asus-anime-matrix': localizations.screen_anime_matrix,
     '/asus-armoury': localizations.screen_armoury,
   };

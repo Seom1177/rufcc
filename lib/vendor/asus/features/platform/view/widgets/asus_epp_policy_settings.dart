@@ -23,7 +23,7 @@ class AsusEppPolicySettings extends StatelessWidget {
         Row(
           children: [
             SelectableText(
-              l10n.power_settings_label_epp_policy,
+              l10n.power_epp_status_label,
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const Spacer(),
@@ -39,21 +39,21 @@ class AsusEppPolicySettings extends StatelessWidget {
           const Divider(),
           _EppModeRow(
             icon: LucideIcons.gauge,
-            label: l10n.power_settings_label_epp_policy_performance,
+            label: l10n.power_epp_performance_label,
             currentMode: state.performance,
             onChanged: (mode) => cubit.setEppPerformanceMode(mode),
           ),
           const Divider(),
           _EppModeRow(
             icon: LucideIcons.scale,
-            label: l10n.power_settings_label_epp_policy_balanced,
+            label: l10n.power_epp_balanced_label,
             currentMode: state.balanced,
             onChanged: (mode) => cubit.setEppBalancedMode(mode),
           ),
           const Divider(),
           _EppModeRow(
             icon: LucideIcons.leaf,
-            label: l10n.power_settings_label_epp_policy_low_power,
+            label: l10n.power_epp_low_power_label,
             currentMode: state.lowPower,
             onChanged: (mode) => cubit.setEppLowPowerMode(mode),
           ),

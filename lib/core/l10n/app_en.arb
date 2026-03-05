@@ -147,64 +147,68 @@
     "@asus_features": {
         "description": "The label of the asus features section"
     },
+    "power_screen_title": "Power",
+    "@power_screen_title": {
+        "description": "The title of the power screen"
+    },
     "app_related": "App related",
     "@app_related": {
         "description": "The label of the app related section"
     },
-    "power_settings_label": "Power settings",
-    "@power_settings_label": {
+    "power_section_platform_label": "Power settings",
+    "@power_section_platform_label": {
         "description": "The label of the power settings section"
     },
-    "power_settings_label_battery_charge_limit": "Battery charge limit",
-    "@power_settings_label_battery_charge_limit": {
+    "power_battery_charge_limit_label": "Battery charge limit",
+    "@power_battery_charge_limit_label": {
         "description": "The label of the battery charge limit"
     },
-    "power_settings_label_platform_profile": "Platform profile",
-    "@power_settings_label_platform_profile": {
+    "power_platform_profile_label": "Platform profile",
+    "@power_platform_profile_label": {
         "description": "The label of the platform profile"
     },
-    "power_settings_platform_profile_performance": "Performance",
-    "@power_settings_platform_profile_performance": {
+    "power_platform_profile_performance": "Performance",
+    "@power_platform_profile_performance": {
         "description": "The label of the platform profile performance"
     },
-    "power_settings_platform_profile_balanced": "Balanced",
-    "@power_settings_platform_profile_balanced": {
+    "power_platform_profile_balanced": "Balanced",
+    "@power_platform_profile_balanced": {
         "description": "The label of the platform profile balanced"
     },
-    "power_settings_platform_profile_low_power": "Low power",
-    "@power_settings_platform_profile_low_power": {
+    "power_platform_profile_low_power": "Low power",
+    "@power_platform_profile_low_power": {
         "description": "The label of the platform profile low power"
     },
-    "power_settings_title_epp_policy": "Energy Performance Preference (EPP) policy",
-    "@power_settings_title_epp_policy": {
+    "power_epp_title": "Energy Performance Preference (EPP) policy",
+    "@power_epp_title": {
         "description": "The label of the Energy Performance Preference (EPP) policy"
     },
-    "power_settings_label_epp_policy": "EPP Policy status",
-    "@power_settings_label_epp_policy": {
+    "power_epp_status_label": "EPP Policy status",
+    "@power_epp_status_label": {
         "description": "The label of the EPP Policy status"
     },
-    "power_settings_label_epp_policy_performance": "EPP policy for performance",
-    "@power_settings_label_epp_policy_performance": {
+    "power_epp_performance_label": "EPP policy for performance",
+    "@power_epp_performance_label": {
         "description": "The label of the EPP policy for performance"
     },
-    "power_settings_label_epp_policy_balanced": "EPP policy for balanced",
-    "@power_settings_label_epp_policy_balanced": {
+    "power_epp_balanced_label": "EPP policy for balanced",
+    "@power_epp_balanced_label": {
         "description": "The label of the EPP policy for balanced"
     },
-    "power_settings_label_epp_policy_low_power": "EPP policy for low power",
-    "@power_settings_label_epp_policy_low_power": {
+    "power_epp_low_power_label": "EPP policy for low power",
+    "@power_epp_low_power_label": {
         "description": "The label of the EPP policy for low power"
     },
-    "power_settings_title_throttle_policy": "Throttle policy for power state",
-    "@power_settings_title_throttle_policy": {
+    "power_throttle_title": "Throttle policy for power state",
+    "@power_throttle_title": {
         "description": "The label of the throttle policy for power state"
     },
-    "power_settings_label_throttle_policy_on_ac": "Throttle policy on AC",
-    "@power_settings_label_throttle_policy_on_ac": {
+    "power_throttle_ac_label": "Throttle policy on AC",
+    "@power_throttle_ac_label": {
         "description": "The label of the throttle policy on AC"
     },
-    "power_settings_label_throttle_policy_on_battery": "Throttle policy on battery",
-    "@power_settings_label_throttle_policy_on_battery": {
+    "power_throttle_battery_label": "Throttle policy on battery",
+    "@power_throttle_battery_label": {
         "description": "The label of the throttle policy on battery"
     },
     "tray_show": "Show",

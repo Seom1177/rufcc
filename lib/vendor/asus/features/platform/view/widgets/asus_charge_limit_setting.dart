@@ -24,7 +24,7 @@ class _AsusChargeLimitSettingState extends State<AsusChargeLimitSetting> {
     return Row(
       children: [
         SelectableText(
-          '${l10n.power_settings_label_battery_charge_limit}: ',
+          '${l10n.power_battery_charge_limit_label}: ',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         Text(currentValue.round().toString()),

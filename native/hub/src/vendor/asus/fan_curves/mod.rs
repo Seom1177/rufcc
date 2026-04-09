@@ -44,15 +44,14 @@ impl AsusFanCurvesActor {
         }
     }
 
-    async fn update_curve(&mut self, profile: RufPlatformProfile) {
-        let curve_data = get_fan_curve_data(profile)
+    async fn update_curve(&mut self) {
+        let curve_data = get_fan_curve_data(self.profile)
             .await
             .report_with_context(&format!(
                 "[FanCurvesAsus] Failed to get fan curve data for profile {:?}",
-                profile
+                self.profile
             ));
         self.fans_curves = curve_data;
-        self.profile = profile;
         self.send_signal();
     }
 
@@ -92,7 +91,8 @@ impl AsusFanCurvesActor {
 #[async_trait]
 impl Notifiable<AsusFanGetCurves> for AsusFanCurvesActor {
     async fn notify(&mut self, msg: AsusFanGetCurves, _: &Context<Self>) {
-        self.update_curve(msg.profile).await;
+        self.profile = msg.profile;
+        self.update_curve().await;
     }
 }
 
@@ -103,15 +103,15 @@ impl Notifiable<AsusFanResetCurvesDefault> for AsusFanCurvesActor {
             .await
             .report_with_context("[FanCurvesAsus] Failed to set curves to defaults");
 
-        self.update_curve(self.profile).await;
+        self.update_curve().await;
     }
 }
 
 #[async_trait]
 impl Notifiable<AsusFanSetCurve> for AsusFanCurvesActor {
     async fn notify(&mut self, msg: AsusFanSetCurve, _: &Context<Self>) {
-        if self.profile != self.profile || self.fans_curves.is_none() {
-            self.update_curve(self.profile).await;
+        if self.fans_curves.is_none() {
+            self.update_curve().await;
         }
 
         let is_present = self.fans_curves.as_ref().map_or(false, |curves| {
@@ -124,15 +124,15 @@ impl Notifiable<AsusFanSetCurve> for AsusFanCurvesActor {
                 .report_with_context("[FanCurvesAsus] Failed to set fan curve");
         }
 
-        self.update_curve(self.profile).await;
+        self.update_curve().await;
     }
 }
 
 #[async_trait]
 impl Notifiable<AsusFanSetCurveToAll> for AsusFanCurvesActor {
     async fn notify(&mut self, msg: AsusFanSetCurveToAll, _: &Context<Self>) {
-        if self.profile != self.profile || self.fans_curves.is_none() {
-            self.update_curve(self.profile).await;
+        if self.fans_curves.is_none() {
+            self.update_curve().await;
         }
 
         if let Some(ref current_curves) = self.fans_curves {
@@ -152,7 +152,7 @@ impl Notifiable<AsusFanSetCurveToAll> for AsusFanCurvesActor {
             }
         }
 
-        self.update_curve(self.profile).await;
+        self.update_curve().await;
     }
 }
 

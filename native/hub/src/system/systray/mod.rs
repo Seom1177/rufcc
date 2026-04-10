@@ -1,3 +1,5 @@
+// If you are reading this, yes this is slop, blame me if it fails (skill issue with rust, sorry)
+
 mod signals;
 mod utils;
 
@@ -13,10 +15,10 @@ use messages::{
 use rinf::{DartSignal, RustSignal};
 use tokio::{spawn, task::JoinSet};
 
-use crate::system::systray::{
+use crate::{core::error::app_logger, system::systray::{
     signals::*,
     utils::check_systray_support,
-};
+}};
 
 /// Application tray icon loaded once at compile time from the Flutter assets
 /// directory and converted from RGBA to the ARGB format required by the
@@ -181,7 +183,7 @@ impl Notifiable<SetSystray> for SystrayActor {
     /// - **Disable**: Shuts down the ksni tray icon and removes it from the
     ///   system tray.
     async fn notify(&mut self, msg: SetSystray, _: &Context<Self>) {
-        rinf::debug_print!("[systray] SetSystray: {}", msg.enabled);
+        app_logger(format!("[systray] SetSystray: {}", msg.enabled));
         self.is_enabled = msg.enabled;
 
         if self.is_enabled {
@@ -193,7 +195,7 @@ impl Notifiable<SetSystray> for SystrayActor {
                 if let Ok(handle) = tray.spawn().await {
                     self.tray_handle = Some(handle);
                 } else {
-                    rinf::debug_print!("[systray] Failed to spawn ksni tray");
+                    app_logger(format!("[systray] Failed to spawn ksni tray"));
                 }
             } else if let Some(handle) = &self.tray_handle {
                 // Language changed while the tray is active — update labels.

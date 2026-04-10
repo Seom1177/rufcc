@@ -3,7 +3,7 @@ use rog_profiles::{FanCurvePU, fan_curve_set::CurveData};
 use serde::{Deserialize, Serialize};
 use std::default::Default;
 
-#[derive(Serialize, Deserialize, SignalPiece, Clone)]
+#[derive(Serialize, Deserialize, SignalPiece, Clone, Debug)]
 pub struct CurveDataPiece {
     pub fan: FanCurvePUEnumPiece,
     pub pwm: [u8; 8],

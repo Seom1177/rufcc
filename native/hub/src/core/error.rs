@@ -1,29 +1,6 @@
-pub trait ReportError<T> {
-    fn report(self) -> Option<T>;
-    fn report_with_context(self, context: &str) -> Option<T>;
-}
-
-impl<T, E: std::fmt::Debug> ReportError<T> for Result<T, E> {
-    fn report(self) -> Option<T> {
-        match self {
-            Ok(v) => Some(v),
-            Err(e) => {
-                rinf::debug_print!("[error] {:?}", e);
-                None
-            }
-        }
-    }
-
-    fn report_with_context(self, context: &str) -> Option<T> {
-        match self {
-            Ok(v) => Some(v),
-            Err(e) => {
-                // TODO: maybe with a signal send error to frontend
-                rinf::debug_print!("[error] {}: {:?}", context, e);
-                None
-            }
-        }
-    }
+pub fn app_logger(log: String) {
+    rinf::debug_print!("{}", log);
+    // TODO: Not sure where but need save the logs if user need to debug app later...
 }
 
 #[derive(Debug)]

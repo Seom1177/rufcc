@@ -92,13 +92,13 @@ class AsusPlatformCubit extends Cubit<AsusPlatformState> {
     /// Starts the periodic refresh timer for all supported features.
     _refreshTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (state.isChargeLimitSupported) {
-        const GetAsusPlatformChargeLimit().sendSignalToRust();
+        const AsusPlatformChargeLimitGet().sendSignalToRust();
       }
 
       if (state.isThrottlePolicySupported) {
-        const GetAsusPlatformEppPolicy().sendSignalToRust();
-        const GetAsusPlatformProfile().sendSignalToRust();
-        const GetAsusPlatformThrottlePolicy().sendSignalToRust();
+        const AsusPlatformEppPolicyGet().sendSignalToRust();
+        const AsusPlatformProfileGet().sendSignalToRust();
+        const AsusPlatformThrottlePolicyGet().sendSignalToRust();
       }
     });
   }
@@ -114,7 +114,7 @@ class AsusPlatformCubit extends Cubit<AsusPlatformState> {
   // ---------------------------------------------------------------------------
 
   void setChargeLimit(int chargeLimit) {
-    SetAsusPlatformChargeLimit(chargeLimit: chargeLimit).sendSignalToRust();
+    AsusPlatformChargeLimitSet(chargeLimit: chargeLimit).sendSignalToRust();
   }
 
   // ---------------------------------------------------------------------------
@@ -122,7 +122,7 @@ class AsusPlatformCubit extends Cubit<AsusPlatformState> {
   // ---------------------------------------------------------------------------
 
   void setPlatformProfile(RufPlatformProfile profile) {
-    SetAsusPlatformProfile(platformProfile: profile).sendSignalToRust();
+    AsusPlatformProfileSet(platformProfile: profile).sendSignalToRust();
   }
 
   // ---------------------------------------------------------------------------
@@ -130,21 +130,21 @@ class AsusPlatformCubit extends Cubit<AsusPlatformState> {
   // ---------------------------------------------------------------------------
 
   void setThrottleAcEnabled(bool enable) {
-    SetEnableACAsusPlatformThrottlePolicy(enable: enable).sendSignalToRust();
+    AsusPlatformThrottlePolicySetEnableAC(enable: enable).sendSignalToRust();
   }
 
   void setThrottleBatteryEnabled(bool enable) {
-    SetEnableBatteryAsusPlatformThrottlePolicy(
+    AsusPlatformThrottlePolicySetEnableBattery(
       enable: enable,
     ).sendSignalToRust();
   }
 
   void setThrottleAcProfile(RufPlatformProfile profile) {
-    SetACProfileAsusPlatformThrottlePolicy(profile: profile).sendSignalToRust();
+    AsusPlatformThrottlePolicySetACProfile(profile: profile).sendSignalToRust();
   }
 
   void setThrottleBatteryProfile(RufPlatformProfile profile) {
-    SetBatteryProfileAsusPlatformThrottlePolicy(
+    AsusPlatformThrottlePolicySetBatteryProfile(
       profile: profile,
     ).sendSignalToRust();
   }
@@ -154,19 +154,19 @@ class AsusPlatformCubit extends Cubit<AsusPlatformState> {
   // ---------------------------------------------------------------------------
 
   void setEppEnabled(bool isEnabled) {
-    SetEnableAsusPlatformEppPolicy(isEnabled: isEnabled).sendSignalToRust();
+    AsusPlatformEppPolicySetEnable(isEnabled: isEnabled).sendSignalToRust();
   }
 
   void setEppPerformanceMode(RufCPUEPP mode) {
-    SetPerformanceAsusPlatformEppPolicy(performance: mode).sendSignalToRust();
+    AsusPlatformEppPolicySetPerformance(performance: mode).sendSignalToRust();
   }
 
   void setEppBalancedMode(RufCPUEPP mode) {
-    SetBalancedAsusPlatformEppPolicy(balanced: mode).sendSignalToRust();
+    AsusPlatformEppPolicySetBalanced(balanced: mode).sendSignalToRust();
   }
 
   void setEppLowPowerMode(RufCPUEPP mode) {
-    SetLowPowerAsusPlatformEppPolicy(lowPower: mode).sendSignalToRust();
+    AsusPlatformEppPolicySetLowPower(lowPower: mode).sendSignalToRust();
   }
 
   @override

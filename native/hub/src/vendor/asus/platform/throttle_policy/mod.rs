@@ -9,7 +9,7 @@ use rinf::{DartSignal, RustSignal};
 use tokio::spawn;
 use tokio::task::JoinSet;
 
-use crate::core::error::ReportError;
+use crate::core::error::app_logger;
 use crate::vendor::asus::platform::enums::RufPlatformProfile;
 use crate::vendor::asus::platform::throttle_policy::signal::*;
 use crate::vendor::asus::platform::throttle_policy::utils::*;
@@ -29,24 +29,113 @@ impl AsusPlatformThrottlePolicyActor {
         let mut _owned_tasks = JoinSet::new();
         _owned_tasks.spawn(Self::listen_to_dart(_addr));
         Self {
-            is_battery_enabled: is_battery_throttle_policy_enabled()
-                .await
-                .report_with_context("is_battery_throttle_policy_enabled"),
-            battery_profile: get_battery_throttle_policy()
-                .await
-                .report_with_context("get_battery_throttle_policy"),
-            is_ac_enabled: is_ac_throttle_policy_enabled()
-                .await
-                .report_with_context("is_ac_throttle_policy_enabled"),
-            ac_profile: get_ac_throttle_policy()
-                .await
-                .report_with_context("get_ac_throttle_policy"),
+            is_battery_enabled: match is_battery_throttle_policy_enabled().await {
+                Ok(v) => Some(v),
+                Err(e) => {
+                    app_logger(format!(
+                        "[AsusPlatformThrottlePolicy] is_battery_throttle_policy_enabled: {}",
+                        e
+                    ));
+                    None
+                }
+            },
+            battery_profile: match get_battery_throttle_policy().await {
+                Ok(v) => Some(v),
+                Err(e) => {
+                    app_logger(format!(
+                        "[AsusPlatformThrottlePolicy] is_battery_throttle_policy_enabled: {}",
+                        e
+                    ));
+                    None
+                }
+            },
+            is_ac_enabled: match is_ac_throttle_policy_enabled().await {
+                Ok(v) => Some(v),
+                Err(e) => {
+                    app_logger(format!(
+                        "[AsusPlatformThrottlePolicy] is_ac_throttle_policy_enabled: {}",
+                        e
+                    ));
+                    None
+                }
+            },
+            ac_profile: match get_ac_throttle_policy().await {
+                Ok(v) => Some(v),
+                Err(e) => {
+                    app_logger(format!(
+                        "[AsusPlatformThrottlePolicy] get_ac_throttle_policy: {}",
+                        e
+                    ));
+                    None
+                }
+            },
             _owned_tasks,
         }
     }
 
-    fn send_signal(&self) {
+    async fn update_throttle_policy(&mut self, last_op: AsusPlatformThrottlePolicyResult) {
+        let mut error_count = 0;
+        self.is_battery_enabled = match is_battery_throttle_policy_enabled().await {
+            Ok(v) => Some(v),
+            Err(e) => {
+                app_logger(format!(
+                    "[AsusPlatformThrottlePolicy] is_battery_throttle_policy_enabled: {}",
+                    e
+                ));
+                error_count += 1;
+                None
+            }
+        };
+        self.battery_profile = match get_battery_throttle_policy().await {
+            Ok(v) => Some(v),
+            Err(e) => {
+                app_logger(format!(
+                    "[AsusPlatformThrottlePolicy] get_battery_throttle_policy: {}",
+                    e
+                ));
+                error_count += 1;
+                None
+            }
+        };
+        self.is_ac_enabled = match is_ac_throttle_policy_enabled().await {
+            Ok(v) => Some(v),
+            Err(e) => {
+                app_logger(format!(
+                    "[AsusPlatformThrottlePolicy] is_ac_throttle_policy_enabled: {}",
+                    e
+                ));
+                error_count += 1;
+                None
+            }
+        };
+        self.ac_profile = match get_ac_throttle_policy().await {
+            Ok(v) => Some(v),
+            Err(e) => {
+                app_logger(format!(
+                    "[AsusPlatformThrottlePolicy] get_ac_throttle_policy: {}",
+                    e
+                ));
+                error_count += 1;
+                None
+            }
+        };
+        if error_count > 0 {
+            let mut status = crate::core::enums::StatusOperationPiece::Warning;
+            if error_count == 4 {
+                status = crate::core::enums::StatusOperationPiece::Error;
+            }
+            self.send_signal(AsusPlatformThrottlePolicyResult {
+                operation: AsusPlatformThrottlePolicyOperation::Update,
+                status: status,
+            });
+            return;
+        }
+        self.send_signal(last_op);
+    }
+
+    fn send_signal(&self, last_op: AsusPlatformThrottlePolicyResult) {
         AsusPlatformThrottlePolicySignal {
+            last_operation: last_op,
             is_battery_enabled: self.is_battery_enabled,
             battery_profile: self.battery_profile,
             is_ac_enabled: self.is_ac_enabled,
@@ -54,31 +143,32 @@ impl AsusPlatformThrottlePolicyActor {
         }
         .send_signal_to_dart();
     }
+
     async fn listen_to_dart(mut self_addr: Address<Self>) {
-        let get_resiver = GetAsusPlatformThrottlePolicy::get_dart_signal_receiver();
-        let set_enable_battery_resiver =
-            SetEnableBatteryAsusPlatformThrottlePolicy::get_dart_signal_receiver();
-        let set_enable_ac_resiver =
-            SetEnableACAsusPlatformThrottlePolicy::get_dart_signal_receiver();
-        let set_battery_profile_resiver =
-            SetBatteryProfileAsusPlatformThrottlePolicy::get_dart_signal_receiver();
-        let set_ac_profile_resiver =
-            SetACProfileAsusPlatformThrottlePolicy::get_dart_signal_receiver();
+        let get_receiver = AsusPlatformThrottlePolicyGet::get_dart_signal_receiver();
+        let set_enable_battery_receiver =
+            AsusPlatformThrottlePolicySetEnableBattery::get_dart_signal_receiver();
+        let set_enable_ac_receiver =
+            AsusPlatformThrottlePolicySetEnableAC::get_dart_signal_receiver();
+        let set_battery_profile_receiver =
+            AsusPlatformThrottlePolicySetBatteryProfile::get_dart_signal_receiver();
+        let set_ac_profile_receiver =
+            AsusPlatformThrottlePolicySetACProfile::get_dart_signal_receiver();
         loop {
             tokio::select! {
-                Some(signal_pack) = get_resiver.recv() => {
+                Some(signal_pack) = get_receiver.recv() => {
                     let _ = self_addr.notify(signal_pack.message).await;
                 }
-                Some(signal_pack) = set_enable_battery_resiver.recv() => {
+                Some(signal_pack) = set_enable_battery_receiver.recv() => {
                     let _ = self_addr.notify(signal_pack.message).await;
                 }
-                Some(signal_pack) = set_enable_ac_resiver.recv() => {
+                Some(signal_pack) = set_enable_ac_receiver.recv() => {
                     let _ = self_addr.notify(signal_pack.message).await;
                 }
-                Some(signal_pack) = set_battery_profile_resiver.recv() => {
+                Some(signal_pack) = set_battery_profile_receiver.recv() => {
                     let _ = self_addr.notify(signal_pack.message).await;
                 }
-                Some(signal_pack) = set_ac_profile_resiver.recv() => {
+                Some(signal_pack) = set_ac_profile_receiver.recv() => {
                     let _ = self_addr.notify(signal_pack.message).await;
                 }
                 else => break,
@@ -87,109 +177,128 @@ impl AsusPlatformThrottlePolicyActor {
     }
 }
 #[async_trait]
-impl Notifiable<GetAsusPlatformThrottlePolicy> for AsusPlatformThrottlePolicyActor {
-    async fn notify(&mut self, _: GetAsusPlatformThrottlePolicy, _: &Context<Self>) {
-        let is_battery_enabled = is_battery_throttle_policy_enabled()
-            .await
-            .report_with_context("is_battery_throttle_policy_enabled");
-        let battery_profile = get_battery_throttle_policy()
-            .await
-            .report_with_context("get_battery_throttle_policy");
-        let is_ac_enabled = is_ac_throttle_policy_enabled()
-            .await
-            .report_with_context("is_ac_throttle_policy_enabled");
-        let ac_profile = get_ac_throttle_policy()
-            .await
-            .report_with_context("get_ac_throttle_policy");
+impl Notifiable<AsusPlatformThrottlePolicyGet> for AsusPlatformThrottlePolicyActor {
+    async fn notify(&mut self, _: AsusPlatformThrottlePolicyGet, _: &Context<Self>) {
+        app_logger(format!(
+            "[AsusPlatformThrottlePolicy] AsusPlatformThrottlePolicyGet"
+        ));
 
-        if self.is_battery_enabled == is_battery_enabled
-            && self.battery_profile == battery_profile
-            && self.is_ac_enabled == is_ac_enabled
-            && self.ac_profile == ac_profile
-        {
-            return;
-        }
-        self.is_battery_enabled = is_battery_enabled;
-        self.battery_profile = battery_profile;
-        self.is_ac_enabled = is_ac_enabled;
-        self.ac_profile = ac_profile;
-        self.send_signal();
+        self.update_throttle_policy(AsusPlatformThrottlePolicyResult {
+            operation: AsusPlatformThrottlePolicyOperation::Get,
+            status: crate::core::enums::StatusOperationPiece::Success,
+        }).await;
     }
 }
 
 #[async_trait]
-impl Notifiable<SetEnableACAsusPlatformThrottlePolicy> for AsusPlatformThrottlePolicyActor {
-    async fn notify(&mut self, msg: SetEnableACAsusPlatformThrottlePolicy, _: &Context<Self>) {
-        let _ = set_ac_throttle_policy_enabled(msg.enable)
-            .await
-            .report_with_context("set_ac_throttle_policy_enabled");
-        let is_ac_enabled = is_ac_throttle_policy_enabled()
-            .await
-            .report_with_context("is_ac_throttle_policy_enabled");
+impl Notifiable<AsusPlatformThrottlePolicySetEnableAC> for AsusPlatformThrottlePolicyActor {
+    async fn notify(&mut self, msg: AsusPlatformThrottlePolicySetEnableAC, _: &Context<Self>) {
+        app_logger(format!(
+            "[AsusPlatformThrottlePolicy] AsusPlatformThrottlePolicySetEnableAC: {}",
+            msg.enable
+        ));
 
-        if self.is_ac_enabled == is_ac_enabled {
+        if let Err(e) = set_ac_throttle_policy_enabled(msg.enable).await {
+            app_logger(format!(
+                "[AsusPlatformThrottlePolicy] set_ac_throttle_policy_enabled: {}",
+                e
+            ));
+            self.send_signal(AsusPlatformThrottlePolicyResult {
+                operation: AsusPlatformThrottlePolicyOperation::SetEnableAC,
+                status: crate::core::enums::StatusOperationPiece::Error,
+            });
             return;
         }
-        self.is_ac_enabled = is_ac_enabled;
-        self.send_signal();
+
+        self.update_throttle_policy(AsusPlatformThrottlePolicyResult {
+            operation: AsusPlatformThrottlePolicyOperation::SetEnableAC,
+            status: crate::core::enums::StatusOperationPiece::Success,
+        }).await;
     }
 }
 
 #[async_trait]
-impl Notifiable<SetEnableBatteryAsusPlatformThrottlePolicy> for AsusPlatformThrottlePolicyActor {
-    async fn notify(&mut self, msg: SetEnableBatteryAsusPlatformThrottlePolicy, _: &Context<Self>) {
-        let _ = set_battery_throttle_policy_enabled(msg.enable)
-            .await
-            .report_with_context("set_battery_throttle_policy_enabled");
-        let is_battery_enabled = is_battery_throttle_policy_enabled()
-            .await
-            .report_with_context("is_battery_throttle_policy_enabled");
+impl Notifiable<AsusPlatformThrottlePolicySetEnableBattery> for AsusPlatformThrottlePolicyActor {
+    async fn notify(&mut self, msg: AsusPlatformThrottlePolicySetEnableBattery, _: &Context<Self>) {
+        app_logger(format!(
+            "[AsusPlatformThrottlePolicy] AsusPlatformThrottlePolicySetEnableBattery: {}",
+            msg.enable
+        ));
 
-        if self.is_battery_enabled == is_battery_enabled {
+        if let Err(e) = set_battery_throttle_policy_enabled(msg.enable).await {
+            app_logger(format!(
+                "[AsusPlatformThrottlePolicy] set_battery_throttle_policy_enabled: {}",
+                e
+            ));
+            self.send_signal(AsusPlatformThrottlePolicyResult {
+                operation: AsusPlatformThrottlePolicyOperation::SetEnableBattery,
+                status: crate::core::enums::StatusOperationPiece::Error,
+            });
             return;
         }
-        self.is_battery_enabled = is_battery_enabled;
-        self.send_signal();
+
+        self.update_throttle_policy(AsusPlatformThrottlePolicyResult {
+            operation: AsusPlatformThrottlePolicyOperation::SetEnableBattery,
+            status: crate::core::enums::StatusOperationPiece::Success,
+        }).await;
     }
 }
 
 #[async_trait]
-impl Notifiable<SetACProfileAsusPlatformThrottlePolicy> for AsusPlatformThrottlePolicyActor {
-    async fn notify(&mut self, msg: SetACProfileAsusPlatformThrottlePolicy, _: &Context<Self>) {
-        let _ = set_ac_throttle_policy(msg.profile)
-            .await
-            .report_with_context("set_ac_throttle_policy");
-        let ac_profile = get_ac_throttle_policy()
-            .await
-            .report_with_context("get_ac_throttle_policy");
+impl Notifiable<AsusPlatformThrottlePolicySetACProfile> for AsusPlatformThrottlePolicyActor {
+    async fn notify(&mut self, msg: AsusPlatformThrottlePolicySetACProfile, _: &Context<Self>) {
+        app_logger(format!(
+            "[AsusPlatformThrottlePolicy] AsusPlatformThrottlePolicySetACProfile: {:#?}",
+            msg.profile
+        ));
 
-        if self.ac_profile == ac_profile {
+        if let Err(e) = set_ac_throttle_policy(msg.profile).await {
+            app_logger(format!(
+                "[AsusPlatformThrottlePolicy] set_ac_throttle_policy: {}",
+                e
+            ));
+            self.send_signal(AsusPlatformThrottlePolicyResult {
+                operation: AsusPlatformThrottlePolicyOperation::SetACProfile,
+                status: crate::core::enums::StatusOperationPiece::Error,
+            });
             return;
         }
-        self.ac_profile = ac_profile;
-        self.send_signal();
+
+        self.update_throttle_policy(AsusPlatformThrottlePolicyResult {
+            operation: AsusPlatformThrottlePolicyOperation::SetACProfile,
+            status: crate::core::enums::StatusOperationPiece::Success,
+        }).await;
     }
 }
 
 #[async_trait]
-impl Notifiable<SetBatteryProfileAsusPlatformThrottlePolicy> for AsusPlatformThrottlePolicyActor {
+impl Notifiable<AsusPlatformThrottlePolicySetBatteryProfile> for AsusPlatformThrottlePolicyActor {
     async fn notify(
         &mut self,
-        msg: SetBatteryProfileAsusPlatformThrottlePolicy,
+        msg: AsusPlatformThrottlePolicySetBatteryProfile,
         _: &Context<Self>,
     ) {
-        let _ = set_battery_throttle_policy(msg.profile)
-            .await
-            .report_with_context("set_battery_throttle_policy");
-        let battery_profile = get_battery_throttle_policy()
-            .await
-            .report_with_context("get_battery_throttle_policy");
+        app_logger(format!(
+            "[AsusPlatformThrottlePolicy] AsusPlatformThrottlePolicySetBatteryProfile: {:#?}",
+            msg.profile
+        ));
 
-        if self.battery_profile == battery_profile {
+        if let Err(e) = set_battery_throttle_policy(msg.profile).await {
+            app_logger(format!(
+                "[AsusPlatformThrottlePolicy] set_battery_throttle_policy: {}",
+                e
+            ));
+            self.send_signal(AsusPlatformThrottlePolicyResult {
+                operation: AsusPlatformThrottlePolicyOperation::SetBatteryProfile,
+                status: crate::core::enums::StatusOperationPiece::Error,
+            });
             return;
         }
-        self.battery_profile = battery_profile;
-        self.send_signal();
+
+        self.update_throttle_policy(AsusPlatformThrottlePolicyResult {
+            operation: AsusPlatformThrottlePolicyOperation::SetBatteryProfile,
+            status: crate::core::enums::StatusOperationPiece::Success,
+        }).await;
     }
 }
 
@@ -197,6 +306,10 @@ pub async fn create_asus_platform_throttle_policy_actor() {
     let context = Context::<AsusPlatformThrottlePolicyActor>::new();
     let addr = context.address();
     let actor = AsusPlatformThrottlePolicyActor::new(addr).await;
-    actor.send_signal();
+    actor.send_signal(AsusPlatformThrottlePolicyResult {
+        operation: AsusPlatformThrottlePolicyOperation::Init,
+        status: crate::core::enums::StatusOperationPiece::Success,
+    });
+    app_logger(format!("[AsusPlatformThrottlePolicy] actor created"));
     spawn(context.run(actor));
 }

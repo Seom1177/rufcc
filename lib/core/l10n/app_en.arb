@@ -330,5 +330,13 @@
     },
     "platform_throttle_set_error": "Failed to update quiet mode policy",
     "platform_status_enabled": "Enabled",
-    "platform_status_disabled": "Disabled"
+    "platform_status_disabled": "Disabled",
+    "fan_curve_get_success": "Fan curves loaded successfully",
+    "fan_curve_get_error": "Failed to load fan curves",
+    "fan_curve_set_success": "Fan curve updated successfully",
+    "fan_curve_set_error": "Failed to update fan curve",
+    "fan_curve_reset_success": "Fan curves reset to factory defaults",
+    "fan_curve_reset_error": "Failed to reset fan curves",
+    "fan_curve_set_to_all_success": "All fan curves updated successfully",
+    "fan_curve_set_to_all_error": "Failed to update all fan curves"
 }

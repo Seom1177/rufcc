@@ -8,6 +8,10 @@ enum AsusFanSelected { cpu, gpu, mid, all }
 
 class AsusFanState extends Equatable {
   const AsusFanState({
+    this.lastOperation = const AsusFanCurvesResult(
+      operation: AsusFanCurvesOperation.init,
+      status: StatusOperationPiece.success,
+    ),
     this.selectedFan = AsusFanSelected.cpu,
     this.isMultiFanViewMode = true,
     this.profile = RufPlatformProfile.balanced,
@@ -15,6 +19,7 @@ class AsusFanState extends Equatable {
     this.fanCurveGpu,
     this.fanCurveMid,
   });
+  final AsusFanCurvesResult lastOperation;
   final AsusFanSelected selectedFan;
   final bool isMultiFanViewMode;
   final RufPlatformProfile profile;
@@ -23,6 +28,7 @@ class AsusFanState extends Equatable {
   final CurveDataPiece? fanCurveMid;
 
   AsusFanState copyWith({
+    AsusFanCurvesResult? lastOperation,
     AsusFanSelected? selectedFan,
     bool? isMultiFanViewMode,
     RufPlatformProfile? profile,
@@ -31,6 +37,7 @@ class AsusFanState extends Equatable {
     CurveDataPiece? fanCurveMid,
   }) {
     return AsusFanState(
+      lastOperation: lastOperation ?? this.lastOperation,
       selectedFan: selectedFan ?? this.selectedFan,
       isMultiFanViewMode: isMultiFanViewMode ?? this.isMultiFanViewMode,
       profile: profile ?? this.profile,
@@ -42,6 +49,7 @@ class AsusFanState extends Equatable {
 
   @override
   List<Object?> get props => [
+    lastOperation,
     selectedFan,
     isMultiFanViewMode,
     profile,

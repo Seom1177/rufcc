@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
+import 'package:stream_transform/stream_transform.dart';
 
 part 'asus_fan_event.dart';
 part 'asus_fan_state.dart';
@@ -17,8 +18,16 @@ class AsusFanBloc extends HydratedBloc<AsusFanEvent, AsusFanState> {
     on<AsusFanEventGetCurves>(_getCurves);
     on<AsusFanEventResetCurvesDefault>(_resetFanCurvesDefaultAsus);
     on<AsusFanEventSetProfile>(_setProfile);
-    on<AsusFanEventSetCurve>(_setCurve);
-    on<AsusFanEventSetCurveToAll>(_setCurveToAll);
+    on<AsusFanEventSetCurve>(
+      _setCurve,
+      transformer: (events, mapper) =>
+          events.debounce(const Duration(seconds: 3)).switchMap(mapper),
+    );
+    on<AsusFanEventSetCurveToAll>(
+      _setCurveToAll,
+      transformer: (events, mapper) =>
+          events.debounce(const Duration(seconds: 3)).switchMap(mapper),
+    );
     on<AsusFanEventSetMultiFanViewMode>(_setViewMode);
     on<AsusFanEventSetSelectedFan>(_setSelectedFan);
 
@@ -59,6 +68,7 @@ class AsusFanBloc extends HydratedBloc<AsusFanEvent, AsusFanState> {
 
       add(
         _AsusFanEventSubscriptionUpdated(
+          lastOperation: message.lastOperation,
           selectedFan: selectedFan,
           profile: message.profile,
           fanCurveCpu: fanCurveCpu,
@@ -132,6 +142,7 @@ class AsusFanBloc extends HydratedBloc<AsusFanEvent, AsusFanState> {
   ) {
     emit(
       state.copyWith(
+        lastOperation: event.lastOperation,
         selectedFan: event.selectedFan,
         profile: event.profile,
         fanCurveCpu: event.fanCurveCpu,

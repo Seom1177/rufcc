@@ -4,8 +4,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:rufcc/core/widgets/container_rufcc.dart';
 import 'package:rufcc/core/widgets/dropdown_rufcc.dart';
 import 'package:rufcc/core/l10n/app_localizations.dart';
+import 'package:rufcc/core/widgets/snackbar_rufcc.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
 import 'package:rufcc/vendor/asus/features/fan/bloc/asus_fan_bloc.dart';
+import 'package:rufcc/vendor/asus/features/fan/bloc/extensions/fan_message_extension.dart';
 import 'package:rufcc/vendor/asus/features/fan/view/widgets/asus_fan_curve_card.dart';
 
 class AsusFanScreen extends StatelessWidget {
@@ -15,7 +17,19 @@ class AsusFanScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => AsusFanBloc(),
-      child: const _FanScreenContent(),
+      child: BlocListener<AsusFanBloc, AsusFanState>(
+        listener: (context, state) {
+          final message = state.getLocalizedMessage(context);
+          if (message != null) {
+            showSnackBarRufcc(
+              context: context,
+              status: state.lastOperation.status,
+              message: message,
+            );
+          }
+        },
+        child: const _FanScreenContent(),
+      ),
     );
   }
 }

@@ -39,12 +39,14 @@ final class AsusFanEventSetSelectedFan extends AsusFanEvent {
 
 final class _AsusFanEventSubscriptionUpdated extends AsusFanEvent {
   _AsusFanEventSubscriptionUpdated({
+    this.lastOperation,
     this.profile,
     this.fanCurveCpu,
     this.fanCurveGpu,
     this.fanCurveMid,
     this.selectedFan,
   });
+  final AsusFanCurvesResult? lastOperation;
   final RufPlatformProfile? profile;
   final CurveDataPiece? fanCurveCpu;
   final CurveDataPiece? fanCurveGpu;

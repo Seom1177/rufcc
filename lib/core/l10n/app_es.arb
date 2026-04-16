@@ -81,5 +81,13 @@
     "platform_throttle_set_battery_profile_success": "Perfil de modo silencioso en batería actualizado a {profile}",
     "platform_throttle_set_error": "Error al actualizar la política de modo silencioso",
     "platform_status_enabled": "Habilitado",
-    "platform_status_disabled": "Deshabilitado"
+    "platform_status_disabled": "Deshabilitado",
+    "fan_curve_get_success": "Curvas de ventilador cargadas correctamente",
+    "fan_curve_get_error": "Error al cargar las curvas de ventilador",
+    "fan_curve_set_success": "Curva de ventilador actualizada correctamente",
+    "fan_curve_set_error": "Error al actualizar la curva de ventilador",
+    "fan_curve_reset_success": "Curvas de ventilador restablecidas a los valores de fábrica",
+    "fan_curve_reset_error": "Error al restablecer las curvas de ventilador",
+    "fan_curve_set_to_all_success": "Todas las curvas de ventilador actualizadas correctamente",
+    "fan_curve_set_to_all_error": "Error al actualizar todas las curvas de ventilador"
 }

@@ -1,7 +1,15 @@
 part of 'asus_platform_cubit.dart';
 
+enum AsusPlatformEntityStatus {
+  chargeLimit,
+  eppPolicy,
+  platformProfile,
+  throttlePolicy,
+}
+
 class AsusPlatformState extends Equatable {
   const AsusPlatformState({
+    this.entityStatus = AsusPlatformEntityStatus.chargeLimit,
     this.isChargeLimitSupported = false,
     this.isThrottlePolicySupported = false,
     this.chargeLimit,
@@ -9,6 +17,9 @@ class AsusPlatformState extends Equatable {
     this.platformProfile,
     this.throttlePolicy,
   });
+
+  // Notification
+  final AsusPlatformEntityStatus entityStatus;
 
   // supported features
   final bool isChargeLimitSupported;
@@ -27,6 +38,7 @@ class AsusPlatformState extends Equatable {
   final AsusPlatformThrottlePolicySignal? throttlePolicy;
 
   AsusPlatformState copyWith({
+    AsusPlatformEntityStatus? entityStatus,
     bool? isChargeLimitSupported,
     bool? isThrottlePolicySupported,
     AsusPlatformChargeLimitSignal? chargeLimit,
@@ -35,6 +47,7 @@ class AsusPlatformState extends Equatable {
     AsusPlatformThrottlePolicySignal? throttlePolicy,
   }) {
     return AsusPlatformState(
+      entityStatus: entityStatus ?? this.entityStatus,
       isChargeLimitSupported:
           isChargeLimitSupported ?? this.isChargeLimitSupported,
       isThrottlePolicySupported:
@@ -48,6 +61,7 @@ class AsusPlatformState extends Equatable {
 
   @override
   List<Object?> get props => [
+    entityStatus,
     isChargeLimitSupported,
     isThrottlePolicySupported,
     chargeLimit,

@@ -21,7 +21,7 @@ unimplemented = "warn"
 [dependencies]
 rinf = "8.10.0"
 serde = { version = "1.0.228", features = ["derive"] }
-tokio = { version = "1.51.1", features = ["rt", "macros", "time"] }
+tokio = { version = "1.52.0", features = ["rt", "macros", "time"] }
 async-trait = "0.1.89"
 messages = "0.3.1"
 serde_json = "1.0.149"
@@ -33,7 +33,7 @@ rog_profiles = { git = "https://gitlab.com/asus-linux/asusctl.git", package = "r
 
 # System tray support
 zbus = { version = "5.14.0", default-features = false, features = ["tokio"] }
-ksni = "0.3.3"
+ksni = "0.3.4"
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 
 # Uncomment below to target the web.

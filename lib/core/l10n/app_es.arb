@@ -65,5 +65,21 @@
     "screen_arura_sync": "Sincronización Aura",
     "screen_anime_matrix": "Anime Matrix",
     "screen_armoury": "Armoury",
-    "power_section_platform_label": "Configuración de energía"
+    "power_section_platform_label": "Configuración de energía",
+    "platform_charge_limit_set_success": "Límite de carga de batería establecido en {value}%",
+    "platform_charge_limit_set_error": "Error al establecer el límite de carga de la batería",
+    "platform_epp_set_enable_success": "Política EPP {status}",
+    "platform_epp_set_performance_success": "Política EPP para rendimiento actualizada a {value}",
+    "platform_epp_set_balanced_success": "Política EPP para equilibrio actualizada a {value}",
+    "platform_epp_set_low_power_success": "Política EPP para bajo consumo actualizada a {value}",
+    "platform_epp_set_error": "Error al actualizar la política EPP",
+    "platform_profile_set_success": "Perfil de plataforma cambiado correctamente",
+    "platform_profile_set_error": "Error al cambiar el perfil de plataforma",
+    "platform_throttle_set_enable_ac_success": "Modo silencioso en CA {status}",
+    "platform_throttle_set_enable_battery_success": "Modo silencioso en batería {status}",
+    "platform_throttle_set_ac_profile_success": "Perfil de modo silencioso en CA actualizado a {profile}",
+    "platform_throttle_set_battery_profile_success": "Perfil de modo silencioso en batería actualizado a {profile}",
+    "platform_throttle_set_error": "Error al actualizar la política de modo silencioso",
+    "platform_status_enabled": "Habilitado",
+    "platform_status_disabled": "Deshabilitado"
 }

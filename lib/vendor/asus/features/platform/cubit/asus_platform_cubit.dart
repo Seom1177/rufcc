@@ -36,6 +36,7 @@ class AsusPlatformCubit extends Cubit<AsusPlatformState> {
           }
           emit(
             state.copyWith(
+              entityStatus: AsusPlatformEntityStatus.chargeLimit,
               isChargeLimitSupported: supported,
               chargeLimit: signal.message,
             ),
@@ -51,6 +52,7 @@ class AsusPlatformCubit extends Cubit<AsusPlatformState> {
           }
           emit(
             state.copyWith(
+              entityStatus: AsusPlatformEntityStatus.eppPolicy,
               isThrottlePolicySupported: supported,
               eppPolicy: signal.message,
             ),
@@ -67,6 +69,7 @@ class AsusPlatformCubit extends Cubit<AsusPlatformState> {
       }
       emit(
         state.copyWith(
+          entityStatus: AsusPlatformEntityStatus.platformProfile,
           isThrottlePolicySupported: supported,
           platformProfile: signal.message,
         ),
@@ -83,6 +86,7 @@ class AsusPlatformCubit extends Cubit<AsusPlatformState> {
           }
           emit(
             state.copyWith(
+              entityStatus: AsusPlatformEntityStatus.throttlePolicy,
               isThrottlePolicySupported: supported,
               throttlePolicy: signal.message,
             ),

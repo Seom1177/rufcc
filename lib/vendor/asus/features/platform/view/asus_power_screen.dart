@@ -3,12 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:rufcc/core/widgets/container_rufcc.dart';
 import 'package:rufcc/core/l10n/app_localizations.dart';
+import 'package:rufcc/core/widgets/snackbar_rufcc.dart';
 import 'package:rufcc/vendor/asus/features/platform/cubit/asus_platform_cubit.dart';
 
 import 'widgets/asus_charge_limit_setting.dart';
 import 'widgets/asus_epp_policy_settings.dart';
 import 'widgets/asus_platform_profile_setting.dart';
 import 'widgets/asus_throttle_policy_settings.dart';
+import '../cubit/extensions/platform_message_extension.dart';
 
 class AsusPowerSettingsScreen extends StatelessWidget {
   const AsusPowerSettingsScreen({super.key});
@@ -17,7 +19,20 @@ class AsusPowerSettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => AsusPlatformCubit(),
-      child: const _AsusPlatformView(),
+      child: BlocListener<AsusPlatformCubit, AsusPlatformState>(
+        listener: (context, state) {
+          final message = state.getLocalizedMessage(context);
+
+          if (message != null) {
+            showSnackBarRufcc(
+              context: context,
+              status: state.getStatus(),
+              message: message,
+            );
+          }
+        },
+        child: const _AsusPlatformView(),
+      ),
     );
   }
 }

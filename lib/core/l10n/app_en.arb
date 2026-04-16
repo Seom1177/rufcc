@@ -266,5 +266,69 @@
     "settings_not_supported_label": "Not supported",
     "@settings_not_supported_label": {
         "description": "Label for the 'Not supported'"
-    }
+    },
+    "platform_charge_limit_set_success": "Battery charge limit set to {value}%",
+    "@platform_charge_limit_set_success": {
+        "description": "Success message when setting battery charge limit",
+        "placeholders": {
+            "value": {
+                "type": "int"
+            }
+        }
+    },
+    "platform_charge_limit_set_error": "Failed to set battery charge limit",
+    "platform_epp_set_enable_success": "EPP policy {status}",
+    "@platform_epp_set_enable_success": {
+        "description": "Success message when enabling/disabling EPP policy",
+        "placeholders": {
+            "status": {
+                "type": "String"
+            }
+        }
+    },
+    "platform_epp_set_performance_success": "EPP policy for performance state updated to {value}",
+    "platform_epp_set_balanced_success": "EPP policy for balanced state updated to {value}",
+    "platform_epp_set_low_power_success": "EPP policy for low power state updated to {value}",
+    "platform_epp_set_error": "Failed to update EPP policy",
+    "platform_profile_set_success": "Platform profile changed successfully",
+    "platform_profile_set_error": "Failed to change platform profile",
+    "platform_throttle_set_enable_ac_success": "Quiet mode on AC {status}",
+    "@platform_throttle_set_enable_ac_success": {
+        "description": "Success message when enabling/disabling throttle policy on AC",
+        "placeholders": {
+            "status": {
+                "type": "String"
+            }
+        }
+    },
+    "platform_throttle_set_enable_battery_success": "Quiet mode on battery {status}",
+    "@platform_throttle_set_enable_battery_success": {
+        "description": "Success message when enabling/disabling throttle policy on battery",
+        "placeholders": {
+            "status": {
+                "type": "String"
+            }
+        }
+    },
+    "platform_throttle_set_ac_profile_success": "Quiet mode profile on AC updated to {profile}",
+    "@platform_throttle_set_ac_profile_success": {
+        "description": "Success message when setting throttle profile on AC",
+        "placeholders": {
+            "profile": {
+                "type": "String"
+            }
+        }
+    },
+    "platform_throttle_set_battery_profile_success": "Quiet mode profile on battery updated to {profile}",
+    "@platform_throttle_set_battery_profile_success": {
+        "description": "Success message when setting throttle profile on battery",
+        "placeholders": {
+            "profile": {
+                "type": "String"
+            }
+        }
+    },
+    "platform_throttle_set_error": "Failed to update quiet mode policy",
+    "platform_status_enabled": "Enabled",
+    "platform_status_disabled": "Disabled"
 }

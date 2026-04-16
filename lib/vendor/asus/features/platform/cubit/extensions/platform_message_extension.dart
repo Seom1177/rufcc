@@ -13,10 +13,9 @@ extension AsusPlatformMessage on AsusPlatformState {
       case AsusPlatformEntityStatus.chargeLimit:
         if (chargeLimit == null) return null;
         final lastOp = chargeLimit!.lastOperation;
-        if (lastOp.operation == AsusPlatformChargeLimitOperation.init) {
-          return null;
-        }
-        if (lastOp.operation == AsusPlatformChargeLimitOperation.get) {
+        if (lastOp.operation == AsusPlatformChargeLimitOperation.init ||
+            (lastOp.operation == AsusPlatformChargeLimitOperation.get &&
+                lastOp.status != StatusOperationPiece.success)) {
           return null;
         }
 

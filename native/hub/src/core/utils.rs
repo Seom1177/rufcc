@@ -1,6 +1,7 @@
 use std::{env, fs};
 
 use crate::core::enums::OEM;
+use crate::core::error::app_logger;
 use crate::core::structs::{OsInfo, Vendor};
 
 // Only Laptop info
@@ -23,63 +24,113 @@ pub fn get_bios_version() -> Result<String, String> {
 }
 
 pub fn get_vendor() -> Vendor {
-    let vendor = get_product_family().unwrap_or_default().to_lowercase();
+    let board_name = match get_board_name() {
+        Ok(name) => name,
+        Err(e) => {
+            app_logger(format!(
+                "[Vendor] Failed to get board name with error {}",
+                e,
+            ));
+            "Unknown".to_string()
+        }
+    };
+    let product_family = match get_product_family() {
+        Ok(name) => name,
+        Err(e) => {
+            app_logger(format!(
+                "[Vendor] Failed to get product family with error {}",
+                e,
+            ));
+            "Unknown".to_string()
+        }
+    };
+    let bios_version = match get_bios_version() {
+        Ok(name) => name,
+        Err(e) => {
+            app_logger(format!(
+                "[Vendor] Failed to get bios version with error {}",
+                e,
+            ));
+            "Unknown".to_string()
+        }
+    };
+
+    let mut oem = OEM::Other;
     let mut serie = "".to_string();
 
-    if vendor.contains("asus") {
-        if vendor.contains("tuf") {
+    // TODO: need more references
+    if product_family.to_lowercase().contains("asus") {
+        oem = OEM::Asus;
+        if product_family.to_lowercase().contains("tuf") {
             serie = "TUF".to_string();
-        } else if vendor.contains("rog") {
+        } else if product_family.to_lowercase().contains("rog") {
             serie = "ROG".to_string();
         }
-        return Vendor {
-            oem: OEM::Asus,
-            serie,
-        };
     }
 
-    Vendor {
-        oem: OEM::Other,
+    return Vendor {
+        oem,
         serie,
-    }
+        board_name,
+        product_family,
+        bios_version,
+    };
 }
 
 // Os Info
-pub fn get_os_info() -> OsInfo {
-    let content = fs::read_to_string("/etc/os-release")
-        .ok()
-        .unwrap_or_default();
-
-    let mut name = None;
-    let mut version = None;
-
-    for line in content.lines() {
-        if line.starts_with("NAME=") {
-            name = Some(
-                line.trim_start_matches("NAME=")
-                    .trim_matches('"')
-                    .to_string(),
-            );
-        }
-        if line.starts_with("VERSION=") {
-            version = Some(
-                line.trim_start_matches("VERSION=")
-                    .trim_matches('"')
-                    .to_string(),
-            );
-        }
-    }
-
-    OsInfo {
-        name: name.unwrap_or("".to_string()),
-        version: version.unwrap_or("".to_string()),
-    }
-}
-
-pub fn get_session_type() -> String {
+pub fn get_session_type() -> Result<String, String> {
     env::var("XDG_SESSION_TYPE")
         .ok()
         .as_deref()
-        .unwrap_or_default()
-        .to_string()
+        .map(|s| s.to_string())
+        .ok_or_else(|| "Unknown".to_string())
+}
+
+pub fn get_os_info() -> OsInfo {
+    let mut name = String::new();
+    let mut version = String::new();
+    match fs::read_to_string("/etc/os-release") {
+        Ok(content) => {
+            for line in content.lines() {
+                if line.starts_with("NAME=") {
+                    name = line
+                        .trim_start_matches("NAME=")
+                        .trim_matches('"')
+                        .to_string();
+                }
+                if line.starts_with("VERSION=") {
+                    version = line
+                        .trim_start_matches("VERSION=")
+                        .trim_matches('"')
+                        .to_string();
+                }
+            }
+            if name.is_empty() {
+                app_logger("[OsInfo] Failed to get os name".to_string());
+            }
+            if version.is_empty() {
+                app_logger("[OsInfo] Failed to get os version".to_string());
+            }
+        }
+        Err(e) => {
+            app_logger(format!("[OsInfo] Failed to get os info with error {}", e,));
+        }
+    };
+
+    let session_type = match get_session_type() {
+        Ok(name) => name,
+        Err(e) => {
+            app_logger(format!(
+                "[OsInfo] Failed to get session type with error {}",
+                e,
+            ));
+            "N/A".to_string()
+        }
+    };
+
+    OsInfo {
+        session_type,
+        name,
+        version,
+    }
 }

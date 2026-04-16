@@ -6,50 +6,32 @@ mod utils;
 mod fan_curves;
 pub mod platform;
 
-use messages::prelude::Context;
 use tokio::spawn;
 
 use crate::{
     core::error::app_logger,
     vendor::asus::{
-        enums::AsusdInterfacesNames,
-        fan_curves::create_asus_fan_curves_actors,
-        platform::create_asus_platform_actors,
-        signals::AsusStatusSignal,
-        utils::{get_asus_features, is_asusd_enabled},
+        enums::AsusdInterfacesNames, fan_curves::create_asus_fan_curves_actors,
+        platform::create_asus_platform_actors, signals::AsusStatusSignal, utils::get_asus_features,
     },
 };
 
-use messages::prelude::*;
 use rinf::RustSignal;
-pub struct AsusActor {}
 
-impl Actor for AsusActor {}
+pub async fn create_asus_signal() {
+    // Asus system info
+    let is_asusd_enabled = utils::is_asusd_enabled();
+    let interfaces = utils::get_asus_features().await;
 
-impl AsusActor {
-    pub async fn new(_addr: Address<Self>) -> Self {
-        let is_asusd_enabled = utils::is_asusd_enabled();
-        let interfaces = utils::get_asus_features().await;
-
-        // Send initial state immediately, because this values won't change
-        AsusStatusSignal {
-            is_asusd_enabled,
-            interfaces,
-        }
-        .send_signal_to_dart();
-
-        AsusActor {}
+    // Send initial state immediately, because this values won't change
+    AsusStatusSignal {
+        is_asusd_enabled: is_asusd_enabled.clone(),
+        interfaces,
     }
-}
-
-pub async fn create_asus_actors() {
-    // Actor system info
-    let system_info_context = Context::new();
-    let system_info_addr = system_info_context.address();
-    spawn(system_info_context.run(AsusActor::new(system_info_addr).await));
+    .send_signal_to_dart();
 
     // spawn asus features actors if its supported
-    if !is_asusd_enabled() {
+    if !is_asusd_enabled {
         app_logger("[Asusd] is not enabled :(".to_string());
         return;
     }

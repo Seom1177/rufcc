@@ -1,18 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:rufcc/features/system/cubit/system_cubit.dart';
 import 'package:rufcc/vendor/utils/asset_utils.dart';
 import 'package:rufcc/core/l10n/app_localizations.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart' as rust;
 import 'hardware_info_row.dart';
 
 class SystemInfoCard extends StatelessWidget {
-  const SystemInfoCard({super.key, this.info});
-  final rust.SystemInfoSignal? info;
+  const SystemInfoCard({super.key});
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final routeImage = getLaptopModelImageRoute(info?.vendor);
+    final osInfo = context.select<SystemCubit, rust.OsInfo>(
+      (cubit) => cubit.state.osInfo,
+    );
+    final vendor = context.select<SystemCubit, rust.Vendor>(
+      (cubit) => cubit.state.vendor,
+    );
+    final routeImage = getLaptopModelImageRoute(vendor);
 
     return Card(
       elevation: 0,
@@ -65,7 +72,7 @@ class SystemInfoCard extends StatelessWidget {
                     bottom: 10,
                     left: 20,
                     child: Text(
-                      info?.productFamily ?? 'UNKNOWN FAMILY',
+                      vendor.productFamily,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         letterSpacing: 2,
@@ -84,7 +91,7 @@ class SystemInfoCard extends StatelessWidget {
                   HardwareInfoRow(
                     icon: Icons.developer_board_rounded,
                     label: AppLocalizations.of(context)!.board_name,
-                    value: info?.boardName ?? 'Unknown',
+                    value: vendor.boardName,
                   ),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12.0),
@@ -93,7 +100,7 @@ class SystemInfoCard extends StatelessWidget {
                   HardwareInfoRow(
                     icon: LucideIcons.terminal,
                     label: AppLocalizations.of(context)!.bios_version,
-                    value: info?.biosVersion ?? 'Unknown',
+                    value: vendor.biosVersion,
                   ),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12.0),
@@ -102,7 +109,7 @@ class SystemInfoCard extends StatelessWidget {
                   HardwareInfoRow(
                     icon: LucideIcons.monitorCog,
                     label: AppLocalizations.of(context)!.os_name,
-                    value: info?.osInfo.name ?? 'Unknown',
+                    value: osInfo.name,
                   ),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12.0),
@@ -111,7 +118,7 @@ class SystemInfoCard extends StatelessWidget {
                   HardwareInfoRow(
                     icon: LucideIcons.history,
                     label: AppLocalizations.of(context)!.os_version,
-                    value: info?.osInfo.version ?? 'Unknown',
+                    value: osInfo.version,
                   ),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12.0),
@@ -120,7 +127,7 @@ class SystemInfoCard extends StatelessWidget {
                   HardwareInfoRow(
                     icon: LucideIcons.layoutTemplate,
                     label: AppLocalizations.of(context)!.session_type,
-                    value: info?.sessionType ?? 'Unknown',
+                    value: osInfo.sessionType,
                   ),
                 ],
               ),

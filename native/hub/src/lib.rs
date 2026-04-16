@@ -10,7 +10,7 @@ use rinf::{dart_shutdown, write_interface};
 use crate::{
     core::{enums::OEM, error::app_logger, utils::get_vendor},
     system::create_system_actors,
-    vendor::asus::create_asus_actors,
+    vendor::asus::create_asus_signal,
 };
 
 // Uncomment below to target the web.
@@ -33,7 +33,7 @@ async fn main() {
     let oem = get_vendor().oem;
     if oem == OEM::Asus {
         app_logger("[Oem] Detect Asus".to_string());
-        create_asus_actors().await;
+        create_asus_signal().await;
     }
 
     // Keep the main function running until Dart shutdown.

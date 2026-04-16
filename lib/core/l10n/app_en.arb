@@ -338,5 +338,38 @@
     "fan_curve_reset_success": "Fan curves reset to factory defaults",
     "fan_curve_reset_error": "Failed to reset fan curves",
     "fan_curve_set_to_all_success": "All fan curves updated successfully",
-    "fan_curve_set_to_all_error": "Failed to update all fan curves"
+    "fan_curve_set_to_all_error": "Failed to update all fan curves",
+    "about_description": "Graphical interface for the administration of functions for Asus laptops (ROG, TUF, ProArt, etc), serves as a GUI for asusctl and others, allowing hardware options to be modified without the need for command lines and improving the user experience of the original ROGCC.",
+    "@about_description": {
+        "description": "Description of the app in the about screen"
+    },
+    "about_requirements_title": "Requirements",
+    "@about_requirements_title": {
+        "description": "Title for the requirements section in the about screen"
+    },
+    "about_thanks_title": "Acknowledgments",
+    "@about_thanks_title": {
+        "description": "Title for the acknowledgments section in the about screen"
+    },
+    "about_thanks_footer": "And many more open source projects, without them this project would not be possible.",
+    "@about_thanks_footer": {
+        "description": "Footer message in the about screen"
+    },
+    "about_requirements_asusd_tooltip": "Asusd is essential for managing advanced features on your ASUS {serie}. Without it, many hardware controls will be unavailable.",
+    "@about_requirements_asusd_tooltip": {
+        "description": "Tooltip for Asusd requirement",
+        "placeholders": {
+            "serie": {
+                "type": "String"
+            }
+        }
+    },
+    "about_requirements_asuswmi_tooltip": "Asusd supports asus-wmi integration starting from Linux 6.19 onwards.",
+    "@about_requirements_asuswmi_tooltip": {
+        "description": "Tooltip for Asus-wmi requirement"
+    },
+    "about_requirements_wayland_tooltip": "Wayland is highly recommended over X11 for better security, performance, and multi-monitor scaling support.",
+    "@about_requirements_wayland_tooltip": {
+        "description": "Tooltip for Wayland requirement"
+    }
 }

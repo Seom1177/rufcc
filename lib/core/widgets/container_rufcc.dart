@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 class ContainerRufcc extends StatelessWidget {
-  // const MainLayout({super.key, required this.child});
   const ContainerRufcc({super.key, required this.child});
   final Widget child;
 
@@ -13,6 +12,7 @@ class ContainerRufcc extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: SizedBox(
         child: Container(
+          width: double.infinity,
           padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 12),
           color: colorScheme.surfaceContainerLow,
           child: child,

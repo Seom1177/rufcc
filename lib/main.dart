@@ -12,6 +12,7 @@ import 'package:rufcc/core/l10n/cubit/language_cubit.dart';
 import 'package:rufcc/core/l10n/l10n.dart';
 import 'package:rufcc/core/services/window_header_service.dart';
 import 'package:rufcc/core/theme/cubit/theme_cubit.dart';
+import 'package:rufcc/features/system/cubit/system_cubit.dart';
 import 'package:rufcc/features/systray/cubit/systray_cubit.dart';
 import 'package:rufcc/src/bindings/signals/signals.dart';
 import 'package:rinf/rinf.dart';
@@ -46,6 +47,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late final LanguageCubit _languageCubit;
   late final SystrayCubit _systrayCubit;
   late final NavigationCubit _navigationCubit;
+  late final SystemCubit _systemCubit;
 
   @override
   void initState() {
@@ -68,6 +70,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       systemLanguage:
           WidgetsBinding.instance.platformDispatcher.locale.languageCode,
     );
+    _systemCubit = SystemCubit();
   }
 
   void _updateNativeHeader(ThemeMode mode) {
@@ -106,6 +109,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         BlocProvider.value(value: _navigationCubit),
         BlocProvider.value(value: _systrayCubit),
         BlocProvider.value(value: _languageCubit),
+        BlocProvider.value(value: _systemCubit),
       ],
       child: MultiBlocListener(
         listeners: [

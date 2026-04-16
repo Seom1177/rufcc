@@ -85,15 +85,15 @@ class _ThrottleRow extends StatelessWidget {
           onSelected: (value) {
             if (value != null) onProfileChanged(value);
           },
-          dropdownMenuEntries: RufPlatformProfile.values
-              .map(
-                (e) => DropdownMenuEntry(
+          dropdownMenuEntries: [
+            for (final e in RufPlatformProfile.values)
+              if (e != RufPlatformProfile.custom)
+                DropdownMenuEntry(
                   leadingIcon: Icon(e.icon),
                   value: e,
                   label: e.toLocalizedLabel(l10n),
                 ),
-              )
-              .toList(),
+          ],
         ),
       ],
     );

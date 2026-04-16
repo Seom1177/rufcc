@@ -6,12 +6,13 @@ use std::sync::OnceLock;
 
 static SUPPORTED_FEATURES: OnceLock<HashSet<String>> = OnceLock::new();
 
-pub fn is_feature_supported_sync(feature: &str) -> bool {
-    SUPPORTED_FEATURES
-        .get()
-        .map(|features| features.contains(feature))
-        .unwrap_or(false)
-}
+/// This function is not used, but it is here for reference.
+// pub fn is_feature_supported_sync(feature: &str) -> bool {
+//     SUPPORTED_FEATURES
+//         .get()
+//         .map(|features| features.contains(feature))
+//         .unwrap_or(false)
+// }
 
 pub fn is_asusd_enabled() -> bool {
     if std::env::var("IS_DEV").is_ok() {

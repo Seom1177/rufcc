@@ -17,7 +17,7 @@ pub async fn set_platform_profile(platform_profile: RufPlatformProfile) -> Resul
     let proxy = get_platform_proxy().await?;
 
     proxy
-        .set_platform_profile(platform_profile.into())
+        .set_platform_profile(platform_profile.to_platform_profile().await)
         .await
         .map_err(RufError::PropertyAccess)
 }

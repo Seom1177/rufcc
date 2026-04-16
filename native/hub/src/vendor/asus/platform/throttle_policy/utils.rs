@@ -47,7 +47,7 @@ pub async fn get_battery_throttle_policy() -> Result<RufPlatformProfile, RufErro
 pub async fn set_battery_throttle_policy(profile: RufPlatformProfile) -> Result<(), RufError> {
     let proxy = get_platform_proxy().await?;
     proxy
-        .set_platform_profile_on_battery(profile.into())
+        .set_platform_profile_on_battery(profile.to_platform_profile().await)
         .await
         .map_err(RufError::PropertyAccess)
 }
@@ -63,7 +63,7 @@ pub async fn get_ac_throttle_policy() -> Result<RufPlatformProfile, RufError> {
 pub async fn set_ac_throttle_policy(profile: RufPlatformProfile) -> Result<(), RufError> {
     let proxy = get_platform_proxy().await?;
     proxy
-        .set_platform_profile_on_ac(profile.into())
+        .set_platform_profile_on_ac(profile.to_platform_profile().await)
         .await
         .map_err(RufError::PropertyAccess)
 }

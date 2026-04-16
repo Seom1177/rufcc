@@ -195,7 +195,7 @@
     "@power_platform_profile_balanced": {
         "description": "The label of the platform profile balanced"
     },
-    "power_platform_profile_low_power": "Low power",
+    "power_platform_profile_low_power": "Battery saving",
     "@power_platform_profile_low_power": {
         "description": "The label of the platform profile low power"
     },

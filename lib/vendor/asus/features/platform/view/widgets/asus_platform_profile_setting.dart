@@ -33,15 +33,15 @@ class AsusPlatformProfileSetting extends StatelessWidget {
               context.read<AsusPlatformCubit>().setPlatformProfile(value);
             }
           },
-          dropdownMenuEntries: RufPlatformProfile.values
-              .map(
-                (e) => DropdownMenuEntry(
+          dropdownMenuEntries: [
+            for (final e in RufPlatformProfile.values)
+              if (e != RufPlatformProfile.custom)
+                DropdownMenuEntry(
                   leadingIcon: Icon(e.icon),
                   value: e,
                   label: e.toLocalizedLabel(l10n),
                 ),
-              )
-              .toList(),
+          ],
         ),
       ],
     );

@@ -1,5 +1,4 @@
-use crate::vendor::asus::enums::AsusdInterfacesNames;
-use crate::vendor::asus::utils::is_feature_supported_sync;
+use crate::vendor::asus::platform::utils::platform_profile_choices;
 use rinf::SignalPiece;
 use rog_platform::platform::PlatformProfile;
 use serde::{Deserialize, Serialize};
@@ -24,19 +23,20 @@ impl From<PlatformProfile> for RufPlatformProfile {
     }
 }
 
-impl From<RufPlatformProfile> for PlatformProfile {
-    fn from(other: RufPlatformProfile) -> Self {
-        match other {
-            RufPlatformProfile::Balanced => Self::Balanced,
-            RufPlatformProfile::Performance => Self::Performance,
-            RufPlatformProfile::LowPower => {
-                if is_feature_supported_sync(AsusdInterfacesNames::AsusArmoury.to_str()) {
-                    Self::LowPower
+impl RufPlatformProfile {
+    pub async fn to_platform_profile(&self) -> PlatformProfile {
+        match self {
+            Self::Balanced => PlatformProfile::Balanced,
+            Self::Performance => PlatformProfile::Performance,
+            Self::LowPower => {
+                let choices = platform_profile_choices().await.unwrap_or_default();
+                if choices.contains(&PlatformProfile::LowPower) {
+                    PlatformProfile::LowPower
                 } else {
-                    Self::Quiet
+                    PlatformProfile::Quiet
                 }
             }
-            RufPlatformProfile::Custom => Self::Custom,
+            Self::Custom => PlatformProfile::Custom,
         }
     }
 }

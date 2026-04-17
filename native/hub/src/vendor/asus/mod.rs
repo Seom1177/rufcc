@@ -1,6 +1,5 @@
 mod enums;
-mod signals;
-mod utils;
+pub mod status;
 
 // Asus features
 pub mod armoury;
@@ -13,35 +12,28 @@ use crate::{
     core::error::app_logger,
     vendor::asus::{
         enums::AsusdInterfacesNames, fan_curves::create_asus_fan_curves_actors,
-        platform::create_asus_platform_actors, signals::AsusStatusSignal, utils::get_asus_features,
+        platform::create_asus_platform_actors,
     },
 };
 
-use rinf::RustSignal;
+// use rinf::RustSignal;
 
 pub async fn create_asus_signal() {
     // Asus system info
-    let is_asusd_enabled = utils::is_asusd_enabled();
-    let interfaces = utils::get_asus_features().await;
-
-    // Send initial state immediately, because this values won't change
-    AsusStatusSignal {
-        is_asusd_enabled: is_asusd_enabled.clone(),
-        interfaces,
-    }
-    .send_signal_to_dart();
+    let asus_status = status::AsusStatus::new().await;
 
     // spawn asus features actors if its supported
-    if !is_asusd_enabled {
+    if !asus_status.is_asusd_enabled {
         app_logger("[Asusd] is not enabled :(".to_string());
         return;
     }
     app_logger("[Asusd] Is enabled".to_string());
 
-    let asus_features = get_asus_features().await;
-
     // platform feature
-    if asus_features.contains(&AsusdInterfacesNames::Platform) {
+    if asus_status
+        .interfaces
+        .contains(&AsusdInterfacesNames::Platform)
+    {
         app_logger("[Asusd] Interface platform detected".to_string());
         spawn(create_asus_platform_actors());
     } else {
@@ -49,7 +41,10 @@ pub async fn create_asus_signal() {
     }
 
     // fan curves feature
-    if asus_features.contains(&AsusdInterfacesNames::FanCurves) {
+    if asus_status
+        .interfaces
+        .contains(&AsusdInterfacesNames::FanCurves)
+    {
         app_logger("[Asusd] Interface Fancurves detected".to_string());
         spawn(create_asus_fan_curves_actors());
     } else {

@@ -1,34 +1,44 @@
+use rinf::SignalPiece;
+use serde::Serialize;
+
 use crate::vendor::asus::enums::AsusdInterfacesNames;
 use crate::vendor::asus::enums::AsusdInterfacesNames::*;
-use std::collections::HashSet;
 use std::process::Command;
-use std::sync::OnceLock;
 
-static SUPPORTED_FEATURES: OnceLock<HashSet<String>> = OnceLock::new();
-
-/// This function is not used, but it is here for reference.
-// pub fn is_feature_supported_sync(feature: &str) -> bool {
-//     SUPPORTED_FEATURES
-//         .get()
-//         .map(|features| features.contains(feature))
-//         .unwrap_or(false)
-// }
-
-pub fn is_asusd_enabled() -> bool {
-    if std::env::var("IS_DEV").is_ok() {
-        return true;
-    }
-    // easy way to check asusctl and asusd installed
-    Command::new("systemctl")
-        .args(["is-active", "asusd"])
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim() == "active")
-        .unwrap_or(false)
+#[derive(Serialize, SignalPiece)]
+pub struct AsusStatus {
+    pub is_asusd_enabled: bool,
+    pub interfaces: Vec<AsusdInterfacesNames>,
 }
 
-pub async fn get_asus_features() -> Vec<AsusdInterfacesNames> {
-    let mut interfaces = vec![];
-    if is_asusd_enabled() {
+impl AsusStatus {
+    pub async fn new() -> Self {
+        let is_asusd_enabled = Self::is_asusd_enabled();
+        let interfaces = if is_asusd_enabled {
+            Self::get_asus_features().await
+        } else {
+            vec![]
+        };
+        Self {
+            is_asusd_enabled,
+            interfaces,
+        }
+    }
+
+    fn is_asusd_enabled() -> bool {
+        if std::env::var("IS_DEV").is_ok() {
+            return true;
+        }
+        // easy way to check asusctl and asusd installed
+        Command::new("systemctl")
+            .args(["is-active", "asusd"])
+            .output()
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim() == "active")
+            .unwrap_or(false)
+    }
+
+    async fn get_asus_features() -> Vec<AsusdInterfacesNames> {
+        let mut interfaces = vec![];
         if rog_dbus::has_iface(AnimeMatrix.to_str())
             .await
             .unwrap_or(false)
@@ -71,8 +81,7 @@ pub async fn get_asus_features() -> Vec<AsusdInterfacesNames> {
         if rog_dbus::has_iface(Slash.to_str()).await.unwrap_or(false) {
             interfaces.push(Slash);
         }
+
+        interfaces
     }
-    let features_set: HashSet<String> = interfaces.iter().map(|i| i.to_str().to_string()).collect();
-    let _ = SUPPORTED_FEATURES.set(features_set);
-    interfaces
 }

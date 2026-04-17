@@ -95,6 +95,7 @@
     "about_thanks_title": "Agradecimientos",
     "about_thanks_footer": "Y a mas proyectos open source, sin ellos este proyecto no seria posible.",
     "about_requirements_asusd_tooltip": "Asusd es esencial para gestionar las funciones avanzadas de tu ASUS {serie}. Sin él, muchos controles de hardware no estarán disponibles.",
+    "about_requirements_cardwire_tooltip": "Cardwire es un demonio que permite controlar la tarjeta gráfica. (opcional)",
     "about_requirements_asuswmi_tooltip": "Asusd soporta la integración con asus-wmi a partir de Linux 6.19 en adelante.",
     "about_requirements_wayland_tooltip": "Se recomienda Wayland sobre X11 para obtener mayor seguridad, rendimiento y mejor soporte multi-monitor."
 }

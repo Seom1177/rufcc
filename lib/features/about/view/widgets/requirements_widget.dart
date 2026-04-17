@@ -29,13 +29,42 @@ class RequirementsWidget extends StatelessWidget {
             spacing: 8,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                spacing: 8,
+                children: [
+                  _RequirementIndicator(
+                    isSupported:
+                        systemInfo.osInfo.sessionType.toLowerCase() ==
+                        'wayland',
+                  ),
+                  Tooltip(
+                    preferBelow: false,
+                    message: l10n.about_requirements_wayland_tooltip,
+                    child: const SelectableText('Wayland'),
+                  ),
+                ],
+              ),
+              Row(
+                spacing: 8,
+                children: [
+                  _RequirementIndicator(
+                    isOptional: true,
+                    isSupported: systemInfo.backendStatus.cardwireSupport,
+                  ),
+                  Tooltip(
+                    preferBelow: false,
+                    message: l10n.about_requirements_cardwire_tooltip,
+                    child: const SelectableText('Cardwire'),
+                  ),
+                ],
+              ),
               if (systemInfo.vendor.oem == OEM.asus)
                 Row(
                   spacing: 8,
                   children: [
                     _RequirementIndicator(
                       isSupported:
-                          systemInfo.oemStatus.asusStatus?.isAsusdEnabled ??
+                          systemInfo.backendStatus.asusStatus?.isAsusdEnabled ??
                           false,
                     ),
                     Tooltip(
@@ -53,9 +82,8 @@ class RequirementsWidget extends StatelessWidget {
                   children: [
                     _RequirementIndicator(
                       isSupported:
-                          systemInfo.oemStatus.asusStatus?.interfaces.contains(
-                            AsusdInterfacesNames.asusArmoury,
-                          ) ??
+                          systemInfo.backendStatus.asusStatus?.interfaces
+                              .contains(AsusdInterfacesNames.asusArmoury) ??
                           false,
                     ),
                     Tooltip(
@@ -65,21 +93,6 @@ class RequirementsWidget extends StatelessWidget {
                     ),
                   ],
                 ),
-              Row(
-                spacing: 8,
-                children: [
-                  _RequirementIndicator(
-                    isSupported:
-                        systemInfo.osInfo.sessionType.toLowerCase() ==
-                        'wayland',
-                  ),
-                  Tooltip(
-                    preferBelow: false,
-                    message: l10n.about_requirements_wayland_tooltip,
-                    child: const SelectableText('Wayland'),
-                  ),
-                ],
-              ),
             ],
           ),
         ),

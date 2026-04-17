@@ -364,6 +364,10 @@
             }
         }
     },
+    "about_requirements_cardwire_tooltip": "Cardwire is a daemon that allows you to control the graphics card. (optional)",
+    "@about_requirements_cardwire_tooltip": {
+        "description": "Tooltip for Cardwire requirement"
+    },
     "about_requirements_asuswmi_tooltip": "Asusd supports asus-wmi integration starting from Linux 6.19 onwards.",
     "@about_requirements_asuswmi_tooltip": {
         "description": "Tooltip for Asus-wmi requirement"

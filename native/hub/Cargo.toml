@@ -27,6 +27,9 @@ rog_dbus = { git = "https://gitlab.com/asus-linux/asusctl.git", package = "rog_d
 rog_platform = { git = "https://gitlab.com/asus-linux/asusctl.git", package = "rog_platform" }
 rog_profiles = { git = "https://gitlab.com/asus-linux/asusctl.git", package = "rog_profiles" }
 
+# Cardwire dependencies
+# cardwire_cli = { git = "https://github.com/luytan/cardwire.git", package = "cardwire-cli" }
+
 # System tray support
 zbus = { version = "5.14.0", default-features = false, features = ["tokio"] }
 ksni = "0.3.4"

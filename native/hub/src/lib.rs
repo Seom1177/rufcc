@@ -3,7 +3,7 @@
 
 pub mod core;
 mod system;
-mod vendor;
+pub mod vendor;
 
 use rinf::{dart_shutdown, write_interface};
 

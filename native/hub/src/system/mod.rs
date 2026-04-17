@@ -3,10 +3,16 @@ mod signals;
 // System tray support
 mod systray;
 
+// Graphics
+pub mod graphics;
+
 use messages::prelude::Context;
 use tokio::spawn;
 
-use crate::system::{signals::SystemInfoSignal, systray::create_systray_actors};
+use crate::{
+    system::{signals::SystemInfoSignal, systray::create_systray_actors},
+    vendor::asus::status::AsusStatus,
+};
 
 use messages::prelude::{Actor, Address};
 use rinf::RustSignal;
@@ -18,18 +24,21 @@ pub struct SystemInfoActor {}
 impl Actor for SystemInfoActor {}
 
 impl SystemInfoActor {
-    pub fn new(_self_addr: Address<Self>) -> Self {
-        // Initial state
-        // let board_name = utils::get_board_name().unwrap_or("Unknown".to_string());
-        // let product_family = utils::get_product_family().unwrap_or("Unknown".to_string());
-        // let bios_version = utils::get_bios_version().unwrap_or("Unknown".to_string());
+    pub async fn new(_self_addr: Address<Self>) -> Self {
         let vendor = utils::get_vendor();
         let os_info = utils::get_os_info();
+        let backend_status = signals::BackendStatus {
+            is_cardwired_enabled: graphics::cardwire::utils::is_cardwired_enabled(),
+            asus_status: AsusStatus::new().await,
+        };
 
         // Send initial state to Dart immediately
-        // Note: This might be sent before Dart is ready to listen if not careful,
-        // but Rinf usually handles the initial state well via latestRustSignal.
-        SystemInfoSignal { vendor, os_info }.send_signal_to_dart();
+        SystemInfoSignal {
+            vendor,
+            os_info,
+            backend_status,
+        }
+        .send_signal_to_dart();
 
         SystemInfoActor {}
     }
@@ -39,7 +48,7 @@ pub async fn create_system_actors() {
     // Actor system info
     let system_info_context = Context::new();
     let system_info_addr = system_info_context.address();
-    spawn(system_info_context.run(SystemInfoActor::new(system_info_addr)));
+    spawn(system_info_context.run(SystemInfoActor::new(system_info_addr).await));
 
     // Create systray actor
     spawn(create_systray_actors());

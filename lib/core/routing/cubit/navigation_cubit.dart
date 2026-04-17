@@ -22,16 +22,13 @@ class NavigationCubit extends HydratedCubit<NavigationState> {
   void _init() {
     _updateRoutes();
 
-    _asusStatusSubscription = rust.AsusStatusSignal.rustSignalStream.listen((
-      signal,
-    ) {
-      _updateRoutes(asusStatus: signal.message);
-    });
-
     _systemInfoSubscription = rust.SystemInfoSignal.rustSignalStream.listen((
       signal,
     ) {
-      _updateRoutes(systemInfo: signal.message);
+      _updateRoutes(
+        systemInfo: signal.message,
+        asusStatus: signal.message.backendStatus.asusStatus,
+      );
     });
 
     state.router.routerDelegate.addListener(_onRouterChanged);
@@ -48,15 +45,13 @@ class NavigationCubit extends HydratedCubit<NavigationState> {
   }
 
   void _updateRoutes({
-    rust.AsusStatusSignal? asusStatus,
+    rust.AsusStatus? asusStatus,
     rust.SystemInfoSignal? systemInfo,
   }) {
-    final status =
-        asusStatus ?? rust.AsusStatusSignal.latestRustSignal?.message;
     final info = systemInfo ?? rust.SystemInfoSignal.latestRustSignal?.message;
 
     final bool isAsus = info?.vendor.oem == rust.OEM.asus;
-    final oemRoutes = _calculateAsusRoutes(status, isAsus);
+    final oemRoutes = _calculateAsusRoutes(asusStatus, isAsus);
 
     final currentRoutes = [
       ...AppRoutes.base,
@@ -69,10 +64,7 @@ class NavigationCubit extends HydratedCubit<NavigationState> {
     _onRouterChanged();
   }
 
-  List<MyRoutes> _calculateAsusRoutes(
-    rust.AsusStatusSignal? status,
-    bool isAsus,
-  ) {
+  List<MyRoutes> _calculateAsusRoutes(rust.AsusStatus? status, bool isAsus) {
     if (!isAsus || status == null || !status.isAsusdEnabled) {
       return AppRoutes.asusRelated
           .map((route) => route.copyWith(isEnabled: false))

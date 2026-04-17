@@ -8,17 +8,13 @@ class SystemCubit extends Cubit<SystemState> {
   SystemCubit() : super(const SystemState()) {
     SystemInfoSignal.rustSignalStream.listen((signal) {
       final info = signal.message;
-      emit(state.copyWith(vendor: info.vendor, osInfo: info.osInfo));
-    });
-    AsusStatusSignal.rustSignalStream.listen((signal) {
-      final info = signal.message;
       emit(
         state.copyWith(
-          oemStatus: OemStatus(
-            asusStatus: AsusStatus(
-              isAsusdEnabled: info.isAsusdEnabled,
-              interfaces: info.interfaces,
-            ),
+          vendor: info.vendor,
+          osInfo: info.osInfo,
+          backendStatus: state.backendStatus.copyWith(
+            cardwireSupport: info.backendStatus.isCardwiredEnabled,
+            asusStatus: info.backendStatus.asusStatus,
           ),
         ),
       );

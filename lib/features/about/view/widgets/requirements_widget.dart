@@ -26,20 +26,17 @@ class RequirementsWidget extends StatelessWidget {
 
         ContainerRufcc(
           child: Column(
+            spacing: 8,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (systemInfo.vendor.oem == OEM.asus)
                 Row(
+                  spacing: 8,
                   children: [
-                    Checkbox(
-                      isError: true,
-                      tristate: true,
-                      checkColor: theme.colorScheme.primary,
-                      fillColor: WidgetStateProperty.all(
-                        theme.colorScheme.primaryContainer,
-                      ),
-                      value: systemInfo.oemStatus.asusStatus?.isAsusdEnabled,
-                      onChanged: null,
+                    _RequirementIndicator(
+                      isSupported:
+                          systemInfo.oemStatus.asusStatus?.isAsusdEnabled ??
+                          false,
                     ),
                     Tooltip(
                       preferBelow: false,
@@ -52,38 +49,29 @@ class RequirementsWidget extends StatelessWidget {
                 ),
               if (systemInfo.vendor.oem == OEM.asus)
                 Row(
+                  spacing: 8,
                   children: [
-                    Checkbox(
-                      isError: true,
-                      tristate: true,
-                      checkColor: theme.colorScheme.primary,
-                      fillColor: WidgetStateProperty.all(
-                        theme.colorScheme.primaryContainer,
-                      ),
-                      value: systemInfo.oemStatus.asusStatus?.interfaces
-                          .contains(AsusdInterfacesNames.asusArmoury),
-                      onChanged: null,
+                    _RequirementIndicator(
+                      isSupported:
+                          systemInfo.oemStatus.asusStatus?.interfaces.contains(
+                            AsusdInterfacesNames.asusArmoury,
+                          ) ??
+                          false,
                     ),
                     Tooltip(
                       preferBelow: false,
                       message: l10n.about_requirements_asuswmi_tooltip,
-                      child: const SelectableText('Asus-wmi'),
+                      child: const SelectableText('Linux >= 6.19 (Asus-wmi)'),
                     ),
                   ],
                 ),
               Row(
+                spacing: 8,
                 children: [
-                  Checkbox(
-                    isError: true,
-                    tristate: true,
-                    checkColor: theme.colorScheme.primary,
-                    fillColor: WidgetStateProperty.all(
-                      theme.colorScheme.primaryContainer,
-                    ),
-                    value:
+                  _RequirementIndicator(
+                    isSupported:
                         systemInfo.osInfo.sessionType.toLowerCase() ==
                         'wayland',
-                    onChanged: null,
                   ),
                   Tooltip(
                     preferBelow: false,
@@ -97,5 +85,25 @@ class RequirementsWidget extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+class _RequirementIndicator extends StatelessWidget {
+  const _RequirementIndicator({
+    required this.isSupported,
+    this.isOptional = false,
+  });
+  final bool isSupported;
+  final bool isOptional;
+
+  @override
+  Widget build(BuildContext context) {
+    late final Color colorIndicator;
+    if (isSupported) {
+      colorIndicator = Colors.green;
+    } else {
+      colorIndicator = isOptional ? Colors.amber : Colors.red;
+    }
+    return CircleAvatar(radius: 4, backgroundColor: colorIndicator);
   }
 }

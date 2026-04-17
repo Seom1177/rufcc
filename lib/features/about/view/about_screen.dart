@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:rufcc/features/about/widgets/acknowledgment_link_widget.dart';
+import 'package:rufcc/features/about/view/widgets/acknowledgment_link_widget.dart';
 import 'package:rufcc/core/l10n/app_localizations.dart';
 import 'package:rufcc/core/widgets/container_rufcc.dart';
-import 'package:rufcc/features/about/widgets/requirements_widget.dart';
+import 'package:rufcc/features/about/view/widgets/requirements_widget.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});

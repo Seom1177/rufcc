@@ -15,6 +15,7 @@ use crate::vendor::asus::platform::platform_profile::signal::*;
 use crate::vendor::asus::platform::platform_profile::utils::*;
 
 pub struct AsusPlatformActor {
+    utils: AsusPlatformProfileUtils,
     platform_profile: Option<RufPlatformProfile>,
     _owned_tasks: JoinSet<()>,
 }
@@ -22,12 +23,13 @@ pub struct AsusPlatformActor {
 impl Actor for AsusPlatformActor {}
 
 impl AsusPlatformActor {
-    pub async fn new(_addr: Address<Self>) -> Self {
+    pub async fn new(_addr: Address<Self>, utils: AsusPlatformProfileUtils) -> Self {
         let mut _owned_tasks = JoinSet::new();
         _owned_tasks.spawn(Self::listen_to_dart(_addr));
 
         Self {
-            platform_profile: match get_platform_profile().await {
+            utils: utils.clone(),
+            platform_profile: match utils.get_platform_profile().await {
                 Ok(profile) => Some(profile),
                 Err(e) => {
                     app_logger(format!(
@@ -59,7 +61,7 @@ impl AsusPlatformActor {
     }
 
     async fn update_platform_profile(&mut self, last_op: AsusPlatformResult) {
-        match get_platform_profile().await {
+        match self.utils.get_platform_profile().await {
             Ok(platform_profile) => {
                 self.platform_profile = Some(platform_profile);
                 self.send_signal(last_op);
@@ -108,7 +110,7 @@ impl Notifiable<AsusPlatformProfileSet> for AsusPlatformActor {
             return;
         }
 
-        if let Err(e) = set_platform_profile(msg.platform_profile).await {
+        if let Err(e) = self.utils.set_platform_profile(msg.platform_profile).await {
             app_logger(format!(
                 "[AsusPlatform] Failed to set platform profile: {}",
                 e
@@ -127,14 +129,21 @@ impl Notifiable<AsusPlatformProfileSet> for AsusPlatformActor {
 }
 
 pub async fn create_asus_platform_profile_actor() {
-    // Actor platform
-    let platform_context = Context::<AsusPlatformActor>::new();
-    let platform_addr = platform_context.address();
-    let actor = AsusPlatformActor::new(platform_addr).await;
-    actor.send_signal(AsusPlatformResult {
-        operation: AsusPlatformOperation::Init,
-        status: StatusOperationPiece::Success,
-    });
-    app_logger(format!("[AsusPlatform] actor created"));
-    spawn(platform_context.run(actor));
+    match AsusPlatformProfileUtils::new().await {
+        Ok(utils) => {
+            // Actor platform
+            let platform_context = Context::<AsusPlatformActor>::new();
+            let platform_addr = platform_context.address();
+            let actor = AsusPlatformActor::new(platform_addr, utils).await;
+            actor.send_signal(AsusPlatformResult {
+                operation: AsusPlatformOperation::Init,
+                status: StatusOperationPiece::Success,
+            });
+            app_logger(format!("[AsusPlatform] actor created"));
+            spawn(platform_context.run(actor));
+        }
+        Err(e) => {
+            app_logger(format!("[AsusPlatform] Failed to create actor: {}", e));
+        }
+    }
 }

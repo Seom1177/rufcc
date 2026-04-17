@@ -5,11 +5,11 @@ use zbus::zvariant::ObjectPath;
 
 use crate::core::error::RufError;
 
-pub struct ArmouryProxy {
+pub struct AsusArmouryUtils {
     proxy: AsusArmouryProxy<'static>,
 }
 
-impl ArmouryProxy {
+impl AsusArmouryUtils {
     pub async fn new(attr: &str) -> Result<Self, RufError> {
         let connection = Connection::system()
             .await

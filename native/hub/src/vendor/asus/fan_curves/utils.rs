@@ -5,45 +5,56 @@ use crate::{
 use rog_dbus::zbus_fan_curves::FanCurvesProxy;
 use zbus::Connection;
 
-pub async fn get_fan_curves_proxy() -> Result<FanCurvesProxy<'static>, RufError> {
-    let connection = Connection::system()
-        .await
-        .map_err(RufError::DbusConnection)?;
-
-    FanCurvesProxy::new(&connection)
-        .await
-        .map_err(RufError::ProxyCreation)
+#[derive(Clone)]
+pub struct AsusFanCurvesUtils {
+    proxy: FanCurvesProxy<'static>,
 }
 
-pub async fn get_fan_curve_data(
-    profile: RufPlatformProfile,
-) -> Result<Vec<CurveDataPiece>, RufError> {
-    let proxy = get_fan_curves_proxy().await?;
+impl AsusFanCurvesUtils {
+    pub async fn new() -> Result<Self, RufError> {
+        let connection = Connection::system()
+            .await
+            .map_err(RufError::DbusConnection)?;
 
-    proxy
-        .fan_curve_data(profile.to_platform_profile().await)
-        .await
-        .map(|curve_data| curve_data.into_iter().map(CurveDataPiece::from).collect())
-        .map_err(RufError::PropertyAccess)
-}
+        let proxy = FanCurvesProxy::new(&connection)
+            .await
+            .map_err(RufError::ProxyCreation);
 
-pub async fn set_curves_to_defaults(profile: RufPlatformProfile) -> Result<(), RufError> {
-    let proxy = get_fan_curves_proxy().await?;
+        match proxy {
+            Ok(proxy) => Ok(Self { proxy }),
+            Err(e) => Err(e),
+        }
+    }
 
-    proxy
-        .set_curves_to_defaults(profile.to_platform_profile().await)
-        .await
-        .map_err(RufError::PropertyAccess)
-}
+    pub async fn get_fan_curve_data(
+        &self,
+        profile: RufPlatformProfile,
+    ) -> Result<Vec<CurveDataPiece>, RufError> {
+        self.proxy
+            .fan_curve_data(profile.to_platform_profile().await)
+            .await
+            .map(|curve_data| curve_data.into_iter().map(CurveDataPiece::from).collect())
+            .map_err(RufError::PropertyAccess)
+    }
 
-pub async fn set_fan_curve(
-    profile: RufPlatformProfile,
-    curve_data: CurveDataPiece,
-) -> Result<(), RufError> {
-    let proxy = get_fan_curves_proxy().await?;
+    pub async fn set_curves_to_defaults(
+        &self,
+        profile: RufPlatformProfile,
+    ) -> Result<(), RufError> {
+        self.proxy
+            .set_curves_to_defaults(profile.to_platform_profile().await)
+            .await
+            .map_err(RufError::PropertyAccess)
+    }
 
-    proxy
-        .set_fan_curve(profile.to_platform_profile().await, curve_data.into())
-        .await
-        .map_err(RufError::PropertyAccess)
+    pub async fn set_fan_curve(
+        &self,
+        profile: RufPlatformProfile,
+        curve_data: CurveDataPiece,
+    ) -> Result<(), RufError> {
+        self.proxy
+            .set_fan_curve(profile.to_platform_profile().await, curve_data.into())
+            .await
+            .map_err(RufError::PropertyAccess)
+    }
 }

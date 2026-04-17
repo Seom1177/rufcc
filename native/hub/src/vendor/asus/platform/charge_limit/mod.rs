@@ -15,6 +15,7 @@ mod signal;
 mod utils;
 
 pub struct AsusPlatformChargeLimitActor {
+    utils: AsusChargeLimitUtils,
     current_charge_limit: Option<u8>,
     _owned_tasks: JoinSet<()>,
 }
@@ -22,12 +23,13 @@ pub struct AsusPlatformChargeLimitActor {
 impl Actor for AsusPlatformChargeLimitActor {}
 
 impl AsusPlatformChargeLimitActor {
-    pub async fn new(_addr: Address<Self>) -> Self {
+    pub async fn new(_addr: Address<Self>, utils: AsusChargeLimitUtils) -> Self {
         let mut _owned_tasks = JoinSet::new();
         _owned_tasks.spawn(Self::listen_to_dart(_addr));
 
         Self {
-            current_charge_limit: match get_charge_limit().await {
+            utils: utils.clone(),
+            current_charge_limit: match utils.get_charge_limit().await {
                 Ok(charge_limit) => Some(charge_limit),
                 Err(e) => {
                     app_logger(format!(
@@ -42,7 +44,7 @@ impl AsusPlatformChargeLimitActor {
     }
 
     async fn update_charge_limit(&mut self, last_op: AsusPlatformChargeLimitResult) {
-        match get_charge_limit().await {
+        match self.utils.get_charge_limit().await {
             Ok(charge_limit) => {
                 // send signal to dart
                 self.current_charge_limit = Some(charge_limit);
@@ -95,7 +97,7 @@ impl Notifiable<AsusPlatformChargeLimitSet> for AsusPlatformChargeLimitActor {
         ));
 
         // set charge limit
-        if let Err(e) = set_charge_limit(msg.charge_limit).await {
+        if let Err(e) = self.utils.set_charge_limit(msg.charge_limit).await {
             app_logger(format!(
                 "[AsusPlatformChargeLimit] Failed to set charge limit: {}",
                 e
@@ -125,13 +127,23 @@ impl Notifiable<AsusPlatformChargeLimitGet> for AsusPlatformChargeLimitActor {
 }
 
 pub async fn create_asus_platform_charge_limit_actor() {
-    let platform_context = Context::new();
-    let platform_addr = platform_context.address();
-    let actor = AsusPlatformChargeLimitActor::new(platform_addr).await;
-    actor.send_signal(AsusPlatformChargeLimitResult {
-        operation: AsusPlatformChargeLimitOperation::Init,
-        status: StatusOperationPiece::Success,
-    });
-    app_logger(format!("[AsusPlatformChargeLimit] actor created"));
-    spawn(platform_context.run(actor));
+    match AsusChargeLimitUtils::new().await {
+        Ok(utils) => {
+            let platform_context = Context::new();
+            let platform_addr = platform_context.address();
+            let actor = AsusPlatformChargeLimitActor::new(platform_addr, utils).await;
+            actor.send_signal(AsusPlatformChargeLimitResult {
+                operation: AsusPlatformChargeLimitOperation::Init,
+                status: StatusOperationPiece::Success,
+            });
+            app_logger(format!("[AsusPlatformChargeLimit] actor created"));
+            spawn(platform_context.run(actor));
+        }
+        Err(e) => {
+            app_logger(format!(
+                "[AsusPlatformChargeLimit] Failed to create actor: {}",
+                e
+            ));
+        }
+    }
 }

@@ -16,6 +16,7 @@ mod signal;
 mod utils;
 
 pub struct AsusPlatformEppPolicyActor {
+    utils: AsusPlatformEppPolicyUtils,
     is_enabled: Option<bool>,
     performance: Option<RufCPUEPP>,
     balanced: Option<RufCPUEPP>,
@@ -26,13 +27,14 @@ pub struct AsusPlatformEppPolicyActor {
 impl Actor for AsusPlatformEppPolicyActor {}
 
 impl AsusPlatformEppPolicyActor {
-    pub async fn new(_addr: Address<Self>) -> Self {
+    pub async fn new(_addr: Address<Self>, utils: AsusPlatformEppPolicyUtils) -> Self {
         // initial
         let mut _owned_tasks = JoinSet::new();
         _owned_tasks.spawn(Self::listen_to_dart(_addr));
 
         Self {
-            is_enabled: match is_epp_policy_enabled().await {
+            utils: utils.clone(),
+            is_enabled: match utils.is_epp_policy_enabled().await {
                 Ok(v) => Some(v),
                 Err(e) => {
                     app_logger(format!(
@@ -42,7 +44,7 @@ impl AsusPlatformEppPolicyActor {
                     None
                 }
             },
-            performance: match get_performance_epp_policy().await {
+            performance: match utils.get_performance_epp_policy().await {
                 Ok(v) => Some(v),
                 Err(e) => {
                     app_logger(format!(
@@ -52,7 +54,7 @@ impl AsusPlatformEppPolicyActor {
                     None
                 }
             },
-            balanced: match get_balanced_epp_policy().await {
+            balanced: match utils.get_balanced_epp_policy().await {
                 Ok(v) => Some(v),
                 Err(e) => {
                     app_logger(format!(
@@ -62,7 +64,7 @@ impl AsusPlatformEppPolicyActor {
                     None
                 }
             },
-            low_power: match get_lower_epp_policy().await {
+            low_power: match utils.get_lower_epp_policy().await {
                 Ok(v) => Some(v),
                 Err(e) => {
                     app_logger(format!(
@@ -117,7 +119,7 @@ impl AsusPlatformEppPolicyActor {
     }
     async fn update_epp_policy(&mut self, last_op: AsusPlatformEppPolicyResult) {
         let mut count_error = 0;
-        self.is_enabled = match is_epp_policy_enabled().await {
+        self.is_enabled = match self.utils.is_epp_policy_enabled().await {
             Ok(v) => Some(v),
             Err(e) => {
                 app_logger(format!(
@@ -128,7 +130,7 @@ impl AsusPlatformEppPolicyActor {
                 None
             }
         };
-        self.performance = match get_performance_epp_policy().await {
+        self.performance = match self.utils.get_performance_epp_policy().await {
             Ok(v) => Some(v),
             Err(e) => {
                 app_logger(format!(
@@ -139,7 +141,7 @@ impl AsusPlatformEppPolicyActor {
                 None
             }
         };
-        self.balanced = match get_balanced_epp_policy().await {
+        self.balanced = match self.utils.get_balanced_epp_policy().await {
             Ok(v) => Some(v),
             Err(e) => {
                 app_logger(format!(
@@ -150,7 +152,7 @@ impl AsusPlatformEppPolicyActor {
                 None
             }
         };
-        self.low_power = match get_lower_epp_policy().await {
+        self.low_power = match self.utils.get_lower_epp_policy().await {
             Ok(v) => Some(v),
             Err(e) => {
                 app_logger(format!(
@@ -183,7 +185,8 @@ impl Notifiable<AsusPlatformEppPolicyGet> for AsusPlatformEppPolicyActor {
         self.update_epp_policy(AsusPlatformEppPolicyResult {
             operation: AsusPlatformEppPolicyOperation::Get,
             status: StatusOperationPiece::Success,
-        }).await;
+        })
+        .await;
     }
 }
 #[async_trait]
@@ -194,7 +197,7 @@ impl Notifiable<AsusPlatformEppPolicySetEnable> for AsusPlatformEppPolicyActor {
             msg.is_enabled,
         ));
 
-        if let Err(e) = set_epp_policy_enabled(msg.is_enabled).await {
+        if let Err(e) = self.utils.set_epp_policy_enabled(msg.is_enabled).await {
             app_logger(format!(
                 "[AsusPlatformEppPolicyActor] Failed to set epp policy enabled: {}",
                 e
@@ -207,7 +210,8 @@ impl Notifiable<AsusPlatformEppPolicySetEnable> for AsusPlatformEppPolicyActor {
         self.update_epp_policy(AsusPlatformEppPolicyResult {
             operation: AsusPlatformEppPolicyOperation::SetEnable,
             status: StatusOperationPiece::Success,
-        }).await;
+        })
+        .await;
     }
 }
 #[async_trait]
@@ -217,7 +221,7 @@ impl Notifiable<AsusPlatformEppPolicySetPerformance> for AsusPlatformEppPolicyAc
             "[Asusd::epp_policy] AsusPlatformEppPolicySetPerformance: {:#?}",
             msg.performance,
         ));
-        if let Err(e) = set_performance_epp_policy(msg.performance).await {
+        if let Err(e) = self.utils.set_performance_epp_policy(msg.performance).await {
             app_logger(format!(
                 "[AsusPlatformEppPolicyActor] Failed to set performance epp policy: {}",
                 e
@@ -231,7 +235,8 @@ impl Notifiable<AsusPlatformEppPolicySetPerformance> for AsusPlatformEppPolicyAc
         self.update_epp_policy(AsusPlatformEppPolicyResult {
             operation: AsusPlatformEppPolicyOperation::SetPerformance,
             status: StatusOperationPiece::Success,
-        }).await;
+        })
+        .await;
     }
 }
 #[async_trait]
@@ -242,21 +247,22 @@ impl Notifiable<AsusPlatformEppPolicySetBalanced> for AsusPlatformEppPolicyActor
             msg.balanced,
         ));
 
-        if let Err(e) = set_balanced_epp_policy(msg.balanced).await {
+        if let Err(e) = self.utils.set_balanced_epp_policy(msg.balanced).await {
             app_logger(format!(
                 "[AsusPlatformEppPolicyActor] Failed to set balanced epp policy: {}",
                 e
             ));
             self.send_signal(AsusPlatformEppPolicyResult {
-            operation: AsusPlatformEppPolicyOperation::SetBalanced,
-            status: StatusOperationPiece::Error,
-        });
+                operation: AsusPlatformEppPolicyOperation::SetBalanced,
+                status: StatusOperationPiece::Error,
+            });
         };
 
         self.update_epp_policy(AsusPlatformEppPolicyResult {
             operation: AsusPlatformEppPolicyOperation::SetBalanced,
             status: StatusOperationPiece::Success,
-        }).await;
+        })
+        .await;
     }
 }
 #[async_trait]
@@ -267,32 +273,40 @@ impl Notifiable<AsusPlatformEppPolicySetLowPower> for AsusPlatformEppPolicyActor
             msg.low_power,
         ));
 
-        if let Err(e) = set_quiet_epp_policy(msg.low_power).await {
+        if let Err(e) = self.utils.set_quiet_epp_policy(msg.low_power).await {
             app_logger(format!(
                 "[AsusPlatformEppPolicyActor] Failed to set quiet epp policy: {}",
                 e
             ));
             self.send_signal(AsusPlatformEppPolicyResult {
-            operation: AsusPlatformEppPolicyOperation::SetLowPower,
-            status: StatusOperationPiece::Error,
-        });
+                operation: AsusPlatformEppPolicyOperation::SetLowPower,
+                status: StatusOperationPiece::Error,
+            });
         };
         // .report_with_context("[AsusPlatformEppPolicyActor] Failed to set quiet epp policy");
 
         self.update_epp_policy(AsusPlatformEppPolicyResult {
             operation: AsusPlatformEppPolicyOperation::SetLowPower,
             status: StatusOperationPiece::Success,
-        }).await;
+        })
+        .await;
     }
 }
 pub async fn create_asus_platform_epp_policy_actor() {
-    let context = Context::<AsusPlatformEppPolicyActor>::new();
-    let addr = context.address();
-    let actor = AsusPlatformEppPolicyActor::new(addr).await;
-    actor.send_signal(AsusPlatformEppPolicyResult {
-        operation: AsusPlatformEppPolicyOperation::Init,
-        status: StatusOperationPiece::Success,
-    });
-    app_logger(format!("[Asusd::epp_policy] actor created"));
-    spawn(context.run(actor));
+    match AsusPlatformEppPolicyUtils::new().await {
+        Ok(utils) => {
+            let context = Context::<AsusPlatformEppPolicyActor>::new();
+            let addr = context.address();
+            let actor = AsusPlatformEppPolicyActor::new(addr, utils).await;
+            actor.send_signal(AsusPlatformEppPolicyResult {
+                operation: AsusPlatformEppPolicyOperation::Init,
+                status: StatusOperationPiece::Success,
+            });
+            app_logger(format!("[Asusd::epp_policy] actor created"));
+            spawn(context.run(actor));
+        }
+        Err(e) => {
+            app_logger(format!("[Asusd::epp_policy] Failed to create actor: {}", e));
+        }
+    }
 }

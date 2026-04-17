@@ -19,6 +19,7 @@ mod signals;
 mod utils;
 
 struct AsusFanCurvesActor {
+    pub utils: AsusFanCurvesUtils,
     pub fans_curves: Option<Vec<CurveDataPiece>>,
     pub profile: RufPlatformProfile,
     _owned_tasks: JoinSet<()>,
@@ -27,13 +28,14 @@ struct AsusFanCurvesActor {
 impl Actor for AsusFanCurvesActor {}
 
 impl AsusFanCurvesActor {
-    pub async fn new(_addr: Address<Self>) -> Self {
+    pub async fn new(_addr: Address<Self>, utils: AsusFanCurvesUtils) -> Self {
         let mut _owned_tasks = JoinSet::new();
         _owned_tasks.spawn(Self::listen_to_dart(_addr));
         let profile = RufPlatformProfile::Balanced;
 
         Self {
-            fans_curves: match get_fan_curve_data(profile).await {
+            utils: utils.clone(),
+            fans_curves: match utils.get_fan_curve_data(profile).await {
                 Ok(v) => Some(v),
                 Err(e) => {
                     app_logger(format!(
@@ -49,7 +51,7 @@ impl AsusFanCurvesActor {
     }
 
     async fn update_curve(&mut self, last_op: AsusFanCurvesResult) {
-        match get_fan_curve_data(self.profile).await {
+        match self.utils.get_fan_curve_data(self.profile).await {
             Ok(curve_data) => {
                 self.fans_curves = Some(curve_data);
                 self.send_signal(last_op);
@@ -119,7 +121,7 @@ impl Notifiable<AsusFanGetCurves> for AsusFanCurvesActor {
 impl Notifiable<AsusFanResetCurvesDefault> for AsusFanCurvesActor {
     async fn notify(&mut self, _: AsusFanResetCurvesDefault, _: &Context<Self>) {
         app_logger(format!("[FanCurvesAsus] AsusFanResetCurvesDefault"));
-        if let Err(e) = set_curves_to_defaults(self.profile).await {
+        if let Err(e) = self.utils.set_curves_to_defaults(self.profile).await {
             app_logger(format!(
                 "[FanCurvesAsus] Failed to set curves to defaults: {:?}",
                 e
@@ -151,9 +153,12 @@ impl Notifiable<AsusFanSetCurve> for AsusFanCurvesActor {
             "[FanCurvesAsus] AsusFanSetCurve: {:#?}",
             msg.curve_data
         ));
-        let result = set_fan_curve(self.profile, msg.curve_data.clone()).await;
 
-        match result {
+        match self
+            .utils
+            .set_fan_curve(self.profile, msg.curve_data.clone())
+            .await
+        {
             Ok(_) => {
                 self.update_curve(AsusFanCurvesResult {
                     operation: AsusFanCurvesOperation::Set,
@@ -191,8 +196,11 @@ impl Notifiable<AsusFanSetCurveToAll> for AsusFanCurvesActor {
                     temp: msg.temp,
                     enabled: msg.enabled,
                 };
-                let result = set_fan_curve(self.profile, new_curve.clone()).await;
-                match result {
+                match self
+                    .utils
+                    .set_fan_curve(self.profile, new_curve.clone())
+                    .await
+                {
                     Ok(_) => {}
                     Err(e) => {
                         app_logger(format!(
@@ -222,13 +230,20 @@ impl Notifiable<AsusFanSetCurveToAll> for AsusFanCurvesActor {
 }
 
 pub async fn create_asus_fan_curves_actors() {
-    let platform_context = Context::new();
-    let platform_addr = platform_context.address();
-    let actor = AsusFanCurvesActor::new(platform_addr).await;
-    actor.send_signal(AsusFanCurvesResult {
-        operation: AsusFanCurvesOperation::Init,
-        status: StatusOperationPiece::Success,
-    });
-    app_logger(format!("[FanCurvesAsus] actor created"));
-    spawn(platform_context.run(actor));
+    match AsusFanCurvesUtils::new().await {
+        Ok(utils) => {
+            let platform_context = Context::new();
+            let platform_addr = platform_context.address();
+            let actor = AsusFanCurvesActor::new(platform_addr, utils).await;
+            actor.send_signal(AsusFanCurvesResult {
+                operation: AsusFanCurvesOperation::Init,
+                status: StatusOperationPiece::Success,
+            });
+            app_logger(format!("[FanCurvesAsus] actor created"));
+            spawn(platform_context.run(actor));
+        }
+        Err(e) => {
+            app_logger(format!("[FanCurvesAsus] Failed to create utils: {}", e));
+        }
+    }
 }

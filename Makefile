@@ -1,14 +1,5 @@
 SHELL := /bin/bash
-.PHONY: flutter-run codegen-watch rinf-gen rinf-gen-watch format dev default
-
-flutter-run:
-	flutter run
-
-codegen-watch:
-	dart run build_runner watch
-
-rinf-gen:
-	rinf gen
+.PHONY: gen-watch format clean default
 
 gen-watch:
 	rinf gen --watch
@@ -16,3 +7,13 @@ gen-watch:
 format:
 	dart format .
 	cargo fmt
+
+clean:
+	cargo clean
+	flutter clean
+
+project-update:
+	cargo clean
+	flutter clean
+	cargo update
+	flutter pub get

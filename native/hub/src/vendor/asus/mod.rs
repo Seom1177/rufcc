@@ -3,6 +3,7 @@ mod signals;
 mod utils;
 
 // Asus features
+pub mod armoury;
 mod fan_curves;
 pub mod platform;
 

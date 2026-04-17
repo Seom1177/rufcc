@@ -6,3 +6,10 @@
 [workspace]
 resolver = "3"
 members = ["native/*"]
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+wildcard_imports = "deny"
+todo = "warn"
+unimplemented = "warn"

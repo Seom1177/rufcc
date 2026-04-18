@@ -37,6 +37,7 @@ impl SystemInfoActor {
             vendor,
             os_info,
             backend_status,
+            gpus: Vec::new(), // TODO: find gpus
         }
         .send_signal_to_dart();
 
@@ -52,4 +53,7 @@ pub async fn create_system_actors() {
 
     // Create systray actor
     spawn(create_systray_actors());
+
+    // Create graphics actor
+    spawn(graphics::create_graphics_actor());
 }

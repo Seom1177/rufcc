@@ -52,9 +52,20 @@ class NavigationCubit extends HydratedCubit<NavigationState> {
 
     final bool isAsus = info?.vendor.oem == rust.OEM.asus;
     final oemRoutes = _calculateAsusRoutes(asusStatus, isAsus);
+    final baseRoutes = AppRoutes.base.map((route) {
+      if (route.path == '/gpu-settings') {
+        // gpu route depend on Asusd or cardwire
+        return route.copyWith(
+          isEnabled:
+              info?.backendStatus.isCardwiredEnabled == true ||
+              info?.backendStatus.asusStatus.isAsusdEnabled == true,
+        );
+      }
+      return route;
+    }).toList();
 
     final currentRoutes = [
-      ...AppRoutes.base,
+      ...baseRoutes,
       ...oemRoutes,
       ...AppRoutes.appRelated,
     ];

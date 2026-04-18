@@ -15,10 +15,12 @@ pub enum RufError {
 impl std::fmt::Display for RufError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            // Dbus errors
             RufError::DbusConnection(e) => write!(f, "D-Bus connection error: {}", e),
             RufError::ProxyCreation(e) => write!(f, "Failed to create proxy: {}", e),
             RufError::PropertyAccess(e) => write!(f, "Failed to access property: {}", e),
             RufError::DbusError(e) => write!(f, "D-Bus error {}", e),
+            // Internal errors
             RufError::Internal(s) => write!(f, "Internal error: {}", s),
         }
     }

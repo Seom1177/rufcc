@@ -11,6 +11,14 @@ pub enum GpuType {
 }
 
 #[derive(Serialize, Deserialize, SignalPiece, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GpuMode {
+    Integrated,
+    Ultimate,
+    Hybrid,
+    Error,
+}
+
+#[derive(Serialize, Deserialize, SignalPiece, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GpuStatus {
     On,
     Off,

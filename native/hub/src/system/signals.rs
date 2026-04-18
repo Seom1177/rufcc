@@ -3,6 +3,7 @@ use serde::Serialize;
 
 use crate::{
     core::structs::{OsInfo, Vendor},
+    system::graphics::types::Gpu,
     vendor::asus::status::AsusStatus,
 };
 
@@ -13,6 +14,7 @@ pub struct SystemInfoSignal {
     pub os_info: OsInfo,
     // backends
     pub backend_status: BackendStatus,
+    pub gpus: Vec<Gpu>,
 }
 
 #[derive(Serialize, SignalPiece)]

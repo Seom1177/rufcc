@@ -32,6 +32,7 @@ rog_profiles = { git = "https://gitlab.com/asus-linux/asusctl.git", package = "r
 
 # System tray support
 zbus = { version = "5.14.0", default-features = false, features = ["tokio"] }
+futures-util = "0.3"
 ksni = "0.3.4"
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 

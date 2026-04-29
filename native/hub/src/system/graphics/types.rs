@@ -15,6 +15,7 @@ pub enum GpuMode {
     Integrated,
     Ultimate,
     Hybrid,
+    Unknown,
     Error,
 }
 
@@ -23,12 +24,6 @@ pub enum GpuStatus {
     On,
     Off,
     Suspended,
-}
-
-#[derive(Serialize, Deserialize, SignalPiece, Debug, Clone, Copy, PartialEq, Eq)]
-pub enum GraphicsBackend {
-    Cardwire,
-    Asusd,
 }
 
 #[derive(Serialize, Deserialize, SignalPiece, Debug, Clone, PartialEq, Eq)]

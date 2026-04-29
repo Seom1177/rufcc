@@ -1,5 +1,5 @@
-use rinf::RustSignal;
-use serde::Serialize;
+use rinf::{DartSignal, RustSignal};
+use serde::{Deserialize, Serialize};
 
 use crate::system::graphics::types::*;
 
@@ -7,6 +7,14 @@ use crate::system::graphics::types::*;
 #[derive(Serialize, RustSignal)]
 pub struct AsusdGraphicsSignal {
     pub gpu_mode_bios: GpuMode,
-    pub queued_gpu_value: bool,
+    pub queued_gpu_value: GpuMode,
     pub last_operation: GraphicsResult,
 }
+
+#[derive(Deserialize, DartSignal)]
+pub struct AsusdGraphicsSetMode {
+    pub gpu_mode_bios: GpuMode,
+}
+
+#[derive(Deserialize, DartSignal)]
+pub struct AsusdGraphicsGetMode {}

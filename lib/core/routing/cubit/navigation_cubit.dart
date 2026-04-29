@@ -54,23 +54,29 @@ class NavigationCubit extends HydratedCubit<NavigationState> {
     final oemRoutes = _calculateAsusRoutes(asusStatus, isAsus);
     final baseRoutes = AppRoutes.base.map((route) {
       if (route.path == '/gpu-settings') {
-        // gpu route depend on Asusd or cardwire
-        return route.copyWith(
-          isEnabled:
-              info?.backendStatus.isCardwiredEnabled == true ||
-              info?.backendStatus.asusStatus.isAsusdEnabled == true,
-        );
+        final isEnabled = info?.backendStatus.isCardwiredEnabled == true ||
+            info?.backendStatus.asusStatus.isAsusdEnabled == true;
+        if (route.isEnabled == isEnabled) return route;
+        return route.copyWith(isEnabled: isEnabled);
       }
       return route;
     }).toList();
 
+    final finalRoutes = AppRoutes.appRelated;
     final currentRoutes = [
       ...baseRoutes,
       ...oemRoutes,
-      ...AppRoutes.appRelated,
+      ...finalRoutes,
     ];
 
-    emit(state.copyWith(currentRoutes: currentRoutes, oemRoutes: oemRoutes));
+    emit(
+      state.copyWith(
+        currentRoutes: currentRoutes,
+        oemRoutes: oemRoutes,
+        baseRoutes: baseRoutes,
+        finalRoutes: finalRoutes,
+      ),
+    );
 
     _onRouterChanged();
   }

@@ -1,11 +1,13 @@
 use zbus::{Proxy, connection::Connection};
+#[allow(dead_code, unused)]
 // this should be temporal
 pub type GpuRow = (u32, String, String, String, bool, bool);
-
+#[allow(dead_code, unused)]
 pub struct DaemonClient<'a> {
     proxy: Proxy<'a>,
 }
 
+#[allow(dead_code, unused)]
 impl<'a> DaemonClient<'a> {
     pub async fn connect(connection: &'a Connection) -> zbus::Result<Self> {
         let proxy = zbus::Proxy::new(

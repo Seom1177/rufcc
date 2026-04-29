@@ -375,5 +375,53 @@
     "about_requirements_wayland_tooltip": "Wayland is highly recommended over X11 for better security, performance, and multi-monitor scaling support.",
     "@about_requirements_wayland_tooltip": {
         "description": "Tooltip for Wayland requirement"
+    },
+    "gpu_mode_ultimate_name": "Ultimate",
+    "@gpu_mode_ultimate_name": {
+        "description": "Name for the Ultimate GPU mode"
+    },
+    "gpu_mode_ultimate_description": "Gaming and other intensive tasks will experience the best performance",
+    "@gpu_mode_ultimate_description": {
+        "description": "Description for the Ultimate GPU mode"
+    },
+    "gpu_mode_hybrid_name": "Hybrid",
+    "@gpu_mode_hybrid_name": {
+        "description": "Name for the Hybrid GPU mode"
+    },
+    "gpu_mode_hybrid_description": "Best for everyday tasks such as browsing and office work, let the OS choose the best option",
+    "@gpu_mode_hybrid_description": {
+        "description": "Description for the Hybrid GPU mode"
+    },
+    "gpu_mode_integrated_name": "Integrated",
+    "@gpu_mode_integrated_name": {
+        "description": "Name for the Integrated GPU mode"
+    },
+    "gpu_mode_integrated_description": "The discrete Gpu is completely disabled for maximum battery saving, lower temps and less noise",
+    "@gpu_mode_integrated_description": {
+        "description": "Description for the Integrated GPU mode"
+    },
+    "gpu_mode_note": "Note: ",
+    "@gpu_mode_note": {
+        "description": "Note about restarting the device to apply GPU mode changes"
+    },
+    "gpu_mode_restart_note": "It needs restart the device to apply the changes",
+    "@gpu_mode_restart_note": {
+        "description": "Note about restarting the device to apply GPU mode changes"
+    },
+    "gpu_select_backend": "Select a backend",
+    "@gpu_select_backend": {
+        "description": "Label for selecting a GPU backend"
+    },
+    "gpu_set_success": "GPU mode changed successfully",
+    "@gpu_set_success": {
+        "description": "Success message when changing GPU mode"
+    },
+    "gpu_set_error": "Failed to change GPU mode",
+    "@gpu_set_error": {
+        "description": "Error message when changing GPU mode"
+    },
+    "gpu_mode_asusd_hybrid_warning": "If you use other backends like cardwire, leave it in hybrid to avoid conflicts",
+    "@gpu_mode_asusd_hybrid_warning": {
+        "description": "Warning about using hybrid mode when multiple backends are available"
     }
 }

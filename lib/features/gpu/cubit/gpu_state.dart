@@ -41,19 +41,19 @@ class GpuRouterState extends Equatable {
 class AsusdGraphicsState extends Equatable {
   const AsusdGraphicsState({
     this.gpuMode = GpuMode.error,
-    this.queuedGpuValue = false,
+    this.queuedGpuValue = GpuMode.error,
     this.lastOperation = const GraphicsResult(
       operation: GraphicsOperation.init,
       status: StatusOperationPiece.success,
     ),
   });
   final GpuMode gpuMode;
-  final bool queuedGpuValue;
+  final GpuMode queuedGpuValue;
   final GraphicsResult lastOperation;
 
   AsusdGraphicsState copyWith({
     GpuMode? gpuMode,
-    bool? queuedGpuValue,
+    GpuMode? queuedGpuValue,
     GraphicsResult? lastOperation,
   }) {
     return AsusdGraphicsState(

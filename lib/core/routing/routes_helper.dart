@@ -33,6 +33,7 @@ class AppRoutes {
     path: '/gpu-settings',
     screen: const GpuScreen(),
     icon: const Icon(LucideIcons.gpu),
+    isEnabled: false,
   );
 
   /// Fundamental routes available regardless of hardware.

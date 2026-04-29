@@ -5,18 +5,16 @@ use zbus::zvariant::ObjectPath;
 
 use crate::core::error::RufError;
 
+#[derive(Clone)]
 pub struct AsusArmouryUtils {
     proxy: AsusArmouryProxy<'static>,
     pub name: FirmwareAttribute,
     pub available_attrs: Vec<String>,
-    // pub current_value: i32,
     pub default_value: i32,
     pub max_value: i32,
     pub min_value: i32,
     pub possible_values: Vec<i32>,
     pub scalar_increment: i32,
-    /// only gpu
-    pub queued_gpu_value: i32,
 }
 
 impl AsusArmouryUtils {
@@ -32,6 +30,7 @@ impl AsusArmouryUtils {
         let proxy = AsusArmouryProxy::builder(&connection)
             .path(object_path)
             .map_err(RufError::ProxyCreation)?
+            .cache_properties(zbus::proxy::CacheProperties::No)
             .build()
             .await
             .map_err(RufError::ProxyCreation);
@@ -63,11 +62,6 @@ impl AsusArmouryUtils {
                     .await
                     .map_err(RufError::PropertyAccess)?;
 
-                let queued_gpu_value = proxy
-                    .queued_gpu_value()
-                    .await
-                    .map_err(RufError::PropertyAccess)?;
-
                 let name = proxy.name().await.map_err(RufError::PropertyAccess)?;
 
                 Ok(Self {
@@ -78,12 +72,15 @@ impl AsusArmouryUtils {
                     min_value,
                     possible_values,
                     scalar_increment,
-                    queued_gpu_value,
                     name,
                 })
             }
             Err(e) => Err(e),
         }
+    }
+
+    pub fn proxy(&self) -> &AsusArmouryProxy<'static> {
+        &self.proxy
     }
 
     /// CurrentValue property
@@ -165,12 +162,12 @@ impl AsusArmouryUtils {
     // }
 
     // QueuedGpuValue property. Returns queued deferred GPU value, or `-1` when no queued value exists.
-    // pub async fn queued_gpu_value(&self) -> Result<i32, RufError> {
-    //     self.proxy
-    //         .queued_gpu_value()
-    //         .await
-    //         .map_err(RufError::PropertyAccess)
-    // }
+    pub async fn queued_gpu_value(&self) -> Result<i32, RufError> {
+        self.proxy
+            .queued_gpu_value()
+            .await
+            .map_err(RufError::PropertyAccess)
+    }
 
     // Applies queued deferred GPU value, if any, and returns whether a value
     // pub async fn apply_queued_gpu_value(&self) -> Result<bool, RufError> {

@@ -21,9 +21,7 @@ class AsusdGpuContent extends StatelessWidget {
         spacing: 16,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.gpu_mode_asusd_hybrid_warning,
-          ),
+          Text(l10n.gpu_mode_asusd_hybrid_warning),
           GpuSwitcherWidget(
             selectedGpuMode: asusd.gpuMode,
             queuedGpuMode: asusd.queuedGpuValue,

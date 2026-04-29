@@ -93,7 +93,13 @@ class GpuCubit extends HydratedCubit<GpuRouterState> {
 
   /// Change asusd gpu mode.
   void setAsusdGpuMode(GpuMode mode) {
-    AsusdGraphicsSetMode(gpuModeBios: mode).sendSignalToRust();
+    switch (state.backendSelected) {
+      case GpuBackend.asusd:
+        AsusdGraphicsSetMode(gpuModeBios: mode).sendSignalToRust();
+        break;
+      case GpuBackend.cardwire:
+        break;
+    }
   }
 
   @override

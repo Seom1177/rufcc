@@ -15,6 +15,8 @@ pub enum GpuMode {
     Integrated,
     Ultimate,
     Hybrid,
+    Manual,
+    Auto,
     Unknown,
     Error,
 }

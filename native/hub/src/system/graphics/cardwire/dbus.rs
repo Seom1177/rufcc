@@ -1,16 +1,16 @@
 use zbus::{Proxy, connection::Connection};
-#[allow(dead_code, unused)]
-// this should be temporal
+
 pub type GpuRow = (u32, String, String, String, bool, bool);
-#[allow(dead_code, unused)]
-pub struct DaemonClient<'a> {
-    proxy: Proxy<'a>,
+
+#[derive(Clone)]
+pub struct DaemonClient {
+    proxy: Proxy<'static>,
 }
 
-#[allow(dead_code, unused)]
-impl<'a> DaemonClient<'a> {
-    pub async fn connect(connection: &'a Connection) -> zbus::Result<Self> {
-        let proxy = zbus::Proxy::new(
+impl DaemonClient {
+    pub async fn connect() -> zbus::Result<Self> {
+        let connection = Connection::system().await?;
+        let proxy = Proxy::new_owned(
             connection,
             "com.github.luytan.cardwire",
             "/com/github/luytan/cardwire",
@@ -21,7 +21,7 @@ impl<'a> DaemonClient<'a> {
         Ok(Self { proxy })
     }
 
-    pub async fn set_mode(&self, mode: &String) -> zbus::Result<()> {
+    pub async fn set_mode(&self, mode: &str) -> zbus::Result<()> {
         self.proxy.call("SetMode", &(mode,)).await
     }
 

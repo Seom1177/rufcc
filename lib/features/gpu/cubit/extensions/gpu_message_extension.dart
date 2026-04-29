@@ -20,7 +20,7 @@ extension GpuMessage on GpuRouterState {
 
     if (lastOp.operation == GraphicsOperation.init ||
         (lastOp.operation == GraphicsOperation.get &&
-            lastOp.status != StatusOperationPiece.success)) {
+            lastOp.status == StatusOperationPiece.success)) {
       return null;
     }
 

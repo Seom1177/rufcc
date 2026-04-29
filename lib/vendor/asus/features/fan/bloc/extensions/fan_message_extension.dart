@@ -11,7 +11,7 @@ extension AsusFanMessage on AsusFanState {
 
     if (lastOperation.operation == AsusFanCurvesOperation.init ||
         (lastOperation.operation == AsusFanCurvesOperation.get &&
-            lastOperation.status != StatusOperationPiece.success)) {
+            lastOperation.status == StatusOperationPiece.success)) {
       return null;
     }
 

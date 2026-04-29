@@ -10,6 +10,8 @@ Check [this](docs/started.md) to setup the project.
 - [ ] **Home Page**
 - [ ] **GPU settings**
     - [ ] **Profile selection**
+        - [X] **Asusd backend**
+        - [ ] **Cardwire backend**
     - [ ] **Power Limits**
     - [ ] **Show user apps per gpu**
     - [ ] **GPU Reset**
